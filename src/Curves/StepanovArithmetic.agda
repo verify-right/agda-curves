@@ -7,8 +7,10 @@
 --   * `parameters`: if 4d³+10d²+12d+4 ≤ q then 1 ≤ L, 1 ≤ K, M ≤ E,
 --     M(Md+K+L) < 2LK and 2(K-1)+d < q, the hypotheses of the bound
 --     M·N(c) ≤ (L-1)q + E·d + K.
---   * `count`: from M·N₂ ≤ (L-1)q + E·d + K and q ≤ N₁+N₂+d, with d ≤ E+1,
---     (d+1)q ≤ 4(d+1)·N₁ + 4d²+d+1.  Exchanging N₁ and N₂ gives the second inequality.
+--   * `count`, `counts`: from M·N₂ ≤ (L-1)q + E·d + K and q ≤ N₁+N₂+d, with K+d = E+1,
+--     (d+1)q ≤ 4(d+1)·N₁ + 4d²+d+1.  `counts` gives the inequalities for N₁ and N₂ from
+--     the bounds for both.  K+d = E+1 is K = E+1∸d when d ≤ E+1, which `parameters-∸`
+--     derives from the threshold on q.
 --
 -- Source: the counting step of Stepanov's method, Schmidt, Equations over Finite
 -- Fields, Ch. I; Lean `four_mul_card_filter_quadraticChar_eq_one_ge` in
@@ -20,6 +22,7 @@ module Curves.StepanovArithmetic where
 open import Data.Nat
 open import Data.Nat.Properties
 open import Data.Product using (_×_; _,_)
+open import Data.Vec.Base using (Vec; []; _∷_; zipWith; map; replicate)
 open import Data.Empty using (⊥-elim)
 open import Relation.Binary.PropositionalEquality
 open import Relation.Nullary using (¬_)
@@ -195,3 +198,208 @@ parameters-∸ d E q hq h = subst (λ n → 1 ≤ d + 2 × 1 ≤ n ∸ d × 2 * 
   where
     d≤ : d ≤ suc E
     d≤ = ≤-trans (m≤n+m d _) (G+d≤ d E q hq h)
+
+-- Counting step.  Fix atoms P = (d+1)q, X = (d+1)A, Y = (d+1)B, W = E·d, K, d, b = d², 1, E.
+-- `lin cs xs` is the linear combination Σ cᵢ·xᵢ; sums and multiples of such combinations are
+-- again of this form (`lin-add`, `lin-scale`), so the linear steps below are computed
+-- on coefficient vectors and checked by `refl`.
+private
+  lin : ∀ {n} → Vec ℕ n → Vec ℕ n → ℕ
+  lin [] [] = 0
+  lin (c ∷ cs) (x ∷ xs) = c * x + lin cs xs
+
+  lin-add : ∀ {n} (cs ds xs : Vec ℕ n) → lin cs xs + lin ds xs ≡ lin (zipWith _+_ cs ds) xs
+  lin-add [] [] [] = refl
+  lin-add (c ∷ cs) (e ∷ ds) (x ∷ xs) =
+    trans (merge (c * x) _ (e * x) _)
+          (cong₂ _+_ (sym (*-distribʳ-+ x c e)) (lin-add cs ds xs))
+
+  lin-scale : ∀ {n} k (cs xs : Vec ℕ n) → k * lin cs xs ≡ lin (map (k *_) cs) xs
+  lin-scale k [] [] = *-zeroʳ k
+  lin-scale k (c ∷ cs) (x ∷ xs) =
+    trans (*-distribˡ-+ k (c * x) _) (cong₂ _+_ (sym (*-assoc k c x)) (lin-scale k cs xs))
+
+  lin-zero : ∀ {n} (xs : Vec ℕ n) → lin (replicate n 0) xs ≡ 0
+  lin-zero [] = refl
+  lin-zero (x ∷ xs) = lin-zero xs
+
+  unit : ∀ {n} x (xs : Vec ℕ n) → x ≡ lin (1 ∷ replicate n 0) (x ∷ xs)
+  unit x xs = sym (trans (cong ((x + 0) +_) (lin-zero xs)) (trans (+-identityʳ _) (+-identityʳ x)))
+
+  add : ∀ {n} {x y} (xs a b : Vec ℕ n) → x ≡ lin a xs → y ≡ lin b xs →
+    x + y ≡ lin (zipWith _+_ a b) xs
+  add xs a b p q = trans (cong₂ _+_ p q) (lin-add a b xs)
+
+  scl : ∀ {n} k {x} (xs a : Vec ℕ n) → x ≡ lin a xs → k * x ≡ lin (map (k *_) a) xs
+  scl k xs a p = trans (cong (k *_) p) (lin-scale k a xs)
+
+  *-comm-assoc : ∀ x k y → x * (k * y) ≡ k * (x * y)
+  *-comm-assoc x k y = trans (sym (*-assoc x k y)) (trans (cong (_* y) (*-comm x k)) (*-assoc k x y))
+
+count : ∀ d E q K A B → q ≡ 2 * E + 1 → K + d ≡ suc E →
+  (2 * d + 2) * B ≤ ((d + 2) ∸ 1) * q + E * d + K → q ≤ A + B + d →
+  (d + 1) * q ≤ 4 * (d + 1) * A + 4 * d ^ 2 + d + 1
+count d E q K A B hq hK h1 h2 = result
+  where
+    P X Y W b : ℕ
+    P = (d + 1) * q
+    X = (d + 1) * A
+    Y = (d + 1) * B
+    W = E * d
+    b = d ^ 2
+
+    _⊕_ : Vec ℕ 9 → Vec ℕ 9 → Vec ℕ 9
+    _⊕_ = zipWith _+_
+
+    xs : Vec ℕ 9
+    xs = P ∷ X ∷ Y ∷ W ∷ K ∷ d ∷ b ∷ 1 ∷ E ∷ []
+
+    record Le (a c : Vec ℕ 9) : Set where
+      constructor le
+      field un : lin a xs ≤ lin c xs
+    open Le
+
+    add≤ : ∀ {a c e g} → Le a c → Le e g → Le (zipWith _+_ a e) (zipWith _+_ c g)
+    add≤ {a} {c} {e} {g} p r =
+      le (subst₂ _≤_ (lin-add a e xs) (lin-add c g xs) (+-mono-≤ (un p) (un r)))
+
+    cancel≤ : ∀ a c e → Le (zipWith _+_ a e) (zipWith _+_ c e) → Le a c
+    cancel≤ a c e p = le (+-cancelʳ-≤ (lin e xs) (lin a xs) (lin c xs)
+      (subst₂ _≤_ (sym (lin-add a e xs)) (sym (lin-add c e xs)) (un p)))
+
+    eP : Vec ℕ 9
+    eP = 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []
+    eX : Vec ℕ 9
+    eX = 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []
+    eY : Vec ℕ 9
+    eY = 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []
+    eW : Vec ℕ 9
+    eW = 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []
+    eK : Vec ℕ 9
+    eK = 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []
+    ed : Vec ℕ 9
+    ed = 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ []
+    eb : Vec ℕ 9
+    eb = 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ []
+    eo : Vec ℕ 9
+    eo = 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ []
+    eE : Vec ℕ 9
+    eE = 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ []
+
+    uP : P ≡ lin (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs
+    uP = unit P (X ∷ Y ∷ W ∷ K ∷ d ∷ b ∷ 1 ∷ E ∷ [])
+    uX : X ≡ lin (0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs
+    uX = unit X (Y ∷ W ∷ K ∷ d ∷ b ∷ 1 ∷ E ∷ [])
+    uY : Y ≡ lin (0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs
+    uY = unit Y (W ∷ K ∷ d ∷ b ∷ 1 ∷ E ∷ [])
+    uW : W ≡ lin (0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs
+    uW = unit W (K ∷ d ∷ b ∷ 1 ∷ E ∷ [])
+    uK : K ≡ lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs
+    uK = unit K (d ∷ b ∷ 1 ∷ E ∷ [])
+    ud : d ≡ lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs
+    ud = unit d (b ∷ 1 ∷ E ∷ [])
+    ub : b ≡ lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ []) xs
+    ub = unit b (1 ∷ E ∷ [])
+    uo : 1 ≡ lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ []) xs
+    uo = unit 1 (E ∷ [])
+    uE : E ≡ lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ []) xs
+    uE = unit E []
+
+    -- boundary: the hypotheses in terms of the atoms
+    m2 : 2 * d + 2 ≡ (d + 1) + (d + 1)
+    m2 = trans (cong (2 * d +_) (sym (*-identityʳ 2)))
+         (trans (sym (*-distribˡ-+ 2 d 1)) (cong ((d + 1) +_) (+-identityʳ (d + 1))))
+
+    cc : (d + 2) ∸ 1 ≡ d + 1
+    cc = +-∸-assoc d {2} {1} (s≤s z≤n)
+
+    h1X : Y + Y ≤ (P + W) + K
+    h1X = subst₂ _≤_ (trans (cong (_* B) m2) (*-distribʳ-+ B (d + 1) (d + 1)))
+                     (cong (λ z → z * q + E * d + K) cc) h1
+
+    H1 : Le (0 ∷ 0 ∷ 2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (1 ∷ 0 ∷ 0 ∷ 1 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ [])
+    H1 = le (subst₂ _≤_ (add xs eY eY uY uY)
+      (add xs (eP ⊕ eW) eK (add xs eP eW uP uW) uK) h1X)
+
+    D≡ : (d + 1) * d ≡ b + d
+    D≡ = trans (*-distribʳ-+ d d 1) (cong₂ _+_ (sym (sq d)) (*-identityˡ d))
+
+    h2X : P ≤ (X + Y) + (b + d)
+    h2X = subst (P ≤_)
+      (trans (*-distribˡ-+ (d + 1) (A + B) d)
+             (cong₂ _+_ (*-distribˡ-+ (d + 1) A B) D≡))
+      (*-monoʳ-≤ (d + 1) h2)
+
+    H2 : Le (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 1 ∷ 1 ∷ 0 ∷ 0 ∷ 1 ∷ 1 ∷ 0 ∷ 0 ∷ [])
+    H2 = le (subst₂ _≤_ uP
+      (add xs (eX ⊕ eY) (eb ⊕ ed) (add xs eX eY uX uY) (add xs eb ed ub ud)) h2X)
+
+    Z≡ : (d + 1) * E ≡ W + E
+    Z≡ = trans (*-distribʳ-+ E d 1) (cong₂ _+_ (*-comm d E) (*-identityˡ E))
+
+    Pe : P ≡ lin (0 ∷ 0 ∷ 0 ∷ 2 ∷ 0 ∷ 1 ∷ 0 ∷ 1 ∷ 2 ∷ []) xs
+    Pe = trans (cong ((d + 1) *_) hq)
+         (trans (*-distribˡ-+ (d + 1) (2 * E) 1)
+         (trans (cong₂ _+_ (*-comm-assoc (d + 1) 2 E) (*-identityʳ (d + 1)))
+         (trans (cong (λ z → 2 * z + (d + 1)) Z≡)
+                (add xs (map (2 *_) (eW ⊕ eE)) (ed ⊕ eo) (scl 2 xs (eW ⊕ eE) (add xs eW eE uW uE)) (add xs ed eo ud uo)))))
+
+    hK2 : lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 2 ∷ 2 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs ≡ lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 2 ∷ 2 ∷ []) xs
+    hK2 = trans (sym (scl 2 xs (eK ⊕ ed) (add xs eK ed uK ud)))
+          (trans (cong (2 *_) (trans hK (sym (+-comm E 1)))) (scl 2 xs (eE ⊕ eo) (add xs eE eo uE uo)))
+
+    -- P + 1 = 2W + 2K + 3d
+    idP : lin (0 ∷ 0 ∷ 0 ∷ 2 ∷ 2 ∷ 3 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs ≡ lin (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ []) xs
+    idP = trans (sym (lin-add (0 ∷ 0 ∷ 0 ∷ 2 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 0 ∷ 0 ∷ 0 ∷ 2 ∷ 2 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs))
+          (trans (cong (lin (0 ∷ 0 ∷ 0 ∷ 2 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs +_) hK2)
+          (trans (lin-add (0 ∷ 0 ∷ 0 ∷ 2 ∷ 0 ∷ 1 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 2 ∷ 2 ∷ []) xs)
+          (trans (sym (lin-add (0 ∷ 0 ∷ 0 ∷ 2 ∷ 0 ∷ 1 ∷ 0 ∷ 1 ∷ 2 ∷ []) (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ []) xs))
+          (trans (cong₂ _+_ (trans (sym Pe) uP) refl)
+                 (lin-add (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ []) xs)))))
+
+    -- derivation
+    T1 : Le (2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 2 ∷ 2 ∷ 0 ∷ 0 ∷ 2 ∷ 2 ∷ 0 ∷ 0 ∷ [])
+    T1 = add≤ H2 H2
+    T2 : Le (2 ∷ 0 ∷ 2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (1 ∷ 2 ∷ 2 ∷ 1 ∷ 1 ∷ 2 ∷ 2 ∷ 0 ∷ 0 ∷ [])
+    T2 = add≤ T1 H1
+    T3 : Le (2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (1 ∷ 2 ∷ 0 ∷ 1 ∷ 1 ∷ 2 ∷ 2 ∷ 0 ∷ 0 ∷ [])
+    T3 = cancel≤ _ _ (0 ∷ 0 ∷ 2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) T2
+    T4 : Le (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 2 ∷ 0 ∷ 1 ∷ 1 ∷ 2 ∷ 2 ∷ 0 ∷ 0 ∷ [])
+    T4 = cancel≤ _ _ (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) T3
+    T5 : Le (2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 3 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 4 ∷ 0 ∷ 2 ∷ 2 ∷ 7 ∷ 4 ∷ 0 ∷ 0 ∷ [])
+    T5 = add≤ (add≤ T4 T4) (le ≤-refl)
+    T6 : Le (2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 3 ∷ 0 ∷ 0 ∷ 0 ∷ []) (1 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 4 ∷ 4 ∷ 1 ∷ 0 ∷ [])
+    T6 = le (subst (lin (2 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 3 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs ≤_)
+      (trans (sym (lin-add (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 4 ∷ 4 ∷ 0 ∷ 0 ∷ []) (0 ∷ 0 ∷ 0 ∷ 2 ∷ 2 ∷ 3 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs))
+      (trans (cong (lin (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 4 ∷ 4 ∷ 0 ∷ 0 ∷ []) xs +_) idP)
+             (lin-add (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 4 ∷ 4 ∷ 0 ∷ 0 ∷ []) (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 0 ∷ []) xs)))
+      (un T5))
+    T7 : Le (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 3 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 4 ∷ 4 ∷ 1 ∷ 0 ∷ [])
+    T7 = cancel≤ _ _ (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) T6
+    T8 : Le (1 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 4 ∷ 1 ∷ 0 ∷ [])
+    T8 = cancel≤ _ _ (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 3 ∷ 0 ∷ 0 ∷ 0 ∷ []) T7
+
+    gA : 4 * (d + 1) * A ≡ lin (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ []) xs
+    gA = trans (*-assoc 4 (d + 1) A) (scl 4 xs eX uX)
+    gb : 4 * d ^ 2 ≡ lin (0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 4 ∷ 0 ∷ 0 ∷ []) xs
+    gb = scl 4 xs eb ub
+    g1 : 4 * (d + 1) * A + 4 * d ^ 2 ≡ lin (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 0 ∷ 4 ∷ 0 ∷ 0 ∷ []) xs
+    g1 = add xs (map (4 *_) eX) (map (4 *_) eb) gA gb
+    g2 : 4 * (d + 1) * A + 4 * d ^ 2 + d ≡ lin (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 4 ∷ 0 ∷ 0 ∷ []) xs
+    g2 = add xs (map (4 *_) eX ⊕ map (4 *_) eb) ed g1 ud
+    goal : 4 * (d + 1) * A + 4 * d ^ 2 + d + 1 ≡ lin (0 ∷ 4 ∷ 0 ∷ 0 ∷ 0 ∷ 1 ∷ 4 ∷ 1 ∷ 0 ∷ []) xs
+    goal = add xs ((map (4 *_) eX ⊕ map (4 *_) eb) ⊕ ed) eo g2 uo
+
+    result : (d + 1) * q ≤ 4 * (d + 1) * A + 4 * d ^ 2 + d + 1
+    result = subst₂ _≤_ (sym uP) (sym goal) (un T8)
+
+-- Both counts, from the bounds for c = 1 and c = -1 and the covering q ≤ N₁ + N₂ + d.
+counts : ∀ d E q K N₁ N₂ → q ≡ 2 * E + 1 → K + d ≡ suc E →
+  (2 * d + 2) * N₁ ≤ ((d + 2) ∸ 1) * q + E * d + K →
+  (2 * d + 2) * N₂ ≤ ((d + 2) ∸ 1) * q + E * d + K →
+  q ≤ N₁ + N₂ + d →
+    (d + 1) * q ≤ 4 * (d + 1) * N₁ + 4 * d ^ 2 + d + 1
+  × (d + 1) * q ≤ 4 * (d + 1) * N₂ + 4 * d ^ 2 + d + 1
+counts d E q K N₁ N₂ hq hK b₁ b₂ cover =
+  count d E q K N₁ N₂ hq hK b₂ cover ,
+  count d E q K N₂ N₁ hq hK b₁ (subst (q ≤_) (cong (_+ d) (+-comm N₁ N₂)) cover)
