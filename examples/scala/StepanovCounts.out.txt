@@ -1,0 +1,16 @@
+f = x^3 + x + 1, d = 3, threshold 4d^3+10d^2+12d+4 = 238
+A uses L = d+2, M = 2d+2, K = E+1-d.  Bound A: M*N(c) <= (L-1)q + E*d + K.
+B/C: (d+1)q <= 4(d+1)N + 4d^2+d+1, checked only when threshold <= q.
+
+    q   N(1)  N(-1)  hypA  A:M*N1  A:M*N-1   A rhs  A ok  thr  B/C lhs   B rhs   C rhs  B,C ok
+    7      2      5 false      16       40      38   n/a false       28      72     120     n/a
+   11      6      4 false      48       32      62   n/a false       44     136     104     n/a
+   31     15     14 false     120      112     182   n/a false      124     280     264     n/a
+   61     24     36 false     192      288     362   n/a false      244     424     616     n/a
+  101     52     49 false     416      392     602   n/a false      404     872     824     n/a
+  163     94     69 false     752      552     974   n/a false      652    1544    1144     n/a
+  239    130    108  true    1040      864    1430  true true      956    2120    1768    true
+  241    109    131  true     872     1048    1442  true true      964    1784    2136    true
+  499    264    234  true    2112     1872    2990  true true     1996    4264    3784    true
+ 1009    516    492  true    4128     3936    6050  true true     4036    8296    7912    true
+ 2003   1002    998  true    8016     7984   12014  true true     8012   16072   16008    true
