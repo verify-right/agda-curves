@@ -24,7 +24,7 @@ Together: M·N(c) ≤ (L−1)q + Ed + K.
 
 ## Theorems
 
-Hypotheses of all four: q = 2E + 1; f monic of degree d (`Degree f d`, `coeff f d ≡ 1`); `NonSquare f`, i.e. for all u, v with u ≠ 0, f·u² ≉ v². Odd d implies `NonSquare f` (`Curves.StepanovNonvanishing.odd⇒NonSquare`: deg(f u²) is odd, deg(v²) is even). The converse for monic non-squares is not formalized.
+Hypotheses of all four: q = 2E + 1; f monic of degree d (`Degree f d`, `coeff f d ≡ 1`); `NonSquare f`, i.e. for all u, v with u ≠ 0, f·u² ≉ v². Odd d implies `NonSquare f` (`Curves.StepanovNonvanishing.odd⇒NonSquare`: deg(f u²) is odd, deg(v²) is even). Conversely, `Curves.MonicNonSquare.nonSquare` shows that any f that is not g·g for a polynomial g satisfies `NonSquare f`, over a ring with decidable zero test, no zero divisors and inverses of nonzero elements; no squarefreeness is needed.
 
 | | Statement | Agda name |
 |---|---|---|
