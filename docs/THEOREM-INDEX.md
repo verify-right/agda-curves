@@ -17,3 +17,4 @@ Modules of `agda-curves`. All modules check with `--safe --without-K`; there are
 | `Curves.StepanovArithmetic` | `parameters`, `parameters-∸`: if 4d³+10d²+12d+4 ≤ q = 2E+1 and K+d = E+1 (or K = E+1∸d), then 1 ≤ d+2, 1 ≤ K, 2d+2 ≤ E, M(Md+K+L) < 2LK and 2(K∸1)+d < q for L = d+2, M = 2d+2. |
 | `Curves.StepanovArithmetic` (counting) | `count`, `counts`: from M·N₂ ≤ (L-1)q + E·d + K (L = d+2, M = 2d+2, q = 2E+1, K+d = E+1) and q ≤ N₁+N₂+d, (d+1)q ≤ 4(d+1)N₁ + 4d²+d+1; `counts` gives it for N₁ and N₂ from the bounds for both. |
 | `Curves.StepanovCover` | `cover`: for f of degree d over F = Fin q, q = 2E+1, q ≤ N 1 + N (-1) + d. Also `cover-length` (a list is no longer than three covering filters). |
+| `Curves.SquareValues` | `square-values` (B), `nonsquare-values` (C): f monic of degree d, `NonSquare f`, 4d³+10d²+12d+4 ≤ q = 2E+1 give (d+1)q ≤ 4(d+1)N 1 + 4d²+d+1 and (d+1)q ≤ 4(d+1)N (-1) + 4d²+d+1. |
