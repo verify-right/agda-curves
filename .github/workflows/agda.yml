@@ -26,10 +26,10 @@ jobs:
             git -C "$RUNNER_TEMP/$1" checkout --quiet "$2"
             printf '\n%s\n' "$RUNNER_TEMP/$1/$1.agda-lib" >> "$AGDA_DIR/libraries"
           }
-          register agda-refactor-shapes 7e88c8c0eb0106b99ebb998554ab7ec3ef845e0d
-          register agda-probability 5237f5f00374029e21eca026b1ebb675f80e8fc2
-          register agda-polynomial-algebra 21265a4925117944664300bbea533d6e4b2750a0
-          register agda-linear-algebra aa98488f6051ebd50c3a05cc5d38ffc6df4ba56a
+          register agda-refactor-shapes b7ab9861bd20f3977f95920c0244830b5df8cd08
+          register agda-probability 5e39d7170ea157f9ed686bc04bc940835d99e16e
+          register agda-polynomial-algebra 6cece324386e8fb7b88cc2f2048fe3aa54a50d1f
+          register agda-linear-algebra 3417a6439e7f3225690fc5c500c46a181783551a
 
       - uses: actions/cache@v4
         with:
