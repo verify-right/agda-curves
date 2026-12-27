@@ -5,7 +5,7 @@
 -- c ∈ F. For grids u, v : Fin L → Fin K → F put (`Curves.StepanovEvaluation`)
 --     W = Σ_{l<L} Σ_{j<K} (u l j + f^E v l j) X^j X^(l q).
 --
--- Result (`auxiliary-polynomial`). If M ≤ E, M·(M·d + K + L) < 2·L·K and 2K + d < q, there are u, v with
+-- Result (`auxiliary-polynomial`). If M ≤ E, M·(M·d + K + L) < 2·L·K and 2(K ∸ 1) + d < q, there are u, v with
 --   * W ≠ 0, and
 --   * (H_k W)(x) = 0 for all k < M and all x ∈ F with f(x)^E = c and f(x) ≠ 0,
 -- where H_k is the k-th Hasse derivative.
@@ -19,7 +19,6 @@
 --
 -- Source: Lean `stepanov_aux_poly_ne_zero` in google-deepmind/formal-papers, PaperLib/NumberTheory/LegendreSymbol/Stepanov.lean
 -- (rev a83cc06f); W. M. Schmidt, Equations over Finite Fields: An Elementary Approach, Ch. I, §3.
--- Deviation: the bound `(d + K) + K < q` uses K, the number of X-powers, where the text writes K - 1 + 1.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base using (ℕ; suc; _+_)
 open import Data.Fin.Base using (Fin)
@@ -50,7 +49,7 @@ import LinearAlgebra.FieldIntegral isField inverse as FI
 import Curves.TabulatePolynomial (CommutativeRing.+-monoid Ring) as TF
 import Curves.TabulatePolynomial (CommutativeRing.+-monoid polyRing) as TY
 open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring Ring) using (_^_)
-open import Data.Nat.Base as ℕ using (_*_; _≤_; _<_)
+open import Data.Nat.Base as ℕ using (_*_; _≤_; _<_; _∸_)
 import Data.Nat.Properties as ℕP
 open import Data.Fin.Base as Fin using (toℕ)
 open import Data.Fin.Properties using (toℕ<n; _≟_)
@@ -90,6 +89,10 @@ bound-arith {M} {K} {L} d k j l = ℕP.≤-trans (ℕP.≤-reflexive (ℕP.+-ass
 ------------------------------------------------------------------------
 -- Tables, powers and nonzero entries.
 
+K≤suc∸ : ∀ K {i} → suc (K ∸ 1) ≤ i → K ≤ i
+K≤suc∸ ℕ.zero le = ℕ.z≤n
+K≤suc∸ (suc K) le = le
+
 pow-eq : ∀ n p → NV.pow n p ≈ₚ pow p n
 pow-eq ℕ.zero p = ≈-refl
 pow-eq (suc n) p = *-congʳ p (pow-eq n p)
@@ -98,10 +101,10 @@ pow-nonzero : ∀ n {a} → a ≢ 𝟘 → a ^ n ≢ 𝟘
 pow-nonzero ℕ.zero a≢0 h = nontrivial h
 pow-nonzero (suc n) a≢0 = FI.integral a≢0 (pow-nonzero n a≢0)
 
-rows-below : ∀ {L K} (g : Fin.Fin L → Fin.Fin K → Fin.Fin q) j i → suc K ≤ i →
+rows-below : ∀ {L K} (g : Fin.Fin L → Fin.Fin K → Fin.Fin q) j i → K ≤ i →
   coeff (LY.coeff (SS.rows g) j) i ≡ 𝟘
 rows-below {ℕ.zero} g j i le = refl
-rows-below {suc L} g ℕ.zero i le = TF.coeff-tabulate-high (g Fin.zero) i (ℕP.≤-trans (ℕP.n≤1+n _) le)
+rows-below {suc L} g ℕ.zero i le = TF.coeff-tabulate-high (g Fin.zero) i le
 rows-below {suc L} g (suc j) i le = rows-below (λ l → g (Fin.suc l)) j i le
 
 zero-entry : ∀ {L K} (g : Fin.Fin L → Fin.Fin K → Fin.Fin q) l j → D2.Zero (SS.rows g) → g l j ≡ 𝟘
@@ -158,11 +161,11 @@ module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (mon : coeff f d ≡ 𝟙) (N
     frobNV : NV.pow q f ≈ₚ D.subst q (D.lift f)
     frobNV = ≈-trans (pow-eq q f) (SS.frob f)
 
-    nonvanishing-W : (d + K) + K < q → ∀ (u v : Fin.Fin L → Fin.Fin K → Fin.Fin q) l j → (u l j ≢ 𝟘 ⊎ v l j ≢ 𝟘) →
+    nonvanishing-W : (d + (K ∸ 1)) + (K ∸ 1) < q → ∀ (u v : Fin.Fin L → Fin.Fin K → Fin.Fin q) l j → (u l j ≢ 𝟘 ⊎ v l j ≢ 𝟘) →
       ¬ (SE.Wu f Fb c u +ₚ SE.Wv f Fb c v ≈ₚ [])
     nonvanishing-W small u v l j nz h =
-      NV.nonvanishing f d Df mon E q K refl frobNV NS small (SS.rows u) (SS.rows v)
-        (rows-below u) (rows-below v) pair (≈-trans (≈-sym W≈) h)
+      NV.nonvanishing f d Df mon E q (K ∸ 1) refl frobNV NS small (SS.rows u) (SS.rows v)
+        (λ j i le → rows-below u j i (K≤suc∸ K le)) (λ j i le → rows-below v j i (K≤suc∸ K le)) pair (≈-trans (≈-sym W≈) h)
       where
       pair : ¬ (D2.Zero (SS.rows u) × D2.Zero (SS.rows v))
       pair (Zu , Zv) = [ (λ ne → ne (zero-entry u l j Zu)) , (λ ne → ne (zero-entry v l j Zv)) ] nz
@@ -171,7 +174,7 @@ module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (mon : coeff f d ≡ 𝟙) (N
         (≈-trans (SS.Wv≈ f Fb c v) (≈-trans (*-congʳ (pow f E) (SS.Wu≈subst f Fb c v)) (*-congˡ (D.subst q (SS.rows v)) (≈-sym (pow-eq E f)))))
 
     -- The auxiliary polynomial exists.
-    auxiliary-polynomial : M * N < L * K + L * K → (d + K) + K < q →
+    auxiliary-polynomial : M * N < L * K + L * K → (d + (K ∸ 1)) + (K ∸ 1) < q →
       Σ (Fin.Fin L → Fin.Fin K → Fin.Fin q) λ u → Σ (Fin.Fin L → Fin.Fin K → Fin.Fin q) λ v →
         ¬ (SE.Wu f Fb c u +ₚ SE.Wv f Fb c v ≈ₚ [])
         × (∀ (k : Fin.Fin M) x → eval f x ^ E ≡ c → eval f x ≢ 𝟘 →
