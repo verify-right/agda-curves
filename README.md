@@ -1,3 +1,90 @@
 # agda-curves
 
-Stepanov's bound for y² = f(x) over a finite field of odd order q, checked in Agda with `--safe --without-K`. This is not yet the √q bound of Hasse and Weil.
+Stepanov's elementary bound on the number of x in a finite field F with f(x) a nonzero square, for the curve y² = f(x). Checked in Agda with `--safe --without-K`, no postulates.
+
+**This is not yet the √q bound, Hasse's theorem or the zeta function of a curve.** It proves that N(1) and N(−1) (defined below) are each at least q/4 − d, once q is large compared with d (theorems B and C). The Weil/Hasse bound |#C(F_q) − q − 1| ≤ 2g√q is not formalized here.
+
+## Problem
+
+Let q = 2E + 1 be odd, F = Fin q a finite field, f ∈ F[X] monic of degree d. For c ∈ F put
+
+    N(c) = #{ x ∈ F : f(x) ≠ 0 and f(x)^E = c }.
+
+By Euler's criterion (`LinearAlgebra.EulerCriterion`), N(1) counts the x where f(x) is a nonzero square and N(−1) those where it is a nonsquare. The points of y² = f(x) with y ≠ 0 are counted by 2·N(1), so N(1) is the main term of the point count. A trivial bound gives only N(1) ≤ q.
+
+## Stepanov's method
+
+Stepanov (1969) bounds N(c) from above by constructing an auxiliary polynomial that vanishes to high order at every counted point.
+
+1. **Auxiliary polynomial.** Take W = Σ_{l<L, j<K} (u_lj + v_lj f^E) X^j · X^(lq) with coefficients u, v in F. Since f^q = f(X^q) in F[X], the Hasse derivatives H_k W for k < M ≤ E, multiplied by f^k, are again of the form (polynomial of controlled degree) + f^E · (polynomial of controlled degree) in X and X^q (the polynomials B_{k,j} below). At a point x with f(x)^E = c the identity f^k H_k(f^E X^j)(x) = c·B_{k,j}(x) turns "H_k W (x) = 0 for all k < M" into a linear system with M·(Md+K+L) equations (coefficients of low-degree polynomials) in 2LK unknowns. If M(Md+K+L) < 2LK, the system has a nonzero solution (`LinearAlgebra.WideKernel.wide-kernel`: a linear system with more unknowns than equations has a nonzero solution; this replaces the pigeonhole argument constructively).
+2. **Nonvanishing.** If `NonSquare f` (below) holds and 2(K−1)+d < q, then W ≠ 0. W is the value at (X, X^q) of U(X,Y) + f^E V(X,Y), where U, V have X-degree small enough that this value determines (U, V) (`Polynomial.XqDigits.digits-unique`); `Curves.StepanovNonvanishing.nonvanishing` shows it is nonzero unless U = V = 0, using f^q = f(X^q) and a degree comparison.
+3. **Multiplicity.** H_k W(x) = 0 for k < M at a point x implies (X − x)^M ∣ W (Taylor expansion, `Algebra.Polynomial.HasseTaylor`). The counted points are distinct, so the multiplicities add up to at most deg W (`Algebra.Polynomial.MultiplicityBound.multiplicity-bound`), and deg W < (L−1)q + Ed + K.
+
+Together: M·N(c) ≤ (L−1)q + Ed + K.
+
+## Theorems
+
+Hypotheses of all four: q = 2E + 1; f monic of degree d (`Degree f d`, `coeff f d ≡ 1`); `NonSquare f`, i.e. for all u, v with u ≠ 0, f·u² ≉ v². Odd d implies `NonSquare f` (`Curves.StepanovNonvanishing.odd⇒NonSquare`: deg(f u²) is odd, deg(v²) is even). The converse for monic non-squares is not formalized.
+
+| | Statement | Agda name |
+|---|---|---|
+| A | 1 ≤ L, 1 ≤ K, M ≤ E, M(Md+K+L) < 2LK, 2(K∸1)+d < q ⟹ M·N(c) ≤ (L∸1)q + Ed + K, for every c | `Curves.StepanovBound.stepanov` |
+| B | 4d³+10d²+12d+4 ≤ q ⟹ (d+1)q ≤ 4(d+1)·N(1) + 4d²+d+1 | `Curves.SquareValues.square-values` |
+| C | same hypotheses ⟹ (d+1)q ≤ 4(d+1)·N(−1) + 4d²+d+1 | `Curves.SquareValues.nonsquare-values` |
+| D | same hypotheses ⟹ there are a, b with a ≠ 0, a ≠ 1, f(a) ≠ 0, b·b = f(a) | `Curves.SquareValueExists.square-value-exists` |
+
+B and C follow from A with L = d+2, M = 2d+2, K = E+1∸d (`Curves.StepanovArithmetic.parameters-∸`) and the covering inequality q ≤ N(1) + N(−1) + d (`Curves.StepanovCover.cover`: every x with f(x) ≠ 0 has f(x)^E = ±1, and f has at most d roots). The upper bound of A for N(−1), with the cover, gives a lower bound for N(1), and conversely (`Curves.StepanovArithmetic.count`, `counts`). So N(±1) ≥ q/4 − d when q ≥ 4d³+10d²+12d+4. The true value is q/2 + O(√q), which this does not give.
+
+Full module list: [docs/THEOREM-INDEX.md](docs/THEOREM-INDEX.md).
+
+## Where the lemmas live
+
+| Lemma | Library / module |
+|---|---|
+| Euler's criterion for `Fin q`, `LinearAlgebra.WideKernel.wide-kernel`, `LinearAlgebra.FiniteFieldFrobenius`, `LinearAlgebra.FiniteFieldBinomial` | `agda-linear-algebra` |
+| Hasse derivatives (`Algebra.Polynomial.HasseDeriv`, `HasseClearing`, `HasseFrobenius`, `HasseTaylor`), digits in base X^q (`Polynomial.XqDigits`), `multiplicity-bound`, `Polynomial.ListTaylor` | `agda-polynomial-algebra` |
+| Auxiliary polynomial, nonvanishing, theorems A to D | `agda-curves` (this repository) |
+
+Dependencies are declared in `agda-curves.agda-lib`; standard-library 2.4.
+
+## Executable demonstration
+
+`examples/scala/StepanovCounts.scala` evaluates the statements for f = x³ + x + 1 (monic, d = 3, odd degree, so `NonSquare`) over Z/q for several primes q. It computes N(1) and N(−1) by brute force, takes L = d+2, M = 2d+2, K = E+1−d in A, reports whether the hypotheses of A hold, and checks the B/C inequality when 4d³+10d²+12d+4 = 238 ≤ q. This is a test of the inequalities on finitely many cases. It is not a proof and not a verified extraction of the Agda development.
+
+Run (either one):
+
+    scala-cli run examples/scala/StepanovCounts.scala
+    scalac examples/scala/StepanovCounts.scala && scala StepanovCounts
+
+Output (compiled with Scala 2.13.11, saved as `examples/scala/StepanovCounts.out.txt`):
+
+```
+f = x^3 + x + 1, d = 3, threshold 4d^3+10d^2+12d+4 = 238
+A uses L = d+2, M = 2d+2, K = E+1-d.  Bound A: M*N(c) <= (L-1)q + E*d + K.
+B/C: (d+1)q <= 4(d+1)N + 4d^2+d+1, checked only when threshold <= q.
+
+    q   N(1)  N(-1)  hypA  A:M*N1  A:M*N-1   A rhs  A ok  thr  B/C lhs   B rhs   C rhs  B,C ok
+    7      2      5 false      16       40      38   n/a false       28      72     120     n/a
+   11      6      4 false      48       32      62   n/a false       44     136     104     n/a
+   31     15     14 false     120      112     182   n/a false      124     280     264     n/a
+   61     24     36 false     192      288     362   n/a false      244     424     616     n/a
+  101     52     49 false     416      392     602   n/a false      404     872     824     n/a
+  163     94     69 false     752      552     974   n/a false      652    1544    1144     n/a
+  239    130    108  true    1040      864    1430  true true      956    2120    1768    true
+  241    109    131  true     872     1048    1442  true true      964    1784    2136    true
+  499    264    234  true    2112     1872    2990  true true     1996    4264    3784    true
+ 1009    516    492  true    4128     3936    6050  true true     4036    8296    7912    true
+ 2003   1002    998  true    8016     7984   12014  true true     8012   16072   16008    true
+```
+
+Columns: `hypA`, hypotheses of A for these L, K, M; `A ok`, whether M·N(±1) ≤ (L−1)q + Ed + K for both signs; `thr`, whether the threshold of B/C holds; `B/C ok`, whether both B and C hold. For q < 239 the hypotheses of A fail (for example M ≤ E fails for q = 7) and nothing is claimed; at q = 7 the inequality in fact fails for N(−1) (40 > 38), so the hypotheses matter. At the tested q ≥ 239 all inequalities hold, as the theorems require. The bounds are far from tight: the counts are near q/2, while A, B, C give only about q/4.
+
+## Verification
+
+Each module checks with `agda --safe --without-K` (Agda 2.10.0 local build; CI uses 2.9.0). The recorded check times of the individual modules are about 2.6 to 9 s with about 0.6 to 1.4 GB, once the interfaces of the dependencies exist; rebuilding `HasseClearing` and `HasseFrobenius` in `agda-polynomial-algebra` takes several minutes.
+
+## References
+
+- S. A. Stepanov, "The number of points of a hyperelliptic curve over a finite prime field", Izv. Akad. Nauk SSSR Ser. Mat. 33 (1969). Original method. Not re-read for this repository; page numbers unverified.
+- W. M. Schmidt, *Equations over Finite Fields: An Elementary Approach*, Lecture Notes in Mathematics 536, Springer, 1976, Chapters I and II. Textbook treatment of Stepanov's method for y² = f(x) (the structure of the argument above follows it; exact theorem numbers not checked).
+- Treatments in Iwaniec–Kowalski, *Analytic Number Theory*, Chapter 11: unverified.
