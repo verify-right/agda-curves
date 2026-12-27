@@ -10,3 +10,5 @@ Modules of `agda-curves`. All modules check with `--safe --without-K`; there are
 | `Curves.FinSumHom` | `sum-hom`: a monoid homomorphism commutes with finite sums; `sum-cong`, `sum-zero`. |
 | `Curves.PolynomialKernel` | `kernel-grids`: for two L x K grids of polynomials in M columns, each with degree bound N and M*N < 2LK, there are grids of field scalars u, v, not all zero, with sum u_lj P_ljk + sum v_lj Q_ljk = 0 for all k (via `wide-kernel`). `kernel-family`: the same for one family. |
 | `Curves.StepanovEvaluation` | `Grids.low-eval`: with W = Wu u + Wv v = Σ_l (U_l + f^E V_l) X^(lq) over F_q (q = 2E+1), for k < M ≤ E and f(x)^E = c: f(x)^k (H_k W)(x) = (Σ u·Pᵤ + Σ v·Pᵥ)(x), Pᵤ = (f^k H_k X^j) X^l, Pᵥ = c·B_{k,j} X^l. Also `fermat`, `pow-q` (x^(lq) = x^l), `eval-term`. |
+| `Curves.TabulatePolynomial` | `coeff-tabulate`, `coeff-tabulate-high`: the coefficients of `tabulate g`. |
+| `Curves.StepanovSubstitution` | `Wu≈subst`: Wu g = (rows g)(X, X^q); `Wv≈`: Wv g = f^E Wu g; `frob`: f^q = f(X^q) as `subst q (lift f)`; `subst-tabulate`, `tab-row`. |
