@@ -103,19 +103,23 @@ pow-^ : ∀ n x → EC.pow n x ≡ x ^ n
 pow-^ ℕ.zero x = refl
 pow-^ (suc n) x = cong (x F.*_) (pow-^ n x)
 
+module _ (f : Poly) where
+
+  isZero : ∀ x → Dec (eval f x ≡ 𝟘)
+  isZero x = eval f x ≟ 𝟘
+
+  rootsOf : List (Fin q)
+  rootsOf = filter isZero (allFin q)
+
 module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) where
+  private
+    roots = rootsOf f
+    zero? = isZero f
+  roots≤d : length roots ≤ d
+  roots≤d = RD.roots-bound {f} {d} roots (PD.degree-at (D1.leading Df) (D1.above Df))
+    (APP.filter⁺ zero? (UP.allFin⁺ q)) (AllP.all-filter zero? (allFin q))
 
   private
-    zero? : ∀ x → Dec (eval f x ≡ 𝟘)
-    zero? x = eval f x ≟ 𝟘
-
-    roots : List (Fin q)
-    roots = filter zero? (allFin q)
-
-    roots≤d : length roots ≤ d
-    roots≤d = RD.roots-bound {f} {d} roots (PD.degree-at (D1.leading Df) (D1.above Df))
-      (APP.filter⁺ zero? (UP.allFin⁺ q)) (AllP.all-filter zero? (allFin q))
-
     covers : ∀ x → SB.counted f 𝟙 x ⊎ SB.counted f (⊖ 𝟙) x ⊎ eval f x ≡ 𝟘
     covers x = go (eval f x ≟ 𝟘)
       where
