@@ -1,8 +1,10 @@
 # agda-curves
 
-Stepanov's elementary bound on the number of x in a finite field F with f(x) a nonzero square, for the curve y² = f(x). Checked in Agda with `--safe --without-K`, no postulates.
+For a monic squarefree polynomial of positive degree d over a field of odd size q, the number N of **affine** solutions of y² = f(x) satisfies
 
-**This is not yet the √q bound, Hasse's theorem or the zeta function of a curve.** It proves that N(1) and N(−1) (defined below) are each at least q/4 − d, once q is large compared with d (theorems B and C). The Weil/Hasse bound |#C(F_q) − q − 1| ≤ 2g√q is not formalized here.
+    |N − q| ≤ ((3d + 3)(33 + 2d) + 2d) √q.
+
+The proof uses natural numbers throughout. It gives a degree-dependent constant, with no claim to the sharp genus bound. Positive degree matters because f = 1 gives 2q points.
 
 ## Problem
 
@@ -33,7 +35,21 @@ Hypotheses of all four: q = 2E + 1; f monic of degree d (`Degree f d`, `coeff f 
 | C | same hypotheses ⟹ (d+1)q ≤ 4(d+1)·N(−1) + 4d²+d+1 | `Curves.SquareValues.nonsquare-values` |
 | D | same hypotheses ⟹ there are a, b with a ≠ 0, a ≠ 1, f(a) ≠ 0, b·b = f(a) | `Curves.SquareValueExists.square-value-exists` |
 
-B and C follow from A with L = d+2, M = 2d+2, K = E+1∸d (`Curves.StepanovArithmetic.parameters-∸`) and the covering inequality q ≤ N(1) + N(−1) + d (`Curves.StepanovCover.cover`: every x with f(x) ≠ 0 has f(x)^E = ±1, and f has at most d roots). The upper bound of A for N(−1), with the cover, gives a lower bound for N(1), and conversely (`Curves.StepanovArithmetic.count`, `counts`). So N(±1) ≥ q/4 − d when q ≥ 4d³+10d²+12d+4. The true value is q/2 + O(√q), which this does not give.
+B and C follow from A with L = d+2, M = 2d+2, K = E+1∸d (`Curves.StepanovArithmetic.parameters-∸`) and the covering inequality q ≤ N(1) + N(−1) + d (`Curves.StepanovCover.cover`: every x with f(x) ≠ 0 has f(x)^E = ±1, and f has at most d roots). The upper bound of A for N(−1), with the cover, gives a lower bound for N(1), and conversely (`Curves.StepanovArithmetic.count`, `counts`). So N(±1) ≥ q/4 − d when q ≥ 4d³+10d²+12d+4. These fixed parameters leave a linear error.
+
+## How to get a square-root error
+
+Let Z count roots of f. Each nonzero square has two distinct square roots, zero has one, and a nonsquare has none. Thus N = 2N(1) + Z. [AffineFibres.affine-count](src/Curves/AffineFibres.agda) supplies the solutions above every x and proves each list exhaustive and free of repetitions.
+
+Take the largest positive t with 4t² + d ≤ E, or zero if none fits. For t > 0 choose
+
+    M = 2t,    K = 4t²,    L = t + 2d + 2.
+
+The leading term of (L−1)q/M is q/2. The remaining terms have size at most (3d+3)q/(2t). Maximality gives q ≤ (33+2d)t², so each 2N(±1) is at most q + H with H = (3d+3)(33+2d)t. For t = 0 we have q ≤ 9+2d and use N(c) ≤ q with t replaced by 1 in H. Now Z ≤ d gives the upper estimate. Combining the upper estimate for N(−1) with the cover gives q ≤ 2N(1) + H + 2d.
+
+[StepanovError.squarefree-bound](src/Curves/StepanovError.agda) constructs r with r² ≤ q and proves both inequalities with error (3d+3)(33+2d)r + 2d. The displayed real inequality follows since √q ≥ 1. Squarefreeness means that f = g²h forces all positive-degree coefficients of g to vanish. Taking h = 1 excludes polynomial squares. The more general `bound` accepts `NonSquare f` directly.
+
+For example, over the field of five elements x³−x vanishes at three inputs and takes nonzero square values at the other two. This gives seven points. Run `scala-cli run examples/scala/AffineError.scala` to compare the fibre formula with direct enumeration on five prime fields. The program is an independent test.
 
 Full module list: [docs/THEOREM-INDEX.md](docs/THEOREM-INDEX.md).
 
@@ -77,7 +93,7 @@ B/C: (d+1)q <= 4(d+1)N + 4d^2+d+1, checked only when threshold <= q.
  2003   1002    998  true    8016     7984   12014  true true     8012   16072   16008    true
 ```
 
-Columns: `hypA`, hypotheses of A for these L, K, M; `A ok`, whether M·N(±1) ≤ (L−1)q + Ed + K for both signs; `thr`, whether the threshold of B/C holds; `B/C ok`, whether both B and C hold. For q < 239 the hypotheses of A fail (for example M ≤ E fails for q = 7) and nothing is claimed; at q = 7 the inequality in fact fails for N(−1) (40 > 38), so the hypotheses matter. At the tested q ≥ 239 all inequalities hold, as the theorems require. The bounds are far from tight: the counts are near q/2, while A, B, C give only about q/4.
+Columns: `hypA`, hypotheses of A for these L, K, M; `A ok`, whether M·N(±1) ≤ (L−1)q + Ed + K for both signs; `thr`, whether the threshold of B/C holds; `B/C ok`, whether both B and C hold. For q < 239 the hypotheses of A fail (for example M ≤ E fails for q = 7) and nothing is claimed; at q = 7 the inequality in fact fails for N(−1) (40 > 38), so the hypotheses matter. At the tested q ≥ 239 all inequalities hold, as the theorems require. The fixed-parameter lower bounds are about q/4.
 
 ## Verification
 
@@ -85,6 +101,6 @@ Each module checks with `agda --safe --without-K` (Agda 2.10.0 local build; CI u
 
 ## References
 
-- S. A. Stepanov, "The number of points of a hyperelliptic curve over a finite prime field", Izv. Akad. Nauk SSSR Ser. Mat. 33 (1969). Original method. Not re-read for this repository; page numbers unverified.
-- W. M. Schmidt, *Equations over Finite Fields: An Elementary Approach*, Lecture Notes in Mathematics 536, Springer, 1976, Chapters I and II. Textbook treatment of Stepanov's method for y² = f(x) (the structure of the argument above follows it; exact theorem numbers not checked).
+- S. A. Stepanov, "The number of points of a hyperelliptic curve over a finite prime field", Izv. Akad. Nauk SSSR Ser. Mat. 33 (1969). [Theorem, equation (2)](https://www.mathnet.ru/eng/im2197) treats monic odd degree n ≥ 3 and primes p > 9n². The integer parameters above give a different constant.
+- W. M. Schmidt, *Equations over Finite Fields: An Elementary Approach*, Lecture Notes in Mathematics 536, Springer, 1976, [Chapter I, pp. 3–37](https://doi.org/10.1007/BFb0080439), for background on these equations.
 - Treatments in Iwaniec–Kowalski, *Analytic Number Theory*, Chapter 11: unverified.
