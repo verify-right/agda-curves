@@ -127,13 +127,14 @@ eval-term k x l a g k<q =
 ------------------------------------------------------------------------
 -- The auxiliary polynomial.
 
+-- The part of Wm with exponent e.
+Wn : ∀ {L K} → Poly → ℕ → (Fin L → Fin K → Fin q) → Poly
+Wn f e g = sumP λ l → sumP λ j → g l j · ((pow f e *ₚ pow X (toℕ j)) *ₚ pow X (toℕ l * q))
+
 module _ (f : Poly) (m : ℕ) (n : Fin m → ℕ) (c : Fin m → Fin q) (B : Fin m → ℕ → ℕ → Poly) where
 
-  Wn : ∀ {L K} → ℕ → (Fin L → Fin K → Fin q) → Poly
-  Wn e g = sumP λ l → sumP λ j → g l j · ((pow f e *ₚ pow X (toℕ j)) *ₚ pow X (toℕ l * q))
-
   Wm : ∀ {L K} → (Fin m → Fin L → Fin K → Fin q) → Poly
-  Wm w = sumP λ i → Wn (n i) (w i)
+  Wm w = sumP λ i → Wn f (n i) (w i)
 
   module Grids {L K M : ℕ} (M≤q : M ℕ.≤ q)
     (clr : ∀ i k j → k < M → pow f k *ₚ hasse k (pow f (n i) *ₚ pow X j) ≈ₚ pow f (n i) *ₚ B i k j) where
@@ -167,7 +168,7 @@ module _ (f : Poly) (m : ℕ) (n : Fin m → ℕ) (c : Fin m → Fin q) (B : Fin
           (trans (eval-* (pow f (n i)) (B i (toℕ k) j) x) (cong (_⊗ eval (B i (toℕ k) j) x) (trans (eval-pow f (n i) x) h))))
 
     low-n : ∀ (i : Fin m) (w : Fin L → Fin K → Fin q) (k : Fin M) x → eval f x ^ n i ≡ c i →
-      eval (pow f (toℕ k)) x ⊗ eval (hasse (toℕ k) (Wn (n i) w)) x ≡ eval (sumP λ l → sumP λ j → w l j · P i l j k) x
+      eval (pow f (toℕ k)) x ⊗ eval (hasse (toℕ k) (Wn f (n i) w)) x ≡ eval (sumP λ l → sumP λ j → w l j · P i l j k) x
     low-n i w k x h = trans (cong (fk ⊗_) (eval-hasse-sum2 (toℕ k) x T))
       (trans (scale-sum2 fk (λ l j → eval (hasse (toℕ k) (T l j)) x))
         (trans (sum2-cong′ pointwise) (sym (eval-sum2 x (λ l j → w l j · P i l j k)))))
@@ -187,7 +188,7 @@ module _ (f : Poly) (m : ℕ) (n : Fin m → ℕ) (c : Fin m → Fin q) (B : Fin
       eval (sumP λ i → sumP λ l → sumP λ j → w i l j · P i l j k) x
     low-eval w k x h =
       trans (eval-* (pow f (toℕ k)) (hasse (toℕ k) (Wm w)) x)
-        (trans (cong (eval (pow f (toℕ k)) x ⊗_) (eval-hasse-sum (toℕ k) x (λ i → Wn (n i) (w i))))
-          (trans (scale-sum (eval (pow f (toℕ k)) x) (λ i → eval (hasse (toℕ k) (Wn (n i) (w i))) x))
+        (trans (cong (eval (pow f (toℕ k)) x ⊗_) (eval-hasse-sum (toℕ k) x (λ i → Wn f (n i) (w i))))
+          (trans (scale-sum (eval (pow f (toℕ k)) x) (λ i → eval (hasse (toℕ k) (Wn f (n i) (w i))) x))
             (trans (SF.sum-cong λ i → low-n i (w i) k x (h i))
               (sym (eval-sum x (λ i → sumP λ l → sumP λ j → w i l j · P i l j k))))))
