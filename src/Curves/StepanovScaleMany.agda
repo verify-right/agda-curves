@@ -147,3 +147,27 @@ estimate m t@(suc u) E d N 1≤m hi fits trivial step = *-cancelˡ-≤ t (begin
   mE≤ = ≤-trans (*-monoˡ-≤ E (m∸n≤m m 1)) (mE≤q m E)
   Kq : K m t ≤ q
   Kq = ≤-trans (m≤m+n (K m t) d) (≤-trans (fits p) (≤-trans (E≤mE m E 1≤m) (mE≤q m E)))
+
+-- Combine the upper bounds m N_c ≤ q + h on the m-th root classes with the covering q ≤ S + d, S = Σ_c N_c,
+-- where the class c = 1 has N = x and the sum of the m N_c over the classes is at most m x + (m − 1)(q + h)
+-- (hypothesis `sums`, in the form m S + (q + h) ≤ m x + m (q + h)). The affine count is m x + z, z ≤ d.
+combine : ∀ m q d h x S z → 1 ≤ m → q ≤ S + d → z ≤ d → m * x ≤ q + h →
+  m * S + (q + h) ≤ m * x + m * (q + h) →
+  m * x + z ≤ q + m * (h + d) × q ≤ (m * x + z) + m * (h + d)
+combine m q d h x S z 1≤m cover roots upper sums =
+  ≤-trans (+-mono-≤ upper roots) (≤-trans (≤-reflexive (+-assoc q h d)) (+-monoʳ-≤ q (hd≤mhd m (h + d) 1≤m))) ,
+  ≤-trans (m≤m+n q h) (+-cancelˡ-≤ (m * q) _ _ (begin
+    m * q + (q + h)                          ≤⟨ +-monoˡ-≤ (q + h) (≤-trans (*-monoʳ-≤ m cover) (≤-reflexive (*-distribˡ-+ m S d))) ⟩
+    m * S + m * d + (q + h)                  ≡⟨ shuffle1 m S d q h ⟩
+    m * S + (q + h) + m * d                  ≤⟨ +-monoˡ-≤ (m * d) sums ⟩
+    m * x + m * (q + h) + m * d              ≡⟨ shuffle2 m x q h d ⟩
+    m * q + (m * x + m * (h + d))            ≤⟨ +-monoʳ-≤ (m * q) (+-monoˡ-≤ (m * (h + d)) (m≤m+n (m * x) z)) ⟩
+    m * q + ((m * x + z) + m * (h + d))      ∎))
+  where
+  open ≤-Reasoning
+  hd≤mhd : ∀ m x → 1 ≤ m → x ≤ m * x
+  hd≤mhd m x 1≤m = ≤-trans (≤-reflexive (sym (*-identityˡ x))) (*-monoˡ-≤ x 1≤m)
+  shuffle1 : ∀ m S d q h → m * S + m * d + (q + h) ≡ m * S + (q + h) + m * d
+  shuffle1 = solve-∀
+  shuffle2 : ∀ m x q h d → m * x + m * (q + h) + m * d ≡ m * q + (m * x + m * (h + d))
+  shuffle2 = solve-∀
