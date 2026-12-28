@@ -24,10 +24,7 @@ import Relation.Binary.PropositionalEquality as P
 open import Relation.Binary.Reasoning.Setoid setoid
 open import Ring.IntegerSolver C using (solve; _:=_; _:*_; :-_)
 open import Matrix.Determinant.Sign C
-
-tsum : ∀ {m d} → Vec (Fin m) d → ℕ
-tsum [] = 0
-tsum (a ∷ v) = toℕ a ℕ.+ tsum v
+open import Curves.WeightSums using (tsum)
 
 tsum-insert : ∀ {m d} (a : Fin m) (v : Vec (Fin m) d) → tsum (insert a v) P.≡ toℕ a ℕ.+ tsum v
 tsum-insert a [] = P.refl
