@@ -35,3 +35,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.StepanovCoverMany` | `cover`: q = mE+1 ≤ Σ_{c ∈ μ_m} N c + d; `roots≤d`. Generalizes `Curves.StepanovCover`. | |
 | `Curves.StepanovScaleMany` | `scale`, `conditions`, `radius²`, `cap`, `estimate`, `combine`: parameters M = m·t, K = 2m·t², L = t+d+2 satisfy the hypotheses of `stepanov` and give m·N c ≤ q + C r, C = `constant m d`. | |
 | `Curves.StepanovErrorMany` | `bound`: for gcd(m, d) = 1, m ≥ 1 and q = mE+1, the count n = m·N 1 + #roots f of y^m = f(x) satisfies n ≤ q + m(C r + d) and q ≤ n + m(C r + d) with r² ≤ q. Generalizes `Curves.StepanovError.bound`. | Schmidt, LNM 536, Ch. I-II |
+| `Curves.GradedDeterminant` | `det-graded`: if every entry of an n×n matrix lies in grade t of a ring grading B, det lies in grade n·t; `box-not`: a sum with one term outside grade n and all others inside is outside grade n. | |
+| `Curves.XqBelow` | `Bd`, `Bd-*`, `det-Bd`: X-degree bounds on R[X][Y] are closed under +, ×, and det (bound n·t). | |
+| `Curves.NormMatrix` | `M`, `null-row`, `det-zero`: matrix of multiplication by Σ U_i Zⁱ on C[Z]/(F₁Zᵐ − F₂) (scaled by F₁); if F₂ = F₁wᵐ and Σ U_i wⁱ = 0 then det M = 0. | Lang, *Algebra*, VI §5 |
