@@ -38,3 +38,10 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.GradedDeterminant` | `det-graded`: if every entry of an n×n matrix lies in grade t of a ring grading B, det lies in grade n·t; `box-not`: a sum with one term outside grade n and all others inside is outside grade n. | |
 | `Curves.XqBelow` | `Bd`, `Bd-*`, `det-Bd`: X-degree bounds on R[X][Y] are closed under +, ×, and det (bound n·t). | |
 | `Curves.NormMatrix` | `M`, `null-row`, `det-zero`: matrix of multiplication by Σ U_i Zⁱ on C[Z]/(F₁Zᵐ − F₂) (scaled by F₁); if F₂ = F₁wᵐ and Σ U_i wⁱ = 0 then det M = 0. | Lang, *Algebra*, VI §5 |
+| `Curves.NormMatrixHom` | `det-M-hom`: a ring homomorphism h maps det M(U, F₁, F₂) to det M(h U, h F₁, h F₂). | |
+| `Curves.NormVanishing` | `norm-vanishes`: if Σ U_i(X, X^q)·f^(iE) = 0, f^q = f(X^q) and m(K+d) < q, then det M(U, f(X), f(Y)) = 0 in R[X][Y]. | |
+| `Curves.PlaceValuation` | `grading`, `Ex`, `Ex-*`, `Ex-notB`: for p with the Euclid property, the grading B n x := pⁿ ∣ x and exact valuations (x = y·pᵛ, p ∤ y). | |
+| `Curves.WordSums` | `sum-or-zero`: for τ : Vec (Fin n) n, ε τ = 0 or Στ = Σ id; `ε-unit`: ε of a word with distinct letters is ±1. | |
+| `Curves.CyclicIndex` | `δ`, `lap`, `δ-spec`, `δ-inj`, `δ-injˡ`: cyclic difference (j−k) mod m and its wrap indicator. | |
+| `Curves.WeightSums` | `wsum-identity`, `wsum-strict`: sums of weights along a word; equality forces the identity word. | |
+| `Curves.ValuationDeterminant` | `det-nonzero`: if U_i has valuation v_i, F₁ valuation 0, F₂ valuation a, and w_i = m·v_i + a·i is minimal at i₀ and injective on i < m, then det M(U, F₁, F₂) ≠ 0. | Lang, *Algebra*, VI §5 |
