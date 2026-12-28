@@ -5,11 +5,24 @@
 -- `Polynomial.ListRing R`, R[X][Y] is `Polynomial.ListRing` of that ring, and for P ∈ R[X][Y],
 -- P(X, X^q) is `Polynomial.XqDigits.subst q P`.
 --
--- This module: the degree of a substituted polynomial. If P ∈ R[X][Y] has Y-degree l, its leading coefficient has
--- X-degree j < q, and all X-degrees are below q, then P(X, X^q) has degree l·q + j (`subst-degree`).
+-- Result (`independence`). Let q = mE + 1, f ∈ R[X] of degree d with gcd(m, d) = 1, and U_0, …, U_{m−1} ∈ R[X][Y] with
+-- X-degrees at most K, where m·K + m·d < q. If some U_i ≠ 0, then
+--     Σ_{i<m} U_i(X, X^q) · f^(iE) ≠ 0   in R[X].
+-- This replaces the squaring argument of `Curves.StepanovNonvanishing` (m = 2) by a comparison of leading degrees.
 --
--- Source: the leading-term comparison used in Stepanov's method for y^m = f(x), W. M. Schmidt, Equations over
--- Finite Fields: An Elementary Approach, LNM 536, Ch. II.
+-- Proof. If U_i ≠ 0 has Y-degree l and its leading coefficient has X-degree j ≤ K, then U_i(X, X^q) has degree
+-- l·q + j (`subst-degree`) and the i-th term has degree l·q + j + i·E·d (`term-degree`). Two terms i < k with the
+-- same degree give, after multiplying by m and using mE = q − 1,
+--     (m·l)·q + (m·j + δ·d) = (m·l′ + δ·d)·q + m·j′,   δ = k − i.
+-- Both remainders are below q, so m·j + δ·d = m·j′ and m divides δ·d. Since gcd(m, d) = 1, m divides δ, which is
+-- impossible for 0 < δ < m (`degrees-distinct`). A sum of nonzero polynomials of pairwise distinct degrees is
+-- nonzero (`sum-view`).
+--
+-- The case gcd(m, d) > 1 needs the general independence of 1, g, …, g^(m−1) over R(X, Y) for g^m = f(Y)/f(X); it is
+-- not covered.
+--
+-- Source: Stepanov's method for y^m = f(x), W. M. Schmidt, Equations over Finite Fields: An Elementary
+-- Approach, LNM 536, Ch. II. The degree comparison here is a direct argument; the source's case analysis was not consulted.
 open import Algebra.Bundles using (CommutativeRing)
 open import Curves.DecDomain using (DecDomain)
 module Curves.StepanovIndependence {c ℓ} (R : CommutativeRing c ℓ) (Dom : DecDomain R) where
@@ -195,3 +208,38 @@ term-degree q E K f d U i K<q Df b nz with D2.view (U i)
   where
   j≤K : j ≤ K
   j≤K = ℕP.≤-pred (ℕP.≰⇒> (λ sK≤j → D1.leading Dj (b l j sK≤j)))
+
+degrees-distinct′ : ∀ m d E l l′ j j′ i k δ K → Coprime m d → 0 < δ → i + δ ≡ k → k < m → j ≤ K → j′ ≤ K →
+  m * K + m * d < suc (m * E) →
+  l * suc (m * E) + j + i * E * d ≢ l′ * suc (m * E) + j′ + k * E * d
+degrees-distinct′ m d E l l′ j j′ i k δ K cop 0<δ ≡.refl k<m jK j′K small =
+  degrees-distinct m d E l l′ j j′ i δ K cop 0<δ k<m jK j′K small
+
+private
+  term-zero : ∀ q E f U i → U i Y.≈ₚ [] → D1.Zero (term q E f U i)
+  term-zero q E f U i z = X.zero-* (NV.pow (i * E) f) (D.subst-cong {q} z)
+
+-- Result. Let q = mE + 1, f ∈ R[X] of degree d with gcd(m, d) = 1, and U_0, …, U_{m−1} ∈ R[X][Y] with X-degrees at
+-- most K, where m·K + m·d < q. If some U_i ≠ 0, then Σ_{i<m} U_i(X, X^q) f^(iE) ≠ 0.
+independence : ∀ m d E K f (U : ℕ → Y.Poly) → Coprime m d → D1.Degree f d →
+  (∀ i → i < m → D.Below (suc K) (U i)) → m * K + m * d < suc (m * E) →
+  (∃ λ i → i < m × ¬ (U i Y.≈ₚ [])) → ¬ D1.Zero (sumTerms (term (suc (m * E)) E f U) m)
+independence m d E K f U cop Df b small (i₀ , i₀<m , nz₀) zero-sum = go (sum-view T m distinct)
+  where
+  q = suc (m * E)
+  T = term q E f U
+  instance _ = ℕ.>-nonZero (ℕP.≤-<-trans z≤n i₀<m)
+  K<q : suc K ≤ q
+  K<q = ℕP.<-≤-trans (ℕP.≤-<-trans (ℕP.≤-trans (ℕP.m≤n*m K m) (ℕP.m≤m+n (m * K) (m * d))) small) ℕP.≤-refl
+  nonzeroU : ∀ i d₁ → D1.Degree (T i) d₁ → ¬ (U i Y.≈ₚ [])
+  nonzeroU i d₁ D z = D1.degree-nonzero D (term-zero q E f U i z)
+  distinct : ∀ i k d₁ d₂ → i < k → k < m → D1.Degree (T i) d₁ → D1.Degree (T k) d₂ → d₁ ≢ d₂
+  distinct i k d₁ d₂ i<k k<m D₁ D₂ eq with term-degree q E K f d U i K<q Df (b i (ℕP.<-trans i<k k<m)) (nonzeroU i d₁ D₁)
+                                          | term-degree q E K f d U k K<q Df (b k k<m) (nonzeroU k d₂ D₂)
+  ... | l , j , jK , Dt₁ | l′ , j′ , j′K , Dt₂ with ℕP.m≤n⇒∃[o]m+o≡n i<k
+  ... | o , ik = degrees-distinct′ m d E l l′ j j′ i k (suc o) K cop (s≤s z≤n) (≡.trans (ℕP.+-suc i o) ik) k<m jK j′K small
+        (≡.trans (≡.sym (D1.degree-unique D₁ Dt₁)) (≡.trans eq (D1.degree-unique D₂ Dt₂)))
+  go : (D1.Zero (sumTerms T m) × (∀ i → i < m → D1.Zero (T i))) ⊎ (∃ λ e → D1.Degree (sumTerms T m) e × ∃ λ i → i < m × D1.Degree (T i) e) → _
+  go (inj₁ (_ , allz)) with term-degree q E K f d U i₀ K<q Df (b i₀ i₀<m) nz₀
+  ... | _ , _ , _ , Dt = D1.degree-nonzero Dt (allz i₀ i₀<m)
+  go (inj₂ (e , De , _)) = D1.degree-nonzero De zero-sum
