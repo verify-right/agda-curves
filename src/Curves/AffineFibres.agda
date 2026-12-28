@@ -113,3 +113,27 @@ module _ (f : Poly) where
 
   affine-count : Count (allFin q) (SE.affine f)
   affine-count = rows (allFin q)
+
+import Curves.StepanovAuxiliary {E} isField inverse nontrivial as SA
+import Curves.PolynomialDegree Ring SA.dom as D
+open import Curves.StepanovScale using (constant)
+open import Data.Nat.Base using (_≤_; >-nonZero)
+
+C : ℕ → ℕ
+C d = constant d + 2 * d
+
+-- A purely integral certificate of |N − q| ≤ C(d) √q.
+affine-error : ∀ f {d} → 1 ≤ d → D.Degree f d → coeff f d ≡ 𝟙 → SE.Squarefree f →
+  Count f (allFin q) (SE.affine f) ×
+  (∃ λ r → r * r ≤ q × SE.affine f ≤ q + C d * r × q ≤ SE.affine f + C d * r)
+affine-error f {d} pos deg mon sf = affine-count f , absorb (SE.squarefree-bound f pos deg mon sf)
+  where
+  absorb : SE.Error d (SE.affine f) →
+    ∃ λ r → r * r ≤ q × SE.affine f ≤ q + C d * r × q ≤ SE.affine f + C d * r
+  absorb (r , p , rr , upper , lower) = r , rr ,
+    N.≤-trans upper (N.+-monoʳ-≤ q enlarge) ,
+    N.≤-trans lower (N.+-monoʳ-≤ (SE.affine f) enlarge)
+    where
+    enlarge : constant d * r + 2 * d ≤ C d * r
+    enlarge = N.≤-trans (N.+-monoʳ-≤ (constant d * r) (N.m≤m*n (2 * d) r {{>-nonZero p}}))
+      (N.≤-reflexive (sym (N.*-distribʳ-+ r (constant d) (2 * d))))

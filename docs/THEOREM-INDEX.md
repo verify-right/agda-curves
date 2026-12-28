@@ -22,4 +22,4 @@ Modules of `agda-curves`. All modules check with `--safe --without-K`; there are
 | `Curves.SquareValueExists` | `square-value-exists` (D): under the hypotheses of B there are a, b with a ≠ 0, a ≠ 1, f a ≠ 0 and b·b = f a. |
 | [Curves.StepanovScale](../src/Curves/StepanovScale.agda) | `scale`, `conditions`, `radius²`, `estimate` and `combine` choose integer parameters and bound both signs, including small fields. |
 | [Curves.StepanovError](../src/Curves/StepanovError.agda) | `bound` assumes a monic polynomial satisfying `NonSquare`. `squarefree-bound` derives the [affine error estimate](../README.md#how-to-get-a-square-root-error) from positive degree and squarefreeness. |
-| [Curves.AffineFibres](../src/Curves/AffineFibres.agda) | `affine-count` certifies the exact number of solutions of y² = f(x) by fibres over all x. |
+| [Curves.AffineFibres](../src/Curves/AffineFibres.agda) | `affine-count` certifies the exact number of solutions by fibres. `affine-error` also supplies r² ≤ q and both inequalities with error C(d)r. |

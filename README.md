@@ -47,7 +47,7 @@ Take the largest positive t with 4t² + d ≤ E, or zero if none fits. For t > 0
 
 The leading term of (L−1)q/M is q/2. The remaining terms have size at most (3d+3)q/(2t). Maximality gives q ≤ (33+2d)t², so each 2N(±1) is at most q + H with H = (3d+3)(33+2d)t. For t = 0 we have q ≤ 9+2d and use N(c) ≤ q with t replaced by 1 in H. Now Z ≤ d gives the upper estimate. Combining the upper estimate for N(−1) with the cover gives q ≤ 2N(1) + H + 2d.
 
-[StepanovError.squarefree-bound](src/Curves/StepanovError.agda) constructs r with r² ≤ q and proves both inequalities with error (3d+3)(33+2d)r + 2d. The displayed real inequality follows since √q ≥ 1. Squarefreeness means that f = g²h forces all positive-degree coefficients of g to vanish. Taking h = 1 excludes polynomial squares. The more general `bound` accepts `NonSquare f` directly.
+[StepanovError.squarefree-bound](src/Curves/StepanovError.agda) constructs r with r² ≤ q and proves both inequalities with error (3d+3)(33+2d)r + 2d. [AffineFibres.affine-error](src/Curves/AffineFibres.agda) combines the point count with the error bound, using r ≥ 1 to absorb 2d into the coefficient of r. Squarefreeness means that f = g²h forces all positive-degree coefficients of g to vanish. Taking h = 1 excludes polynomial squares. The more general `bound` accepts `NonSquare f` directly.
 
 For example, over the field of five elements x³−x vanishes at three inputs and takes nonzero square values at the other two. This gives seven points. Run `scala-cli run examples/scala/AffineError.scala` to compare the fibre formula with direct enumeration on five prime fields. The program is an independent test.
 

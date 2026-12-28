@@ -21,7 +21,7 @@ import Curves.StepanovCover {E} isField inverse nontrivial as SC
 import Curves.MonicNonSquare Ring SA.dom as MN
 import Polynomial.ListRing Ring as P
 open import Curves.StepanovScale
-open import Data.Nat.Base using (_*_; _≤_; _<_; _∸_)
+open import Data.Nat.Base using (_*_; _≤_; _<_; _∸_; zero; s≤s; z≤n)
 open import Data.Nat.Properties using (≤-trans; ≤-reflexive)
 open import Data.List.Base using (length; allFin)
 open import Data.List.Properties using (length-tabulate; length-filter)
@@ -36,14 +36,18 @@ affine : Poly → ℕ
 affine f = 2 * SB.N f 𝟙 + length (SC.rootsOf f)
 
 Error : ℕ → ℕ → Set
-Error d n = ∃ λ r → r * r ≤ q ×
+Error d n = ∃ λ r → 1 ≤ r × r * r ≤ q ×
   n ≤ q + (constant d * r + 2 * d) × q ≤ n + (constant d * r + 2 * d)
 
 bound : ∀ f {d} → D1.Degree f d → coeff f d ≡ 𝟙 → NV.NonSquare f → Error d (affine f)
 bound f {d} deg mon ns = finish (scale E d)
   where
+  positive : ∀ t → 1 ≤ radius t
+  positive zero = s≤s z≤n
+  positive (suc _) = s≤s z≤n
+
   finish : (∃ λ t → E < K (suc t) + d × (1 ≤ t → K t + d ≤ E)) → Error d (affine f)
-  finish (t , hi , fits) = radius t , radius² t E d fits ,
+  finish (t , hi , fits) = radius t , positive t , radius² t E d fits ,
     combine q d (SB.N f 𝟙) (SB.N f (⊖ 𝟙)) (length (SC.rootsOf f)) (constant d * radius t)
       (SC.cover f deg) (SC.roots≤d f deg) (count 𝟙) (count (⊖ 𝟙))
     where
