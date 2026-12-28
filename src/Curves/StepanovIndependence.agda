@@ -19,12 +19,14 @@ import Data.Nat.Properties as ℕP
 open import Data.Nat.DivMod using (_divMod_; result)
 open import Data.Fin.Base using (Fin; toℕ)
 import Data.Fin.Properties
-open import Data.Product.Base using (_×_; _,_; proj₂)
+open import Data.Product.Base using (_×_; _,_; proj₂; proj₁)
 open import Data.Nat.Divisibility using (_∣_; ∣m+n∣m⇒∣n; m∣m*n; ∣⇒≤)
 open import Data.Nat.Coprimality using (Coprime; coprime-divisor)
 open import Data.Nat.Tactic.RingSolver using (solve-∀)
 open import Relation.Binary.PropositionalEquality using (_≢_)
-open import Data.Sum.Base using (inj₁; inj₂)
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
+open import Data.List.Base using ([])
+open import Data.Product.Base using (∃)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
@@ -32,9 +34,11 @@ open import Relation.Binary.PropositionalEquality as ≡ using (_≡_)
 import Polynomial.ListRing R as X
 import Polynomial.ListRing X.polyRing as Y
 import Polynomial.XqDigits R as D
+import Curves.StepanovNonvanishing R Dom as NV
 import Curves.PolynomialDegree R Dom as D1
 import Curves.PolynomialDegree X.polyRing D1.polyDomain as D2
 private module R = CommutativeRing R
+private module G = CommutativeRing X.polyRing
 
 private
   below-lemma : ∀ quot l q r → r < q → quot < l → r + quot * q < l * q
@@ -118,3 +122,76 @@ degrees-distinct m d E l l′ j j′ i δ K cop 0<δ iδ<m jK j′K small eq = �
   m∣δd = ∣m+n∣m⇒∣n (≡.subst (m ∣_) (≡.sym rem≡) (m∣m*n j′)) (m∣m*n j)
   m∣δ : m ∣ δ
   m∣δ = coprime-divisor cop (≡.subst (m ∣_) (ℕP.*-comm δ d) m∣δd)
+
+------------------------------------------------------------------------
+-- A sum of polynomials of pairwise distinct degrees is nonzero.
+
+degree-+ˡ : ∀ {p s a b} → D1.Degree p a → D1.Degree s b → a < b → D1.Degree (p X.+ₚ s) b
+degree-+ˡ {p} {s} {a} {b} Dp Ds a<b = D1.degree-at
+  (λ z → D1.leading Ds (R.trans (R.sym (R.trans (R.+-cong (D1.above Dp b a<b) R.refl) (R.+-identityˡ _)))
+                                (R.trans (R.sym (X.coeff-+ p s b)) z)))
+  (λ n lt → R.trans (X.coeff-+ p s n) (R.trans (R.+-cong (D1.above Dp n (ℕP.<-trans a<b lt)) (D1.above Ds n lt)) (R.+-identityˡ _)))
+
+degree-+ʳ : ∀ {p s a b} → D1.Degree p a → D1.Degree s b → b < a → D1.Degree (p X.+ₚ s) a
+degree-+ʳ {p} {s} {a} {b} Dp Ds b<a = D1.degree-at
+  (λ z → D1.leading Dp (R.trans (R.sym (R.trans (R.+-cong R.refl (D1.above Ds a b<a)) (R.+-identityʳ _)))
+                                (R.trans (R.sym (X.coeff-+ p s a)) z)))
+  (λ n lt → R.trans (X.coeff-+ p s n) (R.trans (R.+-cong (D1.above Dp n lt) (D1.above Ds n (ℕP.<-trans b<a lt))) (R.+-identityˡ _)))
+
+zero-step : ∀ (T : ℕ → X.Poly) n → D1.Zero (T n) → (∀ i → i < n → D1.Zero (T i)) → ∀ i → i < suc n → D1.Zero (T i)
+zero-step T n zn allz i i<sn with ℕP.<-cmp i n
+... | tri< i<n _ _ = allz i i<n
+... | tri≈ _ ≡.refl _ = zn
+... | tri> _ _ n<i = ⊥-elim (ℕP.≤⇒≯ (ℕP.≤-pred i<sn) n<i)
+
+-- Σ T n = T 0 + (T 1 + … ), a sum of n terms.
+sumTerms : (ℕ → X.Poly) → ℕ → X.Poly
+sumTerms T zero = []
+sumTerms T (suc n) = T n X.+ₚ sumTerms T n
+
+-- Either all terms vanish, or the sum has the degree of one of its terms.
+sum-view : ∀ (T : ℕ → X.Poly) n →
+  (∀ i k d d′ → i < k → k < n → D1.Degree (T i) d → D1.Degree (T k) d′ → d ≢ d′) →
+  (D1.Zero (sumTerms T n) × (∀ i → i < n → D1.Zero (T i))) ⊎
+  (∃ λ d → D1.Degree (sumTerms T n) d × ∃ λ i → i < n × D1.Degree (T i) d)
+sum-view T zero hyp = inj₁ (X.≈-refl , λ i ())
+sum-view T (suc n) hyp with sum-view T n (λ i k d d′ i<k k<n → hyp i k d d′ i<k (ℕP.<-trans k<n (ℕP.n<1+n n)))
+... | inj₁ (z , allz) with D1.view (T n)
+...   | D1.zero-poly zn = inj₁ (X.≈-trans (X.+-cong zn z) (G.+-identityˡ []) ,
+          zero-step T n zn allz)
+...   | D1.degree a Da = inj₂ (a , D1.degree-cong (X.≈-sym (X.≈-trans (X.+-cong X.≈-refl z) (X.+-identityʳₚ _))) Da , n , ℕP.n<1+n n , Da)
+sum-view T (suc n) hyp | inj₂ (d , Dσ , i , i<n , Di) with D1.view (T n)
+... | D1.zero-poly zn = inj₂ (d , D1.degree-cong (X.≈-sym (X.≈-trans (X.+-cong zn X.≈-refl) (G.+-identityˡ _))) Dσ , i , ℕP.<-trans i<n (ℕP.n<1+n n) , Di)
+... | D1.degree a Da with ℕP.<-cmp a d
+...   | tri< a<d _ _ = inj₂ (d , degree-+ˡ Da Dσ a<d , i , ℕP.<-trans i<n (ℕP.n<1+n n) , Di)
+...   | tri≈ _ a≡d _ = ⊥-elim (hyp i n d a i<n (ℕP.n<1+n n) Di Da (≡.sym a≡d))
+...   | tri> _ _ d<a = inj₂ (a , degree-+ʳ Da Dσ d<a , n , ℕP.n<1+n n , Da)
+
+------------------------------------------------------------------------
+-- Independence.
+
+private
+  pow-degree : ∀ {f d} n → D1.Degree f d → D1.Degree (NV.pow n f) (n * d)
+  pow-degree {f} {d} zero D = D1.degree-at (λ z → D1.leading D (one≈0 z)) (λ { (suc n) _ → R.refl })
+    where
+    -- 1 ≈ 0 would make the nonzero leading coefficient zero.
+    one≈0 : R.1# R.≈ R.0# → X.coeff f d R.≈ R.0#
+    one≈0 h = R.trans (R.sym (R.*-identityʳ _)) (R.trans (R.*-cong R.refl h) (R.zeroʳ _))
+  pow-degree (suc n) D = D1.degree-* D (pow-degree n D)
+
+-- Σ_{i<m} U_i(X, X^q) · f^(iE) with U_i ∈ R[X][Y], as a polynomial in R[X].
+term : ℕ → ℕ → X.Poly → (ℕ → Y.Poly) → ℕ → X.Poly
+term q E f U i = D.subst q (U i) X.*ₚ NV.pow (i * E) f
+
+-- Each nonzero term has the leading degree l·q + j + i·E·d, where l is the Y-degree of U_i and j the X-degree of its
+-- leading coefficient.
+term-degree : ∀ q E K f d U i → K < q → D1.Degree f d → D.Below (suc K) (U i) → ¬ (U i Y.≈ₚ []) →
+  ∃ λ l → ∃ λ j → j ≤ K × D1.Degree (term q E f U i) (l * q + j + i * E * d)
+term-degree q E K f d U i K<q Df b nz with D2.view (U i)
+... | D2.zero-poly z = ⊥-elim (nz z)
+... | D2.degree l Dl with D1.view (Y.coeff (U i) l)
+...   | D1.zero-poly z = ⊥-elim (D2.leading Dl z)
+...   | D1.degree j Dj = l , j , j≤K , D1.degree-* (subst-degree q (U i) l j (ℕP.≤-<-trans j≤K K<q) (D.Below-mono {suc K} {q} {U i} K<q b) Dl Dj) (pow-degree (i * E) Df)
+  where
+  j≤K : j ≤ K
+  j≤K = ℕP.≤-pred (ℕP.≰⇒> (λ sK≤j → D1.leading Dj (b l j sK≤j)))
