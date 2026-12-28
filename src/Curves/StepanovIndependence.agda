@@ -19,7 +19,11 @@ import Data.Nat.Properties as ℕP
 open import Data.Nat.DivMod using (_divMod_; result)
 open import Data.Fin.Base using (Fin; toℕ)
 import Data.Fin.Properties
-open import Data.Product.Base using (_×_; _,_)
+open import Data.Product.Base using (_×_; _,_; proj₂)
+open import Data.Nat.Divisibility using (_∣_; ∣m+n∣m⇒∣n; m∣m*n; ∣⇒≤)
+open import Data.Nat.Coprimality using (Coprime; coprime-divisor)
+open import Data.Nat.Tactic.RingSolver using (solve-∀)
+open import Relation.Binary.PropositionalEquality using (_≢_)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (¬_)
@@ -61,3 +65,56 @@ subst-degree (suc q′) P l j j<q b DP DC = D1.degree-at lead above
   above : D1.Bound (D.subst q P) (l * q + j)
   above n lt with n divMod q
   ... | result quot rem eq = go n quot (toℕ rem) (Data.Fin.Properties.toℕ<n rem) (≡.trans eq (ℕP.+-comm (toℕ rem) (quot * q))) lt
+
+------------------------------------------------------------------------
+-- Leading degrees of the terms i = 0, …, m − 1 are pairwise distinct.
+
+private
+  next-block : ∀ q x r → r < q → x * q + r < suc x * q
+  next-block q x r r<q = ≡.subst (x * q + r <_) (ℕP.+-comm (x * q) q) (ℕP.+-monoʳ-< (x * q) r<q)
+
+  lower-block : ∀ q x x′ r r′ → r < q → x < x′ → x * q + r < x′ * q + r′
+  lower-block q x x′ r r′ r<q x<x′ =
+    ℕP.<-≤-trans (next-block q x r r<q) (ℕP.≤-trans (ℕP.*-monoˡ-≤ q x<x′) (ℕP.m≤m+n (x′ * q) r′))
+
+-- Division with remainder is unique.
+div-unique : ∀ q x r x′ r′ → r < q → r′ < q → x * q + r ≡ x′ * q + r′ → x ≡ x′ × r ≡ r′
+div-unique q x r x′ r′ r<q r′<q eq with ℕP.<-cmp x x′
+... | tri≈ _ ≡.refl _ = ≡.refl , ℕP.+-cancelˡ-≡ (x * q) r r′ eq
+... | tri< x<x′ _ _ = ⊥-elim (ℕP.<-irrefl eq (lower-block q x x′ r r′ r<q x<x′))
+... | tri> _ _ x′<x = ⊥-elim (ℕP.<-irrefl (≡.sym eq) (lower-block q x′ x r′ r r′<q x′<x))
+
+private
+  -- Multiplying lhs by m and adding δ·d gives the same as rearranging into the form (x·q + r).
+  rearrange-l : ∀ m E l j i δ d →
+    (m * l) * suc (m * E) + (m * j + δ * d) + (m * (i * E * d)) ≡
+    m * (l * suc (m * E) + j + i * E * d) + δ * d
+  rearrange-l = solve-∀
+
+  rearrange-r : ∀ m E l′ j′ i δ d →
+    (m * l′ + δ * d) * suc (m * E) + m * j′ + (m * (i * E * d)) ≡
+    m * (l′ * suc (m * E) + j′ + (i + δ) * E * d) + δ * d
+  rearrange-r = solve-∀
+
+-- Distinct terms have distinct leading degrees. The number m of terms is coprime to the degree d of f.
+degrees-distinct : ∀ m d E l l′ j j′ i δ K → Coprime m d → 0 < δ → i + δ < m → j ≤ K → j′ ≤ K →
+  m * K + m * d < suc (m * E) →
+  l * suc (m * E) + j + i * E * d ≢ l′ * suc (m * E) + j′ + (i + δ) * E * d
+degrees-distinct m d E l l′ j j′ i δ K cop 0<δ iδ<m jK j′K small eq = ℕP.<-irrefl ≡.refl (ℕP.<-≤-trans (ℕP.≤-<-trans (ℕP.m≤m+n δ i) (ℕP.≤-<-trans (ℕP.≤-reflexive (ℕP.+-comm δ i)) iδ<m)) (∣⇒≤ ⦃ ℕ.>-nonZero 0<δ ⦄ m∣δ))
+  where
+  q = suc (m * E)
+  mj<q : m * j + δ * d < q
+  mj<q = ℕP.≤-<-trans (ℕP.+-mono-≤ (ℕP.*-monoʳ-≤ m jK) (ℕP.*-monoˡ-≤ d (ℕP.<⇒≤ (ℕP.≤-<-trans (ℕP.m≤m+n δ i) (ℕP.≤-<-trans (ℕP.≤-reflexive (ℕP.+-comm δ i)) iδ<m))))) small
+  mj′<q : m * j′ < q
+  mj′<q = ℕP.≤-<-trans (ℕP.≤-trans (ℕP.*-monoʳ-≤ m j′K) (ℕP.m≤m+n (m * K) (m * d))) small
+  balance : (m * l) * q + (m * j + δ * d) + m * (i * E * d) ≡ (m * l′ + δ * d) * q + m * j′ + m * (i * E * d)
+  balance = ≡.trans (rearrange-l m E l j i δ d)
+            (≡.trans (≡.cong (λ z → m * z + δ * d) eq) (≡.sym (rearrange-r m E l′ j′ i δ d)))
+  uniq : (m * l) * q + (m * j + δ * d) ≡ (m * l′ + δ * d) * q + m * j′
+  uniq = ℕP.+-cancelʳ-≡ _ _ _ balance
+  rem≡ : m * j + δ * d ≡ m * j′
+  rem≡ = proj₂ (div-unique q (m * l) (m * j + δ * d) (m * l′ + δ * d) (m * j′) mj<q mj′<q uniq)
+  m∣δd : m ∣ δ * d
+  m∣δd = ∣m+n∣m⇒∣n (≡.subst (m ∣_) (≡.sym rem≡) (m∣m*n j′)) (m∣m*n j)
+  m∣δ : m ∣ δ
+  m∣δ = coprime-divisor cop (≡.subst (m ∣_) (ℕP.*-comm δ d) m∣δd)
