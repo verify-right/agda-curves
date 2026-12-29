@@ -182,3 +182,35 @@ place l 2≤l = NI.<-rec (λ k → ∀ f → PD.Degree f k → coeff f k ≡ �
                 ...   | divides k′ pk with IP.unit-factor {p} {suc d′} {p′} {suc d″} {k′} Dp Dp′ pk
                                              (irr p′ (suc d″) (divides k′ pk) Dp′ (s≤s z≤n))
                 ...     | c , c≢0 , pc = ndy (IP.unit-assoc {p} {p′} {c} c≢0 pc {y} p′∣y)
+
+------------------------------------------------------------------------
+-- Non-monic f: scale by the inverse of the leading coefficient.
+
+·-id : ∀ p → 𝟙 · p ≈ₚ p
+·-id p = coeffs λ k → trans (coeff-· 𝟙 p k) (F.*-identityˡ _)
+
+·-inv : ∀ {a b} → a F.* b ≡ 𝟙 → ∀ p → a · (b · p) ≈ₚ p
+·-inv {a} {b} cc p = ≈-trans (·-· a b p) (≈-trans (·-cong cc ≈-refl) (·-id p))
+
+-- A polynomial that is not a constant times an l-th power has a place of multiplicity prime to l.
+place-any : ∀ l → 2 ≤ l → ∀ k f → PD.Degree f k → (∀ c g → ¬ f ≈ₚ c · pw g l) → Place l f
+place-any l 2≤l k f Df ncp with inverse (coeff f k) (PD.leading Df)
+... | ci , cci = scaled (place l 2≤l k (ci · f) Dh mon nph)
+  where
+  c = coeff f k
+  mon : coeff (ci · f) k ≡ 𝟙
+  mon = trans (coeff-· ci f k) (trans (F.*-comm ci c) cci)
+  Dh : PD.Degree (ci · f) k
+  Dh = PD.degree-at (λ z → nontrivial (trans (sym mon) z))
+         (λ j lt → trans (coeff-· ci f j) (trans (cong (ci F.*_) (PD.above Df j lt)) (F.zeroʳ ci)))
+  nph : ∀ g → ¬ (ci · f) ≈ₚ pw g l
+  nph g h = ncp c g (≈-trans (≈-sym (·-inv {c} {ci} cci f)) (·-cong refl h))
+  scaled : Place l (ci · f) → Place l f
+  scaled (p , d , Dp , irr , a , nl , y , e , nd) = p , d , Dp , irr , a , nl , c · y , eq , nd′
+    where
+    eq : f ≈ₚ (c · y) *ₚ pw p a
+    eq = ≈-trans (≈-sym (·-inv {c} {ci} cci f))
+           (≈-trans (·-cong refl e) (≈-sym (·-* c y (pw p a))))
+    nd′ : ¬ (p ∣ c · y)
+    nd′ (divides u eu) = nd (divides (ci · u) (≈-trans (≈-sym (·-inv {ci} {c} (trans (F.*-comm ci c) cci) y))
+      (≈-trans (·-cong refl eu) (≈-sym (·-* ci u p)))))
