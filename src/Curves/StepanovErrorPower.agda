@@ -6,6 +6,9 @@
 -- Proof. `Curves.OddPlace.place` gives a prime p ∈ F_q[Y] at which f has exact valuation a with l ∤ a. Then gcd(m, a) = 1
 -- since l is the only prime factor of m, and `Curves.StepanovErrorPlace.bound-place` applies. No condition on gcd(m, d).
 --
+-- `bound-power-any` drops monicity: f need only not be c·g^l (c constant). This hypothesis is necessary, since for
+-- f = c·g^l with c not an l-th power the curve has no points off the roots of f.
+--
 -- `bound-nonsquare` is the case m = 2 (l = 2, k = 1): f monic and not a square, with d even allowed. It is a second proof of
 -- the NonSquare case of `Curves.StepanovError.bound`, with the constant `Curves.StepanovScaleMany.constant 2 d` in place of
 -- `Curves.StepanovScale.constant d`; the two results are not literally equivalent. Composite m with
@@ -72,9 +75,8 @@ private
 
 module _ (l k : ℕ) (2≤l : 2 ≤ l) (pl : Prime l) (m≡ : m ≡ l ^ k) where
 
-  bound-power : ∀ f {d} → D1.Degree f d → coeff f d ≡ 𝟙 → (∀ g → ¬ f ≈ₚ pw g l) → SE.Error m d (SE.affine f)
-  bound-power f {d} Df mon np with OP.place l 2≤l d f (OP.fromD1 Df) mon np
-  ... | p , d′ , Dp , irr , a , nl , y , e , nd =
+  bound-place-of : ∀ f {d} → D1.Degree f d → OP.Place l f → SE.Error m d (SE.affine f)
+  bound-place-of f {d} Df (p , d′ , Dp , irr , a , nl , y , e , nd) =
     SP.bound-place p d′ (OP.toD1 Dp) eu dd a (subst (λ x → Coprime x a) (sym m≡) (coprime-power pl nl k)) f Df (y , e , λ { (z , h) → nd (divides z h) })
       (subst (λ x → 1 ≤ x) (sym m≡) (pos k))
     where
@@ -90,7 +92,20 @@ module _ (l k : ℕ) (2≤l : 2 ≤ l) (pl : Prime l) (m≡ : m ≡ l ^ k) where
     pos zero = s≤s z≤n
     pos (suc k) = NP.*-mono-≤ (NP.≤-trans (s≤s z≤n) 2≤l) (pos k)
 
--- m = 2: f monic and not a square.
+  -- f monic and not an l-th power.
+  bound-power : ∀ f {d} → D1.Degree f d → coeff f d ≡ 𝟙 → (∀ g → ¬ f ≈ₚ pw g l) → SE.Error m d (SE.affine f)
+  bound-power f {d} Df mon np = bound-place-of f Df (OP.place l 2≤l d f (OP.fromD1 Df) mon np)
+
+  -- f of any leading coefficient that is not a constant times an l-th power.
+  bound-power-any : ∀ f {d} → D1.Degree f d → (∀ c g → ¬ f ≈ₚ c · pw g l) → SE.Error m d (SE.affine f)
+  bound-power-any f {d} Df np = bound-place-of f Df (OP.place-any l 2≤l d f (OP.fromD1 Df) np)
+
+-- m = 2: f monic and not a square (`Curves.StepanovError.bound`'s hypotheses).
 bound-nonsquare : m ≡ 2 → ∀ f {d} → D1.Degree f d → coeff f d ≡ 𝟙 → (∀ g → ¬ f ≈ₚ g *ₚ g) → SE.Error m d (SE.affine f)
 bound-nonsquare m≡2 f Df mon ns = bound-power 2 1 (s≤s (s≤s z≤n)) prime[2] m≡2 f Df mon
   (λ g h → ns g (≈-trans h (*-congʳ g (*-identityʳ g))))
+
+-- m = 2: f not a constant times a square.
+bound-nonsquare-any : m ≡ 2 → ∀ f {d} → D1.Degree f d → (∀ c g → ¬ f ≈ₚ c · (g *ₚ g)) → SE.Error m d (SE.affine f)
+bound-nonsquare-any m≡2 f Df ns = bound-power-any 2 1 (s≤s (s≤s z≤n)) prime[2] m≡2 f Df
+  (λ c g h → ns c g (≈-trans h (·-cong refl (*-congʳ g (*-identityʳ g)))))
