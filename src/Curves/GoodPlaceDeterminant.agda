@@ -17,7 +17,7 @@ import Data.Nat.Properties as NP
 open import Data.Nat.Coprimality using (Coprime; sym)
 open import Data.Product.Base using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
-open import Data.Empty using (⊥-elim)
+open import Data.Empty using (⊥; ⊥-elim)
 open import Data.List.Base using ([])
 open import Relation.Nullary using (¬_; Dec; yes; no)
 import Relation.Binary.PropositionalEquality as P
@@ -38,8 +38,15 @@ module _ (p : X.Poly) (d : ℕ) (Dp : D1.Degree p (suc d)) where
     open import Curves.NormMatrix X.polyRing using (M)
     open import Matrix.Determinant X.polyRing using (det)
 
+    -- p does not divide a nonzero constant.
+    p∤deg0 : ∀ {x} → D1.Degree x 0 → ¬ Div x
+    p∤deg0 {x} Dx (z , e) = absurd (PE.bounded p d Dp {1} {x} {0} Dx (PE.B-suc p d Dp decDiv {0} {x} {x} {z} (C.sym (C.*-identityʳ x)) e))
+      where
+      absurd : 1 ≤ 0 → ⊥
+      absurd ()
+
     p∤1 : ¬ Div C.1#
-    p∤1 dv = NP.<⇒≱ (s≤s z≤n) (PE.bounded p d Dp {1} {C.1#} {0} (D1.degree-at (PE.1≉0 p d Dp) (λ { (suc n) _ → R.refl })) (PE.B-suc p d Dp decDiv {0} {C.1#} {C.1#} {proj₁ dv} (C.sym (C.*-identityˡ C.1#)) (proj₂ dv)))
+    p∤1 = p∤deg0 (D1.degree-at (PE.1≉0 p d Dp) (λ { (suc n) _ → R.refl }))
       where module R = CommutativeRing R
 
     Val : X.Poly → Set _
