@@ -71,3 +71,4 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.BinomialInverse` | `stage-inverse`: at every positive divisor of a primitive exponent, construct a two-sided inverse of the cleared multiplication matrix with an explicit nonzero common denominator. | `CompositeRank.at-point`, `Matrix.GramProjector` |
 | `Curves.SaturatedCover` | `saturated` proves that a finite cover with no spare capacity fills each set. | List filtering, natural cancellation |
 | `Curves.PowerFibres` | `Fibres.one`, `full`, `empty` count solutions to yᵐ = a for q = 1 + mE using Fermat as input. | `Curves.SaturatedCover`, `Curves.RootsOfUnity` |
+| `Curves.AffineFibresMany` | `affine-count` identifies enumeration with the fibre formula. `enumerated-bound` bounds the actual point count. | `Curves.PowerFibres`, `Curves.StepanovErrorComposite` |

@@ -11,8 +11,8 @@
 --
 -- `bound-nonsquare` is the case m = 2 (l = 2, k = 1): f monic and not a square, with d even allowed. It is a second proof of
 -- the NonSquare case of `Curves.StepanovError.bound`, with the constant `Curves.StepanovScaleMany.constant 2 d` in place of
--- `Curves.StepanovScale.constant d`; the two results are not literally equivalent. Composite m with
--- several prime factors remains open: a place of multiplicity prime to l can have multiplicity divisible by another prime factor of m.
+-- `Curves.StepanovScale.constant d`; the two results are not literally equivalent.
+-- Curves.StepanovErrorComposite allows separate places for different primes.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base using (ℕ; suc; _+_)
 open import Data.Fin.Base using (Fin)
