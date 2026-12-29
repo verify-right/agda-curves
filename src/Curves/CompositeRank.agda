@@ -81,3 +81,46 @@ module _ {r} (k : ℕ) (f u b : Poly) (du : D1.Degree u 0) (nb : ¬ b ≈ₚ C.0
   composite-rank : ∀ {d} → D1.Degree f d → Primitive (suc k) f → suc k D.∣ r
   composite-rank {d} df h = rank-multiple k r λ l pr lm →
     test l lm (OP.place-any l (nonTrivial⇒n>1 l ⦃ prime⇒nonTrivial pr ⦄) d f (OP.fromD1 df) (h l pr lm))
+
+import Curves.NormImage polyRing D1.polyDomain as NI
+import Curves.NormMatrix polyRing as NM
+import Curves.MonicNonSquare Ring OP.dom as MS
+import Polynomial.ListRing Ring as X
+open import Matrix.Determinant polyRing using (det)
+open import Data.Nat.Divisibility using (∣⇒≤)
+open import Data.Fin.Base as Fin using (fromℕ<)
+open import Data.Fin.Properties using (toℕ-fromℕ<)
+open import Data.List.Base using ([])
+open import Data.Empty using (⊥)
+import Relation.Binary.PropositionalEquality as P
+import Data.Nat.Properties as NP
+private module F = CommutativeRing Ring
+
+module _ (k : ℕ) (f : Poly) {d} (df : D1.Degree f d) (prim : Primitive (suc k) f) where
+  private
+    m = suc k
+    exclude : ∀ u → D1.Degree u 0 → ∀ r → 0 < r → r < m → ∀ b → ¬ b ≈ₚ [] →
+      (A : Matrix r r) → T.mp A m ≋ (λ i j → ((f *ₚ u) *ₚ NM.pw b m) *ₚ I i j) → ⊥
+    exclude u du (suc r) pos lt b nb A eq = NP.<⇒≱ lt
+      (∣⇒≤ (composite-rank {suc r} k f u b du nb A eq df prim))
+
+  at-point : ∀ (U : ℕ → Poly) g → g ≢ 𝟘 → ∀ h → h ≈ₚ f →
+    det (NM.M {m} U (X.const g) h) ≈ₚ [] → ∀ i → i < m → U i ≈ₚ []
+  at-point U g ng h hf sing i lt with D1.decZero (U i) | inverse g ng
+  ... | yes z | _ = z
+  ... | no nz | u , gu = ⊥-elim (NI.nonsingular k U (X.const g) h (f *ₚ X.const u) ag
+    (λ x nx → MS.cancel x _ _ nx) (exclude (X.const u) du)
+    (fromℕ< lt) Fin.zero nonzero sing)
+    where
+    nu : u ≢ 𝟘
+    nu e = nontrivial (P.trans (P.sym gu) (P.trans (P.cong (g ⊗_) e) (F.zeroʳ g)))
+    du : D1.Degree (X.const u) 0
+    du = D1.degree-at nu (λ { (suc n) _ → P.refl })
+    inv : (X.const u *ₚ X.const g) ≈ₚ C.1#
+    inv = C.trans (X.*-const (X.const u) g) (C.reflexive (P.cong X.const gu))
+    ag : (f *ₚ X.const u) *ₚ X.const g ≈ₚ h
+    ag = C.trans (C.*-assoc f (X.const u) (X.const g)) (C.trans (C.*-cong (C.refl {f}) inv) (C.trans (C.*-identityʳ f) (C.sym hf)))
+    nonzero : ¬ NM.M {m} U (X.const g) h (fromℕ< lt) Fin.zero ≈ₚ []
+    nonzero z = D1.integralₚ {U i} {X.const g} nz (λ e → ng (X.at e 0))
+      (P.subst (λ t → (U t *ₚ X.const g) ≈ₚ []) (toℕ-fromℕ< lt) z)
+
