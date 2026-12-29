@@ -66,3 +66,4 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.NormShift` | `shift`: each shifted column of M is a column times a scalar when a F₁ = F₂. | `NormMatrix.entry-ge`, `entry-lt` |
 | `Curves.NormImage` | `nonsingular`: a nonzero norm matrix is nonsingular if there are no smaller representations of Zᵐ = a after clearing a nonzero denominator. | `SingularImage`, `NormShift`, `CyclicAction` |
 | `Curves.CompositeIndependence` | `independence`: coefficient separation after Frobenius substitution for every positive exponent under `CompositeRank.Primitive`. | `NormVanishing`, `NormSpecialization`, `CompositeRank.at-point` |
+| `Curves.StepanovErrorComposite` | `independence`, `bound-composite`: for q = mE + 1 and m positive, f of degree d, f ≠ c gˡ for every prime l dividing m, obtain `StepanovErrorMany.Error m d (affine f)`. | `StepanovErrorPlace.separation`, `StepanovErrorMany.bound-indep` |
