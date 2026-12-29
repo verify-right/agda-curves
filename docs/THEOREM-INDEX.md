@@ -64,3 +64,4 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.SingularImage` | `image`: a nonzero singular square matrix has a nonzero minor of strictly intermediate size with every one-step border zero. | `Matrix.SkeletonReconstruction.scaled-skeleton` |
 | `Curves.CyclicAction` | `cycle`, `scalar`: a scaled cyclic action on rows with wrap factor a and a cancellable maximal minor has (n+1)st power a dⁿ⁺¹ I. | `Matrix.CoAdjugate.left-coadjugate` |
 | `Curves.NormShift` | `shift`: each shifted column of M is a column times a scalar when a F₁ = F₂. | `NormMatrix.entry-ge`, `entry-lt` |
+| `Curves.NormImage` | `nonsingular`: a nonzero norm matrix is nonsingular if there are no smaller representations of Zᵐ = a after clearing a nonzero denominator. | `SingularImage`, `NormShift`, `CyclicAction` |
