@@ -53,3 +53,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.StepanovAuxiliaryMany` | `Indep f d`: the independence hypothesis; `indep-coprime`: the case gcd(m, d) = 1. | |
 | `Curves.StepanovErrorMany` | `bound-indep`: `Error m d (affine f)` from any `Indep f d`; `bound` is the gcd(m, d) = 1 case. | Schmidt, LNM 536, Ch. II |
 | `Curves.StepanovErrorPlace` | `separation`: g of degree ≤ K vanishing where f ≠ 0 is zero when K + d < q; `bound-place`: `Error m d (affine f)` for f with a good place of multiplicity a, gcd(m, a) = 1. | Schmidt, LNM 536, Ch. II |
+| `Curves.PolynomialDivision` | `dec∣`: divisibility `b ∣ a` of polynomials over a discrete field is decidable for b ≠ 0 (remainder of `Euclid.divide`). | Lang, *Algebra*, IV §1 |
+| `Curves.IrreduciblePrime` | `euclid`: if p has degree d ≥ 1 and every divisor of positive degree has degree ≥ d (`Irr p d`), then p ∣ x·y gives p ∣ x or p ∣ y (Bezout). | Lang, *Algebra*, IV §1 |
+| `Curves.MonicDivisor` | `exists-irr`: a monic polynomial of degree n ≥ 1 over Fin (suc n) has a monic divisor p with `Irr p d`, 1 ≤ d (strong induction, finite search by `decVec`). | Lang, *Algebra*, IV §1 |
