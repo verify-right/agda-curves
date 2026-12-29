@@ -56,3 +56,5 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.PolynomialDivision` | `dec∣`: divisibility `b ∣ a` of polynomials over a discrete field is decidable for b ≠ 0 (remainder of `Euclid.divide`). | Lang, *Algebra*, IV §1 |
 | `Curves.IrreduciblePrime` | `euclid`: if p has degree d ≥ 1 and every divisor of positive degree has degree ≥ d (`Irr p d`), then p ∣ x·y gives p ∣ x or p ∣ y (Bezout). | Lang, *Algebra*, IV §1 |
 | `Curves.MonicDivisor` | `exists-irr`: a monic polynomial of degree n ≥ 1 over Fin (suc n) has a monic divisor p with `Irr p d`, 1 ≤ d (strong induction, finite search by `decVec`). | Lang, *Algebra*, IV §1 |
+| `Curves.OddPlace` | `place`: a monic f of degree k over Fin (suc n) that is not g^l (l ≥ 2) has a prime place p (`Irr p d`, d ≥ 1) and an exact valuation f = z·pᵃ, p ∤ z, with l ∤ a. | Lang, *Algebra*, VI §9 |
+| `Curves.StepanovErrorPower` | `bound-power`: `Error m d (affine f)` for monic f not an l-th power, m = l^k, l prime; `bound-nonsquare`: m = 2, f monic and not a square (d even allowed). | Schmidt, LNM 536, Ch. II |
