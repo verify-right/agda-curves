@@ -45,3 +45,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.CyclicIndex` | `δ`, `lap`, `δ-spec`, `δ-inj`, `δ-injˡ`: cyclic difference (j−k) mod m and its wrap indicator. | |
 | `Curves.WeightSums` | `wsum-identity`, `wsum-strict`: sums of weights along a word; equality forces the identity word. | |
 | `Curves.ValuationDeterminant` | `det-nonzero`: if U_i has valuation v_i, F₁ valuation 0, F₂ valuation a, and w_i = m·v_i + a·i is minimal at i₀ and injective on i < m, then det M(U, F₁, F₂) ≠ 0. | Lang, *Algebra*, VI §5 |
+| `Curves.NormSpecialization` | `specialize`: det M(U, F₁, F₂) = 0 over R[X][Y] implies det of the specialization at X = x vanishes over R[Y]. | |
+| `Curves.ResidueSeparation` | `separated`: m·v_i + a·i = m·v_j + a·j with gcd(m, a) = 1 and i, j < m gives i = j; `minimum`. | |
+| `Curves.PlaceExistence` | `valuation`: every nonzero polynomial of bounded degree has a p-adic valuation, for p of positive degree with decidable divisibility. | |
+| `Curves.GoodPlaceDeterminant` | `det-nonzero`: valuation grading at a place p with Ex a F₂, Ex 0 F₁, gcd(m, a) = 1 and some U_i ≠ 0 gives det M ≠ 0. | Lang, *Algebra*, VI §5 |
+| `Curves.GoodPlaceIndependence` | `independence`, `independence-pos`: Σ U_i(X, X^q) f^(iE) ≠ 0 for f with a good place (prime p, multiplicity a coprime to m). | Schmidt, LNM 536, Ch. II |
+| `Curves.StepanovAuxiliaryMany` | `Indep f d`: the independence hypothesis; `indep-coprime`: the case gcd(m, d) = 1. | |
+| `Curves.StepanovErrorMany` | `bound-indep`: `Error m d (affine f)` from any `Indep f d`; `bound` is the gcd(m, d) = 1 case. | Schmidt, LNM 536, Ch. II |
+| `Curves.StepanovErrorPlace` | `separation`: g of degree ≤ K vanishing where f ≠ 0 is zero when K + d < q; `bound-place`: `Error m d (affine f)` for f with a good place of multiplicity a, gcd(m, a) = 1. | Schmidt, LNM 536, Ch. II |
