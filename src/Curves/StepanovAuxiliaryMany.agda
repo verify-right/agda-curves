@@ -75,6 +75,18 @@ import Curves.StepanovNonvanishing Ring dom as NV
 import Curves.StepanovIndependence Ring dom as SI
 
 ------------------------------------------------------------------------
+-- Independence of the terms U_i(X, X^q) f^(iE): the hypothesis that replaces gcd(m, deg f) = 1.
+
+-- No nonzero family U₀, …, U_{m−1} of small X-degree has Σ U_i(X, X^q) f^(iE) = 0.
+Indep : Poly → ℕ → Set
+Indep f d = ∀ K (U : ℕ → LY.Poly) → (∀ i → i ℕ.< m → D.Below (suc K) (U i)) → m * K + m * d ℕ.< suc (m * E) →
+  (Σ ℕ λ i → i ℕ.< m × ¬ (U i LY.≈ₚ [])) → ¬ D1.Zero (SI.sumTerms (SI.term (suc (m * E)) E f U) m)
+
+-- `Curves.StepanovIndependence.independence`: the case gcd(m, d) = 1.
+indep-coprime : ∀ f {d} → D1.Degree f d → Coprime m d → Indep f d
+indep-coprime f {d} Df cop K U b small nz = SI.independence m d E K f U cop Df b small nz
+
+------------------------------------------------------------------------
 -- Small facts.
 
 below-· : ∀ a {p n} → Below p n → Below (a · p) n
@@ -138,7 +150,7 @@ fin-sum T (suc n) = ≈-trans (+-cong {T 0} ≈-refl (fin-sum (λ i → T (suc i
 ------------------------------------------------------------------------
 -- The auxiliary polynomial.
 
-module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (cop : Coprime m d) (1≤m : 1 ≤ m) (c : Fin.Fin q) where
+module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (ind : Indep f d) (1≤m : 1 ≤ m) (c : Fin.Fin q) where
 
   Fb : Below f (suc d)
   Fb = below (λ i le → D1.above Df i le)
@@ -225,7 +237,7 @@ module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (cop : Coprime m d) (1≤m : 
     nonvanishing-W : m * (K ∸ 1) + m * d < q → ∀ (w : Fin.Fin m → Fin.Fin L → Fin.Fin K → Fin.Fin q) i l j →
       w i l j ≢ 𝟘 → ¬ (SE.Wm f m nexp cval Bm w ≈ₚ [])
     nonvanishing-W small w i l j nz h =
-      SI.independence m d E (K ∸ 1) f (Uw w) cop Df bounds small (toℕ i , toℕ<n i , nonzero) (≈-trans (≈-sym (Wm≈ w)) h)
+      ind (K ∸ 1) (Uw w) bounds small (toℕ i , toℕ<n i , nonzero) (≈-trans (≈-sym (Wm≈ w)) h)
       where
       bounds : ∀ t → t < m → D.Below (suc (K ∸ 1)) (Uw w t)
       bounds t t<m with t <? m

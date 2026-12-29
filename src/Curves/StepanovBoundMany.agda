@@ -152,7 +152,7 @@ total-map M (x ∷ xs) = cong (M +_) (total-map M xs)
 ------------------------------------------------------------------------
 -- Theorem A for y^m = f(x).
 
-module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (cop : Coprime m d) (1≤m : 1 ≤ m) (c : Fin q) where
+module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (ind : SA.Indep f d) (1≤m : 1 ≤ m) (c : Fin q) where
 
   Fb : Below f (suc d)
   Fb = below (λ i le → D1.above Df i le)
@@ -168,12 +168,12 @@ module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (cop : Coprime m d) (1≤m : 
 
   stepanov : ∀ {L K M} → M ≤ E → M * (M * d + K + L) < m * (L * K) → m * (K ∸ 1) + m * d < q →
     M * N f c ≤ (L ∸ 1) * q + ((m ∸ 1) * E) * d + K
-  stepanov {L} {K} {M} M≤E cap small = go (SA.auxiliary-polynomial f Df cop 1≤m c {L} {K} {M} M≤E cap small)
+  stepanov {L} {K} {M} M≤E cap small = go (SA.auxiliary-polynomial f Df ind 1≤m c {L} {K} {M} M≤E cap small)
     where
-    go : SA.Result f Df cop 1≤m c M≤E → M * N f c ≤ (L ∸ 1) * q + ((m ∸ 1) * E) * d + K
+    go : SA.Result f Df ind 1≤m c M≤E → M * N f c ≤ (L ∸ 1) * q + ((m ∸ 1) * E) * d + K
     go (w , nz , van) = finish (PD.view W)
       where
-      W = SE.Wm f m (SA.nexp f Df cop 1≤m c) (SA.cval f Df cop 1≤m c) (SA.Bm f Df cop 1≤m c) w
+      W = SE.Wm f m (SA.nexp f Df ind 1≤m c) (SA.cval f Df ind 1≤m c) (SA.Bm f Df ind 1≤m c) w
       divides-at : ∀ x → counted f c x → powC (lin x) M ∣ W
       divides-at x (fx≢0 , fxE) = subst (_∣ W) (sym (pow-same (lin x) M)) $ vanishing-hasse⇒divides x W M λ k k<M →
         subst (λ t → eval (hasse t W) x ≡ 𝟘) (toℕ-fromℕ< k<M) (van (fromℕ< k<M) x fxE fx≢0)
@@ -186,4 +186,4 @@ module _ (f : Poly) {d : ℕ} (Df : D1.Degree f d) (cop : Coprime m d) (1≤m : 
       finish (PD.zero-poly z) = ⊥-elim (nz z)
       finish (PD.degree e De _) = ℕP.≤-trans
         (ℕP.≤-trans (ℕP.≤-reflexive (ℕP.*-comm M (N f c))) (ℕP.≤-trans (ℕP.≤-reflexive (sym (total-map M (points f c)))) (multiplicity-bound rs De seps divs)))
-        (ℕP.<⇒≤ (degree<below De (below-W f Fb (SA.nexp f Df cop 1≤m c) (SA.cval f Df cop 1≤m c) (SA.Bm f Df cop 1≤m c) iE≤ w)))
+        (ℕP.<⇒≤ (degree<below De (below-W f Fb (SA.nexp f Df ind 1≤m c) (SA.cval f Df ind 1≤m c) (SA.Bm f Df ind 1≤m c) iE≤ w)))

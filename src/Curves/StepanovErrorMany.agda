@@ -96,8 +96,9 @@ private
   N≤q : ∀ f c → SB.N f c ≤ q
   N≤q f c = ≤-trans (length-filter (SB.counted? f c) (allFin q)) (≤-reflexive (length-tabulate (λ x → x)))
 
-bound : ∀ f {d} → D1.Degree f d → Coprime m d → 1 ≤ m → Error m d (affine f)
-bound f {d} Df cop 1≤m = finish (scale m E d 1≤m)
+-- The count bound under any independence hypothesis `SA.Indep` (e.g. gcd(m, d) = 1, or a good place).
+bound-indep : ∀ f {d} → D1.Degree f d → SA.Indep f d → 1 ≤ m → Error m d (affine f)
+bound-indep f {d} Df ind 1≤m = finish (scale m E d 1≤m)
   where
   finish : (∃ λ t → E < K m (suc t) + d × (1 ≤ t → K m t + d ≤ E)) → Error m d (affine f)
   finish (t , hi , fits) = radius t , positive t , radius² m t E d 1≤m fits ,
@@ -117,7 +118,7 @@ bound f {d} Df cop 1≤m = finish (scale m E d 1≤m)
         m * t * (m * t * d + K m t + L t d) < m * (L t d * K m t) ×
         m * (K m t ∸ 1) + m * d < q →
         m * t * SB.N f c ≤ (L t d ∸ 1) * q + ((m ∸ 1) * E) * d + K m t
-      apply (l , k , mt , dim , sep) = SB.stepanov f Df cop 1≤m c {L t d} {K m t} {m * t} mt dim sep
+      apply (l , k , mt , dim , sep) = SB.stepanov f Df ind 1≤m c {L t d} {K m t} {m * t} mt dim sep
 
     unit-mem : 𝟙 ∈ RU.μ m
     unit-mem = ∈P.∈-filter⁺ (λ c → c ^ m ≟ 𝟙) (∈P.∈-allFin 𝟙) (one-pow m)
@@ -132,3 +133,6 @@ bound f {d} Df cop 1≤m = finish (scale m E d 1≤m)
 
     combine′ = combine m q d h (SB.N f 𝟙) (SC.sumF f (RU.μ m) (allFin q)) (length (SC.rootsOf f)) 1≤m
       (SC.cover f Df) (SC.roots≤d f Df) (count 𝟙) sums
+
+bound : ∀ f {d} → D1.Degree f d → Coprime m d → 1 ≤ m → Error m d (affine f)
+bound f {d} Df cop = bound-indep f Df (SA.indep-coprime f Df cop)
