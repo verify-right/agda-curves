@@ -49,4 +49,3 @@ independence (suc k) pos E K d f U df prim frob bd budget sep (i , lt , nz) dep 
   vanish x fx = CR.at-point k f df prim (λ t → NS.At.mapP x (U t)) (eval f x) fx
     (NS.At.mapP x (DX.lift f)) (NS.At.mapP-lift x f)
     (NS.At.specialize x {m} U (Y.const f) (DX.lift f) sing) i lt
-

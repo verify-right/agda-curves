@@ -32,7 +32,10 @@ open import Curves.NormMatrix polyRing using (pw)
 open import Matrix.Base C.semiring using (Matrix; I; _≋_)
 open import Curves.RankDivisibility using (Tests; rank-multiple)
 import Data.Nat.Divisibility as D
-open import Data.Nat.Primality using (Prime; prime⇒nonTrivial)
+import Data.Nat.Properties as NP
+import Relation.Binary.PropositionalEquality as P
+open P using (subst; sym)
+open import Data.Nat.Primality using (Prime; prime⇒nonTrivial; euclidsLemma)
 open import Data.Nat.Base using (nonTrivial⇒n>1)
 
 Primitive : ℕ → Poly → Set
@@ -42,7 +45,7 @@ module _ {r} (k : ℕ) (f u b : Poly) (du : D1.Degree u 0) (nb : ¬ b ≈ₚ C.0
          (A : Matrix r r)
          (eq : T.mp A (suc k) ≋ (λ i j → ((f *ₚ u) *ₚ pw b (suc k)) *ₚ I i j)) where
 
-  private
+  module Witness where
     test : ∀ l → l D.∣ suc k → OP.Place l f →
       ∃ λ e → l D.∤ e × suc k D.∣ r * e
     test l lm (p , d , Dp , irr , a , na , y , fy , nd) =
@@ -80,7 +83,26 @@ module _ {r} (k : ℕ) (f u b : Poly) (du : D1.Degree u 0) (nb : ¬ b ≈ₚ C.0
 
   composite-rank : ∀ {d} → D1.Degree f d → Primitive (suc k) f → suc k D.∣ r
   composite-rank {d} df h = rank-multiple k r λ l pr lm →
-    test l lm (OP.place-any l (nonTrivial⇒n>1 l ⦃ prime⇒nonTrivial pr ⦄) d f (OP.fromD1 df) (h l pr lm))
+    Witness.test l lm (OP.place-any l (nonTrivial⇒n>1 l ⦃ prime⇒nonTrivial pr ⦄) d f (OP.fromD1 df) (h l pr lm))
+
+-- A degree-t factor at a prime step over a degree-N field would
+-- give a multiplication matrix in dimension N t. One place suffices
+-- here, even when the previous degree is divisible by the same prime.
+prime-step : ∀ n′ l k t → Prime l → suc k ≡ suc n′ * l →
+  ∀ f u b → D1.Degree u 0 → ¬ b ≈ₚ C.0# → OP.Place l f →
+  (A : Matrix (suc n′ * t) (suc n′ * t)) →
+  T.mp A (suc k) ≋ (λ i j → ((f *ₚ u) *ₚ pw b (suc k)) *ₚ I i j) → l D.∣ t
+prime-step n′ l k t pr size f u b du nb place A eq
+  = finish (Witness.test {suc n′ * t} k f u b du nb A eq l
+      (subst (l D.∣_) (sym size) (D.n∣m*n (suc n′))) place)
+  where
+  finish : (∃ λ e → l D.∤ e × suc k D.∣ (suc n′ * t) * e) → l D.∣ t
+  finish (e , ne , d) with euclidsLemma t e pr
+    (D.*-cancelˡ-∣ {l} {t * e} (suc n′)
+      (subst ((suc n′ * l) D.∣_) (NP.*-assoc (suc n′) t e)
+        (subst (D._∣ ((suc n′ * t) * e)) size d)))
+  ... | inj₁ lt = lt
+  ... | inj₂ le = ⊥-elim (ne le)
 
 import Curves.NormImage polyRing D1.polyDomain as NI
 import Curves.NormMatrix polyRing as NM
@@ -92,8 +114,6 @@ open import Data.Fin.Base as Fin using (fromℕ<)
 open import Data.Fin.Properties using (toℕ-fromℕ<)
 open import Data.List.Base using ([])
 open import Data.Empty using (⊥)
-import Relation.Binary.PropositionalEquality as P
-import Data.Nat.Properties as NP
 private module F = CommutativeRing Ring
 
 module _ (k : ℕ) (f : Poly) {d} (df : D1.Degree f d) (prim : Primitive (suc k) f) where
@@ -123,4 +143,3 @@ module _ (k : ℕ) (f : Poly) {d} (df : D1.Degree f d) (prim : Primitive (suc k)
     nonzero : ¬ NM.M {m} U (X.const g) h (fromℕ< lt) Fin.zero ≈ₚ []
     nonzero z = D1.integralₚ {U i} {X.const g} nz (λ e → ng (X.at e 0))
       (P.subst (λ t → (U t *ₚ X.const g) ≈ₚ []) (toℕ-fromℕ< lt) z)
-
