@@ -15,7 +15,7 @@ open import Algebra.Bundles using (CommutativeRing)
 open import Curves.DecDomain using (DecDomain)
 module Curves.GoodPlaceIndependence {c ℓ} (R : CommutativeRing c ℓ) (Dom : DecDomain R) where
 
-open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _<_; _≤_)
+open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _<_; _≤_; z≤n; s≤s)
 open import Data.Nat.Coprimality using (Coprime)
 open import Data.Product.Base using (Σ; _×_; _,_)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
@@ -76,3 +76,16 @@ module _ (p : X.Poly) (d : ℕ) (Dp : D1.Degree p (suc d))
       coeff-zero : ∀ j → Y.coeff (U i₀) j X.≈ₚ []
       coeff-zero j = sep (Y.coeff (U i₀) j) (bU i₀ i₀<m j) λ x fx →
         R.trans (R.sym (NS.At.map-coeff x (U i₀) j)) (X.at (at x fx i₀ i₀<m) j)
+
+  -- The same, for any m ≥ 1 (the result above is stated with m = m′ + 1).
+  module _ (euclid : ∀ x y → Div (x C.* y) → Div x ⊎ Div y) (decDiv : ∀ y → Dec (Div y)) (a : ℕ) where
+    independence-pos : ∀ m → Coprime m a → 1 ≤ m → ∀ E K dd (f : X.Poly) (U : ℕ → Y.Poly) →
+      Ex a f →
+      D1.Bound f dd →
+      NV.pow (suc (m * E)) f X.≈ₚ D.subst (suc (m * E)) (D.lift f) →
+      (∀ i → i < m → XB.Bd K (U i)) →
+      m * (K + dd) < suc (m * E) →
+      (∀ g → D1.Bound g K → (∀ x → ¬ (X.eval f x R.≈ R.0#) → X.eval g x R.≈ R.0#) → g X.≈ₚ []) →
+      (Σ ℕ λ i → i < m × ¬ (U i Y.≈ₚ [])) →
+      ¬ D1.Zero (SI.sumTerms (SI.term (suc (m * E)) E f U) m)
+    independence-pos (suc m″) cop _ = independence euclid decDiv m″ a cop
