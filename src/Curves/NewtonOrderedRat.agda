@@ -8,7 +8,10 @@ open import Data.Rational.Base as QB using (ℚ; 0ℚ; 1ℚ; nonNegative; 1/_)
 open import Data.Rational.Properties as QP using (≤-trans; ≤-reflexive; *-zeroʳ; *-zeroˡ; *-monoˡ-≤-nonNeg; ≤-total; neg-antimono-≤)
 open import Data.Sum.Base using (inj₁; inj₂)
 import Ring.IntegerSolver QP.+-*-commutativeRing as Q
-open import Relation.Binary.PropositionalEquality using (refl; sym; trans)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans)
+open import Data.Product.Base using (_,_; proj₁; proj₂)
+open import Data.Empty using (⊥-elim)
+open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 
 private
   mul⁺ : ∀ {a b} → 0ℚ QB.≤ a → 0ℚ QB.≤ b → 0ℚ QB.≤ a QB.* b
@@ -44,3 +47,15 @@ private
   ; inv = λ x x≢0 → (1/ x) {{QB.≢-nonZero x≢0}}
   ; inv-spec = λ x x≢0 → QP.*-inverseʳ x {{QB.≢-nonZero x≢0}}
   }
+
+-- The strict order of Curves.NewtonOrderedField.Lemmas (≤ and ≢) is that of ℚ.
+open Lemmas ℚ-ordered using (_<_)
+
+<⇒strict : ∀ {x y} → x QB.< y → x < y
+<⇒strict x<y = QP.<⇒≤ x<y , QP.<⇒≢ x<y
+
+strict⇒< : ∀ {x y} → x < y → x QB.< y
+strict⇒< {x} {y} (x≤y , x≢y) with QP.<-cmp x y
+... | tri< x<y _ _ = x<y
+... | tri≈ _ x≡y _ = ⊥-elim (x≢y x≡y)
+... | tri> _ _ y<x = ⊥-elim (QP.<-irrefl refl (QP.<-≤-trans y<x x≤y))

@@ -1,17 +1,21 @@
 {-# OPTIONS --safe --without-K #-}
 -- Final step of Lemma 1.5.1 (Newton–Kronecker circle lemma) over an ordered field F
--- (Curves.NewtonOrderedField).  Generic form of Curves.NewtonCircle: a contradiction
--- at one explicit exponent.
+-- (Curves.NewtonOrderedField), for a seminorm on a commutative ring R: a contradiction
+-- at one explicit exponent.  Curves.NewtonCircle is the instance at F = ℚ.
 --
--- Data: ys, the r-th powers of the roots; Br, ρr, ρ′r, C, μ, j as in Curves.NewtonCircle.
+-- Data, all hypotheses (nothing is constructed from roots):
+--   ys        the r-th powers of the numbers (as a list in R),
+--   Br, ρr, ρ′r   the r-th powers B^r, ρ^r, ρ′^r of bounds,
+--   μ         C(n,k) − 1,   k = suc j.
 -- Hypotheses, all of the module:
 --   hp        ‖p_i(ys)‖ ≤ C Br^i for i ≥ 1,
 --   lower     ‖e_k(ys)‖ ≥ ρr^k − μ ρr^j ρ′r    (one dominant term, μ others),
 --   small     2 μ ρ′r ≤ ρr,
 --   gap       2 M_C(k) Br^k < ρr^k.
 -- The module proves that these contradict Curves.NewtonOrderedBound.newton-bound.
+open import Algebra.Bundles using (CommutativeRing)
 open import Curves.NewtonOrderedField
-module Curves.NewtonOrderedCircle (F : OrderedField) where
+module Curves.NewtonOrderedCircle (F : OrderedField) {c ℓ} (R : CommutativeRing c ℓ) where
 
 open OrderedField F
 open Lemmas F
@@ -22,9 +26,9 @@ open import Data.Empty using (⊥)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong)
 open import Ring.IntegerSolver commutativeRing using (solve; _:=_; _:+_; _:*_; :-_; con)
 open import Data.Integer.Base using (+_)
-open import Curves.NewtonIdentities commutativeRing using (p; e)
+open import Curves.NewtonIdentities R using (p; e)
 open import Curves.NewtonOrderedSeries F using (qpw; M)
-open import Curves.NewtonOrderedBound F
+open import Curves.NewtonOrderedBound F R
 
 private
   two : Carrier
@@ -63,7 +67,7 @@ module _ (Nm : Seminorm) where
 
   -- Contradiction at one exponent: a dominant term ρr^k against Newton's bound.
   circle-contradiction : ∀ {Br ρr ρ′r C μ : Carrier} → 0# ≤ Br → 0# ≤ C → 0# ≤ ρr →
-    ∀ (ys : List Carrier) j → 0# ≤ qpw ρr j →
+    ∀ (ys : List (CommutativeRing.Carrier R)) j → 0# ≤ qpw ρr j →
     (∀ i → ‖ p ys (suc i) ‖ ≤ C * qpw Br (suc i)) →
     two * (μ * ρ′r) ≤ ρr →
     qpw ρr (suc j) ≤ ‖ e ys (suc j) ‖ + μ * (qpw ρr j * ρ′r) →
