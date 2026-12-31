@@ -66,7 +66,7 @@ private
   m : ℕ
   m = suc m′
 
-module _ (euclid : ∀ x y → Div (PR._*_ x y) → Div x ⊎ Div y)
+module At (euclid : ∀ x y → Div (PR._*_ x y) → Div x ⊎ Div y)
          (u : P) (f≈ : f PR.≈ PR._*_ u p) (u-prime : ¬ Div u)
          (val : ∀ x → ¬ x PR.≈ PR.0# → Σ ℕ λ e → Ex e x) where
 
