@@ -50,7 +50,7 @@ module Lemmas (F : OrderedField) where
   open OrderedField F
   open import Ring.IntegerSolver commutativeRing using (solve; _:=_; _:+_; _:*_; :-_)
   open CommutativeRing commutativeRing public
-    using (+-identityˡ; +-identityʳ; *-comm; *-assoc; *-identityʳ; -‿inverseʳ)
+    using (+-identityˡ; +-identityʳ; *-comm; *-assoc; *-identityˡ; *-identityʳ; -‿inverseʳ)
 
   ≤-refl : ∀ {x} → x ≤ x
   ≤-refl = IsPartialOrder.refl ≤-isPartialOrder
@@ -70,6 +70,11 @@ module Lemmas (F : OrderedField) where
   nonneg-sub : ∀ {p q} → 0# ≤ q + - p → p ≤ q
   nonneg-sub {p} {q} h = ≤-trans (≤-reflexive (sym (+-identityˡ p)))
     (≤-trans (+-mono-≤ h ≤-refl) (≤-reflexive (solve 2 (λ q p → (q :+ (:- p)) :+ p := q) refl q p)))
+
+  inv-cancel : ∀ k (k≢0 : k ≢ 0#) x → inv k k≢0 * (k * x) ≡ x
+  inv-cancel k k≢0 x = trans (solve 3 (λ i k x → i :* (k :* x) := (i :* k) :* x) refl (inv k k≢0) k x)
+    (trans (cong (_* x) (trans (*-comm (inv k k≢0) k) (inv-spec k k≢0)))
+      (CommutativeRing.*-identityˡ commutativeRing x))
 
   -- Monotonicity of products with a nonnegative factor.
   mulˡ : ∀ {r p q} → 0# ≤ r → p ≤ q → r * p ≤ r * q
