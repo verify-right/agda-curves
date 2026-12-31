@@ -92,6 +92,38 @@ coeff-combo : ∀ {K} (z : Fin K → F′) vec j n → coeff (combo z vec j) n �
 coeff-combo z vec j n = P.trans (sum-coeff (λ p → coeff p n) P.refl (λ p q → coeff-+ p q n) (λ k → const (z k) *ₚ vec k j))
   (SF.sum-cong (λ k → coeff-const* (z k) (vec k j) n))
 
+-- Linear combinations commute with multiplication; unit vectors δ.
+open import Curves.RowNullDet Fld using (sum-single)
+
+act-Σv : ∀ h {K} (g : Fin K → V) → act h (Σv g) ≋ Σv (λ k → act h (g k))
+act-Σv h {zero} g = R≋.trans (Linear.cong (act-linear h) (λ _ → PR.refl)) (R≋.trans (Linear.scale (act-linear h) [] 0v) (λ _ → PR.refl))
+  where module R≋ = CommutativeRing R
+act-Σv h {suc K} g = R≋.trans (Linear.add (act-linear h) (g Fin.zero) (Σv (λ k → g (Fin.suc k))))
+                              (λ c → PR.+-congˡ (act-Σv h (λ k → g (Fin.suc k)) c))
+  where module R≋ = CommutativeRing R
+
+act-combo : ∀ h {K} (z : Fin K → F′) w → act h (combo z w) ≋ combo z (λ k → act h (w k))
+act-combo h z w = R≋.trans (act-Σv h (λ k → const (z k) • w k)) (λ c → sumP-cong (λ k → act h (const (z k) • w k) c) (λ k → (const (z k) • act h (w k)) c) (λ k → Linear.scale (act-linear h) (const (z k)) (w k) c))
+  where module R≋ = CommutativeRing R
+
+δ : ∀ {D} → Fin D → Fin D → F′
+δ k a with a ≟ k
+... | yes _ = 𝟙
+... | no _ = 𝟘
+
+pick : ∀ {D} (z : Fin D → F′) a → sumF (λ c → z c ⊗ δ c a) ≡ z a
+pick z a = P.trans (sum-single (λ c → z c ⊗ δ c a) a off) (P.trans (P.cong (z a ⊗_) (on-a a)) (Fd.*-identityʳ (z a)))
+  where
+  on-a : ∀ a → δ a a ≡ 𝟙
+  on-a a with a ≟ a
+  ... | yes _ = P.refl
+  ... | no ne = ⊥-elim (ne P.refl)
+  off : ∀ c → c ≢ a → z c ⊗ δ c a ≡ 𝟘
+  off c ne with a ≟ c
+  ... | yes e = ⊥-elim (ne (P.sym e))
+  ... | no _ = Fd.zeroʳ (z c)
+
+
 -- More vectors than the dimension of V_T are dependent.
 module _ (T : ℕ) {K : ℕ} (vec : Fin K → V) (I : ∀ k → In T (vec k)) where
   private
@@ -240,6 +272,21 @@ factor-q (xa , ya) (xb , yb) ne on with xa ≟ xb
 ------------------------------------------------------------------------
 -- Interpolants at n distinct points.
 
+-- dim V_(K+t) ≤ dim V_K + t when Δ ∣ K (`Curves.PoleSpaceDimension.growth`).
+module Step (Δ q d′ : ℕ) (Δ>0 : 0 < Δ) (m≡ : m ≡ Δ ℕ.* q) (d≡ : d ≡ Δ ℕ.* d′) (cop : Coprime q d′) where
+  open import Curves.PoleSpaceDimension m d Δ q d′ (s≤s z≤n) Δ>0 m≡ d≡ cop using (growth)
+  open import Curves.PoleSpaceDimensionCount m d (s≤s z≤n) using (Σ<; count; Σ<-split; Σ<-cong)
+  open import Data.Nat.Divisibility using (_∣_)
+
+  dim-step : ∀ K t → Δ ∣ K → dim (K + t) ≤ dim K + t
+  dim-step K t ΔK = P.subst (_≤ dim K + t) (P.sym eq)
+      (NP.+-monoʳ-≤ (dim K) (P.subst (_≤ t) (P.sym shift) (growth K t ΔK)))
+    where
+    shift : Σ< (λ j → count (suc K + j)) t ≡ Σ< (λ j → count (K + suc j)) t
+    shift = Σ<-cong t (λ j _ → P.cong count (P.sym (NP.+-suc K j)))
+    eq : dim (K + t) ≡ dim K + Σ< (λ j → count (suc K + j)) t
+    eq = P.trans (dim-eq (K + t)) (P.trans (Σ<-split count (suc K) t) (P.cong (_+ Σ< (λ j → count (suc K + j)) t) (P.sym (dim-eq K))))
+
 module Interpolation {n : ℕ} (pts : Fin n → F′ × F′) (on : ∀ a → OnCurve (pts a))
                      (distinct : ∀ a b → pts a ≡ pts b → a ≡ b) where
 
@@ -287,49 +334,12 @@ module Interpolation {n : ℕ} (pts : Fin n → F′ × F′) (on : ∀ a → On
     open import Curves.PoleSpaceDimension m d Δ q d′ (s≤s z≤n) Δ>0 m≡ d≡ cop using (growth)
     open import Curves.PoleSpaceDimensionCount m d (s≤s z≤n) using (Σ<; count; Σ<-split; Σ<-cong)
     open import Data.Nat.Divisibility using (_∣_; n∣m*n; m∣m*n)
-    open import Curves.RowNullDet Fld using (sum-single)
+    open Step Δ q d′ Δ>0 m≡ d≡ cop using (dim-step)
 
     private
-      dim-step : ∀ K t → Δ ∣ K → dim (K + t) ≤ dim K + t
-      dim-step K t ΔK = P.subst (_≤ dim K + t) (P.sym eq)
-          (NP.+-monoʳ-≤ (dim K) (P.subst (_≤ t) (P.sym shift) (growth K t ΔK)))
-        where
-        shift : Σ< (λ j → count (suc K + j)) t ≡ Σ< (λ j → count (K + suc j)) t
-        shift = Σ<-cong t (λ j _ → P.cong count (P.sym (NP.+-suc K j)))
-        eq : dim (K + t) ≡ dim K + Σ< (λ j → count (suc K + j)) t
-        eq = P.trans (dim-eq (K + t)) (P.trans (Σ<-split count (suc K) t) (P.cong (_+ Σ< (λ j → count (suc K + j)) t) (P.sym (dim-eq K))))
-
       sumF-split : ∀ a b (g : Fin (a + b) → F′) → sumF g ≡ sumF (λ i → g (i ↑ˡ b)) ⊕ sumF (λ j → g (a ↑ʳ j))
       sumF-split zero b g = P.sym (Fd.+-identityˡ _)
       sumF-split (suc a) b g = P.trans (P.cong (g Fin.zero ⊕_) (sumF-split a b (λ i → g (Fin.suc i)))) (P.sym (Fd.+-assoc _ _ _))
-
-      act-Σv : ∀ h {K} (g : Fin K → V) → act h (Σv g) ≋ Σv (λ k → act h (g k))
-      act-Σv h {zero} g = R≋.trans (Linear.cong (act-linear h) (λ _ → PR.refl)) (R≋.trans (Linear.scale (act-linear h) [] 0v) (λ _ → PR.refl))
-        where module R≋ = CommutativeRing R
-      act-Σv h {suc K} g = R≋.trans (Linear.add (act-linear h) (g Fin.zero) (Σv (λ k → g (Fin.suc k))))
-                                    (λ c → PR.+-congˡ (act-Σv h (λ k → g (Fin.suc k)) c))
-        where module R≋ = CommutativeRing R
-
-      act-combo : ∀ h {K} (z : Fin K → F′) w → act h (combo z w) ≋ combo z (λ k → act h (w k))
-      act-combo h z w = R≋.trans (act-Σv h (λ k → const (z k) • w k)) (λ c → sumP-cong (λ k → act h (const (z k) • w k) c) (λ k → (const (z k) • act h (w k)) c) (λ k → Linear.scale (act-linear h) (const (z k)) (w k) c))
-        where module R≋ = CommutativeRing R
-
-      δ : ∀ {D} → Fin D → Fin D → F′
-      δ k a with a ≟ k
-      ... | yes _ = 𝟙
-      ... | no _ = 𝟘
-
-      pick : ∀ {D} (z : Fin D → F′) a → sumF (λ c → z c ⊗ δ c a) ≡ z a
-      pick z a = P.trans (sum-single (λ c → z c ⊗ δ c a) a off) (P.trans (P.cong (z a ⊗_) (on-a a)) (Fd.*-identityʳ (z a)))
-        where
-        on-a : ∀ a → δ a a ≡ 𝟙
-        on-a a with a ≟ a
-        ... | yes _ = P.refl
-        ... | no ne = ⊥-elim (ne P.refl)
-        off : ∀ c → c ≢ a → z c ⊗ δ c a ≡ 𝟘
-        off c ne with a ≟ c
-        ... | yes e = ⊥-elim (ne (P.sym e))
-        ... | no _ = Fd.zeroʳ (z c)
 
       ev-combo : ∀ a {K} (z : Fin K → F′) vec → evP a (combo z vec) ≡ sumF (λ k → z k ⊗ evP a (vec k))
       ev-combo a z vec = P.trans (Eval.ev-Σ x y (on a) (λ k → const (z k) • vec k)) (SF.sum-cong (λ k → P.trans (Eval.ev-scale x y (on a) (const (z k)) (vec k))
