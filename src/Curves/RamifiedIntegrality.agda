@@ -5,6 +5,8 @@
 --     ord_P (Σ_{j<m} v_j y^j) = min_j (m·v_p(v_j) + j)
 -- is a discrete valuation on R (`Ord-act`).
 --
+-- `Ord≥m-Div`: ord_P h ≥ m ⇒ p divides every coordinate h_j.
+--
 -- Result (`integral-Div`). Let h ∈ R satisfy
 --     hⁿ + Σ_{k<n} c_k·hᵏ = 0      with pⁿ⁻ᵏ ∣ c_k  (c_k ∈ F[x]).
 -- Then p divides every coordinate h_j.  This is the case h = f·w of a monic equation
@@ -178,17 +180,21 @@ module _ (euclid : ∀ x y → Div (PR._*_ x y) → Div x ⊎ Div y)
     B1⇒Div : ∀ {x} → B 1 x → Div x
     B1⇒Div (y , e) = y , PR.trans e (PR.*-congˡ {y} (PR.*-identityʳ p))
 
+  -- Order at least m at the ramified place forces p into every coordinate: weight e·m + j ≥ m with j < m gives e ≥ 1.
+  Ord≥m-Div : ∀ {w h} → Ord w h → m ≤ w → ∀ j → Div (h j)
+  Ord≥m-Div {w} {h} o m≤w j = coordinate (Data.Product.Base.proj₁ o j)
+    where
+    coordinate : Low w h j → Div (h j)
+    coordinate (inj₁ z) = B1⇒Div (Bc 1 (PR.sym z) (Bz 1))
+    coordinate (inj₂ (e , x , le)) = B1⇒Div (B≤ 1 e (weight≥m j m≤w le) (Ex→B e x))
+
   integral-Div : ∀ (h : V) n (c : Fin n → P) → (∀ k → B (n ∸ toℕ k) (c k)) →
                  pwv h n ⊞ Σv (λ k → c k • pwv h (toℕ k)) ≋ 0v → ∀ j → Div (h j)
   integral-Div h n c bc eq with all? (λ j → dec (h j))
   ... | yes z = λ j → B1⇒Div (Bc 1 (PR.sym (z j)) (Bz 1))
   ... | no nz with Ord-exists h (λ z → nz z)
   ...   | (w , o) with NP.<-≤-connex w m
-  ...     | inj₂ m≤w = λ j → coordinate j (Data.Product.Base.proj₁ o j)
-    where
-    coordinate : ∀ j → Low w h j → Div (h j)
-    coordinate j (inj₁ z) = B1⇒Div (Bc 1 (PR.sym z) (Bz 1))
-    coordinate j (inj₂ (e , x , le)) = B1⇒Div (B≤ 1 e (weight≥m j m≤w le) (Ex→B e x))
+  ...     | inj₂ m≤w = Ord≥m-Div o m≤w
   ...     | inj₁ w<m = ⊥-elim (Ord-LoB-nonzero (Ord-pwv o n) rest NP.≤-refl eq)
     where
     term : ∀ k → LoB (suc (n * w)) (c k • pwv h (toℕ k))
