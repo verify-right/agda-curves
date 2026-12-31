@@ -1,6 +1,7 @@
 {-# OPTIONS --safe --without-K #-}
 -- Growth of the pole spaces Vₜ = span{xⁱyʲ : j < m, m·i + d·j ≤ t} of y^m = f(x), deg f = d, with no coprimality.
 --
+-- Finite sums and `count` come from `Curves.PoleSpaceDimensionCount`, which also proves dim Vₜ = Σ_{n≤t} count n.
 -- Write Δ = gcd(m, d), m = Δ·q, d = Δ·d′ with q and d′ coprime (`Data.Nat.Coprimality.coprime-/gcd`).
 -- The monomials of weight exactly n are the xⁱyʲ with j < m, j·d ≤ n and m ∣ n − j·d (then i = (n − j·d)/m), so
 -- dim Vₜ − dim Vₜ₋₁ = `count n`.
@@ -20,7 +21,7 @@ open import Data.Nat.Base using (ℕ; _<_; _*_)
 open import Data.Nat.Coprimality using (Coprime)
 open import Relation.Binary.PropositionalEquality using (_≡_)
 
-module Curves.PoleSpaceDimension (m d Δ q d′ : ℕ) (Δ>0 : 0 < Δ) (m≡ : m ≡ Δ * q) (d≡ : d ≡ Δ * d′)
+module Curves.PoleSpaceDimension (m d Δ q d′ : ℕ) (m>0 : 0 < m) (Δ>0 : 0 < Δ) (m≡ : m ≡ Δ * q) (d≡ : d ≡ Δ * d′)
                                  (cop : Coprime q d′) where
 
 open import Data.Nat.Base as ℕ using (zero; suc; _+_; _∸_; _≤_; s≤s; z≤n; NonZero)
@@ -33,64 +34,8 @@ open import Relation.Nullary using (Dec; yes; no; ¬_)
 open import Relation.Nullary.Decidable using (_×?_)
 open import Relation.Binary.PropositionalEquality using (refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 
-------------------------------------------------------------------------
--- Finite sums and indicators.
-
-Σ< : (ℕ → ℕ) → ℕ → ℕ
-Σ< f zero = 0
-Σ< f (suc k) = Σ< f k + f k
-
-ind : ∀ {P : Set} → Dec P → ℕ
-ind (yes _) = 1
-ind (no _) = 0
-
-private
-  Σ<-cong : ∀ {f g} k → (∀ j → j < k → f j ≡ g j) → Σ< f k ≡ Σ< g k
-  Σ<-cong zero _ = refl
-  Σ<-cong (suc k) e = cong₂ _+_ (Σ<-cong k (λ j lt → e j (NP.m<n⇒m<1+n lt))) (e k NP.≤-refl)
-
-  Σ<-zero : ∀ {f} k → (∀ j → j < k → f j ≡ 0) → Σ< f k ≡ 0
-  Σ<-zero zero _ = refl
-  Σ<-zero {f} (suc k) e = trans (cong₂ _+_ (Σ<-zero k (λ j lt → e j (NP.m<n⇒m<1+n lt))) (e k NP.≤-refl)) refl
-
-  Σ<-split : ∀ f x y → Σ< f (x + y) ≡ Σ< f x + Σ< (λ j → f (x + j)) y
-  Σ<-split f x zero = trans (cong (Σ< f) (NP.+-identityʳ x)) (sym (NP.+-identityʳ _))
-  Σ<-split f x (suc y) = begin
-      Σ< f (x + suc y)                         ≡⟨ cong (Σ< f) (NP.+-suc x y) ⟩
-      Σ< f (x + y) + f (x + y)                 ≡⟨ cong (_+ f (x + y)) (Σ<-split f x y) ⟩
-      Σ< f x + Σ< (λ j → f (x + j)) y + f (x + y) ≡⟨ NP.+-assoc (Σ< f x) _ _ ⟩
-      Σ< f x + Σ< (λ j → f (x + j)) (suc y)    ∎
-    where open ≡-Reasoning
-
-  ind≤1 : ∀ {P : Set} (p : Dec P) → ind p ≤ 1
-  ind≤1 (yes _) = s≤s z≤n
-  ind≤1 (no _) = z≤n
-
-  -- At most one index below k satisfies P.
-  at-most-one : ∀ {P : ℕ → Set} (dec : ∀ b → Dec (P b)) k →
-                (∀ b b′ → b < b′ → b′ < k → P b → P b′ → ⊥) → Σ< (λ b → ind (dec b)) k ≤ 1
-  at-most-one dec zero _ = z≤n
-  at-most-one {P} dec (suc k) u with dec k
-  ... | no _ = subst (_≤ 1) (sym (NP.+-identityʳ _))
-                 (at-most-one dec k (λ b b′ lt lt′ → u b b′ lt (NP.m<n⇒m<1+n lt′)))
-  ... | yes pk = NP.≤-reflexive (cong (_+ 1) (Σ<-zero k none))
-    where
-    none : ∀ j → j < k → ind (dec j) ≡ 0
-    none j lt with dec j
-    ... | yes pj = ⊥-elim (u j k lt NP.≤-refl pj pk)
-    ... | no _ = refl
-
-------------------------------------------------------------------------
--- Monomials of weight exactly n.
-
-Hit : ℕ → ℕ → Set
-Hit n j = j * d ≤ n × m ∣ n ∸ j * d
-
-hit? : ∀ n j → Dec (Hit n j)
-hit? n j = (j * d NP.≤? n) ×? (m ∣? (n ∸ j * d))
-
-count : ℕ → ℕ
-count n = Σ< (λ j → ind (hit? n j)) m
+open import Curves.PoleSpaceDimensionCount m d m>0 public using (Σ<; ind; Hit; hit?; count)
+open import Curves.PoleSpaceDimensionCount m d m>0 using (Σ<-cong; Σ<-zero; Σ<-split; at-most-one)
 
 private
   instance
