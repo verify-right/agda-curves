@@ -139,17 +139,22 @@ on = mod (divides (const KF.1#) eqn)
 private
   module M = SAM.Map A φ φ-hom Y
 
-ψ : V → KB.Poly
-ψ = M.ψ on
+-- ψ is opaque: clients use only its laws, so conversion checks never unfold the sum Σ red(g_j)·Yʲ.
+opaque
+  ψ : V → KB.Poly
+  ψ = M.ψ on
 
-ψ-hom : IsRingHomomorphism (CommutativeRing.rawRing R) A.rawRing ψ
-ψ-hom = M.ψ-hom on
+opaque
+  unfolding ψ
 
-ψ-const : ∀ c → ψ (c • 1v) A.≈ φ c
-ψ-const = M.ψ-const on
+  ψ-hom : IsRingHomomorphism (CommutativeRing.rawRing R) A.rawRing ψ
+  ψ-hom = M.ψ-hom on
 
-ψ-y : ψ (mu 1v) A.≈ Y
-ψ-y = M.ψ-y on
+  ψ-const : ∀ c → ψ (c • 1v) A.≈ φ c
+  ψ-const = M.ψ-const on
+
+  ψ-y : ψ (mu 1v) A.≈ Y
+  ψ-y = M.ψ-y on
 
 ------------------------------------------------------------------
 -- ψ g is the list of the reduced coordinates.
@@ -186,8 +191,11 @@ expand-list (suc k) c = KR.trans (KR.+-cong (KB.*-identityʳ (const (c zero)))
         (KR.*-congˡ {Y} (expand-list k (λ j → c (suc j)))))))
   (KR.sym (cons-decompose (c zero) (listOf k (λ j → c (suc j)))))
 
-expand : ∀ (g : V) → ψ g ≈ₚ listOf m (λ j → red (g j))
-expand g = expand-list m (λ j → red (g j))
+opaque
+  unfolding ψ
+
+  expand : ∀ (g : V) → ψ g ≈ₚ listOf m (λ j → red (g j))
+  expand g = expand-list m (λ j → red (g j))
 
 ------------------------------------------------------------------
 -- F̄ has degree m.
