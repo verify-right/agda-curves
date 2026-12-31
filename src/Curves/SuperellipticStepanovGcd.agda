@@ -14,6 +14,11 @@
 -- `Stepanov.bound′` and `Stepanov.affine-bound` (the enumerated list of all affine points) replace
 -- (m − 1)·d ≤ s + 2g by m + Δ ≤ s + 2, using `PoleSpaceGenus.genus-lower` (2g ≥ (m − 1)d − m − Δ + 2).
 -- Some such condition is needed by this proof: for d = 1, g = 0 and s > Δ = 1 does not bound m.
+-- `Stepanov.bound-size` and `affine-bound-size` need only s > (g+1)(g+Δ), for every d > 0.  For d ≥ 2,
+-- `genus-lower` gives m ≤ 2g + Δ, hence m + Δ ≤ 2(g + Δ) < s when g ≥ 1; when g = 0 it gives
+-- (m − 1)d + 2 ≤ m + Δ ≤ m + d, so m ≤ 2 and Δ < s; either way m + Δ ≤ s + 2 and `bound′` applies.  For d = 1,
+-- f = X + c and x = y^m − c is determined by y, so n ≤ q directly (`bound′` is not used).
+-- Here g is the pole-space genus; it can exceed the geometric genus (y² = x³ over F₅: g = 1, normalization genus 0).
 --
 -- Proof.  Take ℓ, b ∈ ΔN from `Curves.StepanovParametersGcd` (ℓ < s) and the coordinate bases u of V_ℓ, v of V_b.
 -- (1) A(c) = Σ c_ij u_i^s v_j ∈ V_{sℓ+b}; dim V_{sℓ+b} < dim V_ℓ · dim V_b gives c ≠ 0 with A(c) = 0 (`dependent`).
@@ -62,7 +67,7 @@ import Curves.LocalJetBound isField inverse nontrivial m′ d d>0 f₀ f₀-belo
 import Curves.SuperellipticJet isField inverse nontrivial m′ d d>0 f₀ f₀-below as Jet
 import Curves.SuperellipticJetValue isField inverse nontrivial m′ d d>0 f₀ f₀-below as JV
 open import Algebra.Polynomial.Base isField hiding (_+_; _*_; -_; 0#; 1#; Poly; module _∣_; _∣_)
-open import Algebra.Polynomial.DegreeBound isField using (below-cong)
+open import Algebra.Polynomial.DegreeBound isField using (below-cong; below-zero; below) renaming (vanish to vanish-coeff)
 open import Algebra.Bundles using (CommutativeRing)
 open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 open import Data.Nat.Base as ℕ using (zero; _+_; _*_; _∸_; _≤_; s≤s; z≤n; _^_)
@@ -71,7 +76,7 @@ open import Data.Nat.Coprimality using (Coprime)
 open import Data.Nat.Primality using (Prime)
 open import Data.Product.Base using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Fin.Base using (toℕ; combine; remQuot)
-open import Data.Fin.Properties using (_≟_; remQuot-combine; combine-remQuot)
+open import Data.Fin.Properties using (_≟_; remQuot-combine; combine-remQuot; injective⇒≤)
 open import Data.Empty using (⊥; ⊥-elim)
 open import Relation.Nullary using (¬_; yes; no; Dec)
 import Relation.Binary.PropositionalEquality as P
@@ -81,7 +86,7 @@ import Curves.PolynomialDegree Ring OP.dom as D1
 open import Curves.StepanovEvaluationMany {N} isField inverse nontrivial using (fermat)
 open import Curves.UniqueLookup using (lookup-injective)
 open import Data.Nat.Tactic.RingSolver using (solve-∀)
-open import Data.List.Base using (List; length; lookup; filter; allFin; cartesianProduct)
+open import Data.List.Base using (List; []; _∷_; length; lookup; filter; allFin; cartesianProduct)
 import Data.List.Relation.Unary.All as All
 import Data.List.Relation.Unary.All.Properties as AllP
 open import Data.List.Relation.Unary.Unique.Propositional using (Unique)
@@ -458,3 +463,114 @@ module Stepanov (Δ q d′ : ℕ) (Δ>0 : 0 < Δ) (m≡ : m ≡ Δ * q) (d≡ : 
     unique : Unique affine
     unique = UP.filter⁺ onCurve? (UP.cartesianProduct⁺ (UP.allFin⁺ (suc N)) (UP.allFin⁺ (suc N)))
 
+
+  ------------------------------------------------------------------
+  -- Under the size condition s > (g+1)(g+Δ) alone, for every d > 0.
+
+  private
+    Δ≤d : Δ ≤ d
+    Δ≤d = go d′ d≡
+      where
+      go : ∀ k → d ≡ Δ * k → Δ ≤ d
+      go zero e = ⊥-elim (NP.<-irrefl (P.sym (P.trans e (NP.*-zeroʳ Δ))) d>0)
+      go (suc k) e = P.subst (Δ ≤_) (P.sym e) (NP.m≤m*n Δ (suc k))
+
+  -- For d ≥ 2: 2g ≥ (m − 1)d − m − Δ + 2 and s > (g+1)(g+Δ) give m + Δ ≤ s + 2.
+  -- g ≥ 1: m ≤ 2g + Δ, so m + Δ ≤ 2(g + Δ) ≤ (g+1)(g+Δ) < s.  g = 0: (m − 1)d + 2 ≤ m + Δ ≤ m + d forces m ≤ 2,
+  -- and Δ < s.
+  size-small : ∀ G k D Δ s → 2 ≤ D → Δ ≤ D → suc G * (G + Δ) < s → k * D + 2 ≤ (G + G) + (suc k + Δ) →
+               suc k + Δ ≤ s + 2
+  size-small G k D Δ s 2≤D Δ≤D large low = cases G large low
+    where
+    k≤ : ∀ G → k * D + 2 ≤ (G + G) + (suc k + Δ) → suc k ≤ G + G + Δ
+    k≤ G low = NP.+-cancelˡ-≤ (suc k) (suc k) (G + G + Δ) (NP.≤-trans (NP.≤-reflexive (r₁ k))
+           (NP.≤-trans (NP.+-monoˡ-≤ 2 (NP.*-monoʳ-≤ k 2≤D)) (NP.≤-trans low (NP.≤-reflexive (r₂ G k Δ)))))
+      where
+      r₁ : ∀ k → suc k + suc k ≡ k * 2 + 2
+      r₁ = solve-∀
+      r₂ : ∀ G k Δ → G + G + (suc k + Δ) ≡ suc k + (G + G + Δ)
+      r₂ = solve-∀
+    cases : ∀ G → suc G * (G + Δ) < s → k * D + 2 ≤ (G + G) + (suc k + Δ) → suc k + Δ ≤ s + 2
+    cases zero lg lw = m≤2 k lw
+      where
+      Δ<s : Δ < s
+      Δ<s = P.subst (_< s) (NP.+-identityʳ Δ) lg
+      tail : 2 + Δ ≤ s + 2
+      tail = P.subst (2 + Δ ≤_) (NP.+-comm 2 s) (NP.+-monoʳ-≤ 2 (NP.<⇒≤ Δ<s))
+      m≤2 : ∀ k → k * D + 2 ≤ suc k + Δ → suc k + Δ ≤ s + 2
+      m≤2 zero _ = NP.≤-trans (NP.+-monoˡ-≤ Δ (s≤s z≤n)) tail
+      m≤2 (suc zero) _ = tail
+      m≤2 (suc (suc j)) lw′ = ⊥-elim (absurd D 2≤D (NP.≤-trans lw′ (NP.+-monoʳ-≤ (3 + j) Δ≤D)))
+        where
+        absurd : ∀ D → 2 ≤ D → suc (suc j) * D + 2 ≤ 3 + j + D → ⊥
+        absurd (suc (suc e)) (s≤s (s≤s z≤n)) le = NP.<-irrefl P.refl (NP.<-≤-trans
+          (NP.≤-trans (s≤s (NP.m≤m+n (j + e + 5) (j * e + j + e))) (NP.≤-reflexive (r₃ j e)))
+          (NP.≤-trans le (NP.≤-reflexive (r₆ j e))))
+          where
+          r₃ : ∀ j e → suc (j + e + 5 + (j * e + j + e)) ≡ suc (suc j) * suc (suc e) + 2
+          r₃ = solve-∀
+          r₆ : ∀ j e → 3 + j + suc (suc e) ≡ j + e + 5
+          r₆ = solve-∀
+    cases (suc G′) lg lw = NP.≤-trans (NP.≤-trans step (NP.<⇒≤ lg)) (NP.m≤m+n s 2)
+      where
+      step : suc k + Δ ≤ suc (suc G′) * (suc G′ + Δ)
+      step = NP.≤-trans (NP.+-monoˡ-≤ Δ (k≤ (suc G′) lw)) (NP.≤-trans (NP.≤-reflexive (r₄ G′ Δ))
+               (NP.≤-trans (NP.m≤m+n _ (G′ * (suc G′ + Δ))) (NP.≤-reflexive (r₅ G′ Δ))))
+        where
+        r₄ : ∀ G Δ → suc G + suc G + Δ + Δ ≡ (suc G + Δ) + (suc G + Δ)
+        r₄ = solve-∀
+        r₅ : ∀ G Δ → (suc G + Δ) + (suc G + Δ) + G * (suc G + Δ) ≡ suc (suc G) * (suc G + Δ)
+        r₅ = solve-∀
+
+  -- For d = 1, f = X + c: the point (x, y) is determined by y, so n ≤ q.
+  private
+    lin-x : d ≡ 1 → ∀ x x′ → eval f x ≡ eval f x′ → x ≡ x′
+    lin-x d1 x x′ e = P.trans (P.sym (strip x)) (P.trans (P.cong (_⊕ (⊖ c)) (P.trans (P.sym (f-at x)) (P.trans e (f-at x′)))) (strip x′))
+      where
+      B1 : Below isField f₀ 1
+      B1 = P.subst (Below isField f₀) d1 f₀-below
+      c = eval f₀ 𝟘
+      const-f₀ : ∀ p → Below isField p 1 → ∀ x → eval p x ≡ eval p 𝟘
+      const-f₀ [] _ x = P.refl
+      const-f₀ (a ∷ r) B x = P.cong (a ⊕_) (P.trans (P.cong (x ⊗_) (eval-zero {r} x r0)) (P.trans (Fd.zeroʳ x)
+        (P.sym (P.trans (P.cong (𝟘 ⊗_) (eval-zero {r} 𝟘 r0)) (Fd.zeroʳ 𝟘)))))
+        where
+        r0 : r ≈ₚ []
+        r0 = below-zero {r} (below λ i le → vanish-coeff B (suc i) (s≤s le))
+      X-at : ∀ x → eval (sh 1 (const 𝟙)) x ≡ x
+      X-at x = P.trans (Fd.+-identityˡ _) (P.trans (P.cong (x ⊗_) (P.trans (P.cong (𝟙 ⊕_) (Fd.zeroʳ x)) (Fd.+-identityʳ 𝟙)))
+        (Fd.*-identityʳ x))
+      f-at : ∀ x → eval f x ≡ x ⊕ c
+      f-at x = P.trans (eval-+ (sh d (const 𝟙)) f₀ x) (P.cong₂ _⊕_ (P.trans (P.cong (λ k → eval (sh k (const 𝟙)) x) d1) (X-at x))
+        (const-f₀ f₀ B1 x))
+      strip : ∀ x → (x ⊕ c) ⊕ (⊖ c) ≡ x
+      strip x = P.trans (Fd.+-assoc x c (⊖ c)) (P.trans (P.cong (x ⊕_) (Fd.-‿inverseʳ c)) (Fd.+-identityʳ x))
+
+    bound-linear : d ≡ 1 → 0 < s → ∀ {n} (pts : Fin n → F′ × F′) (on : ∀ a → OnCurve (pts a))
+                   (distinct : ∀ a a′ → pts a ≡ pts a′ → a ≡ a′) → suc n ≤ s * s + (g + g + Δ) * s
+    bound-linear d1 s>0 {n} pts on distinct = NP.≤-trans (s≤s n≤) (NP.≤-trans (NP.≤-reflexive (NP.+-comm 1 (s * s)))
+        (NP.+-monoʳ-≤ (s * s) (NP.*-mono-≤ {1} {g + g + Δ} {1} {s} (NP.≤-trans Δ>0 (NP.m≤n+m Δ (g + g))) s>0)))
+      where
+      inj : ∀ a a′ → proj₂ (pts a) ≡ proj₂ (pts a′) → a ≡ a′
+      inj a a′ ey = distinct a a′ (P.cong₂ _,_
+        (lin-x d1 _ _ (P.trans (P.sym (on a)) (P.trans (P.cong (_^ᶠ m) ey) (on a′)))) ey)
+      n≤ : n ≤ s * s
+      n≤ = P.subst (n ≤_) square (injective⇒≤ {f = λ a → proj₂ (pts a)} (λ {a} {a′} → inj a a′))
+
+  -- The Stepanov bound for every d > 0 under s > (g+1)(g+Δ) alone.
+  bound-size : suc g * (g + Δ) < s →
+               ∀ {n} (pts : Fin n → F′ × F′) (on : ∀ a → OnCurve (pts a)) (distinct : ∀ a a′ → pts a ≡ pts a′ → a ≡ a′) →
+               suc n ≤ s * s + (g + g + Δ) * s
+  bound-size large = by-degree (d NP.≤? 1)
+    where
+    s>0 : 0 < s
+    s>0 = NP.≤-<-trans z≤n large
+    by-degree : Dec (d ≤ 1) → ∀ {n} (pts : Fin n → F′ × F′) (on : ∀ a → OnCurve (pts a))
+                (distinct : ∀ a a′ → pts a ≡ pts a′ → a ≡ a′) → suc n ≤ s * s + (g + g + Δ) * s
+    by-degree (yes d≤1) = bound-linear (NP.≤-antisym d≤1 d>0) s>0
+    by-degree (no d≰1) = bound′ large (size-small g m′ d Δ s (NP.≰⇒> d≰1) Δ≤d large genus-lower)
+
+  affine-bound-size : suc g * (g + Δ) < s → suc (length affine) ≤ s * s + (g + g + Δ) * s
+  affine-bound-size large = bound-size large (lookup affine)
+    (λ i → All.lookup (AllP.all-filter onCurve? (cartesianProduct (allFin (suc N)) (allFin (suc N)))) (∈-lookup i))
+    (lookup-injective (UP.filter⁺ onCurve? (UP.cartesianProduct⁺ (UP.allFin⁺ (suc N)) (UP.allFin⁺ (suc N)))))
