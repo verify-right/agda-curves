@@ -8,7 +8,8 @@ module Curves.NewtonOrderedSeries (F : OrderedField) where
 
 open OrderedField F
 open Lemmas F
-open import Data.Nat.Base using (ℕ; zero; suc)
+open import Data.Nat.Base as N using (ℕ; zero; suc)
+import Data.Nat.Properties as NP
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong)
 open import Ring.IntegerSolver commutativeRing using (solve; _:=_; _:+_; _:*_)
 open import Curves.NewtonIdentities commutativeRing using (nat)
@@ -53,3 +54,13 @@ M C (suc n) = inv (nat (suc n)) (nat≢0 n) * (C * S C n)
 prefix-M : ∀ C n → prefix (M C) n ≡ S C n
 prefix-M C zero = refl
 prefix-M C (suc n) = cong (_+ M C (suc n)) (prefix-M C n)
+
+-- Powers: (B^a)·(B^b) = B^(a+b) and (B^a)^b = B^(a·b).
+qpw-+ : ∀ B a b → qpw B (a N.+ b) ≡ qpw B a * qpw B b
+qpw-+ B zero b = sym (*-identityˡ (qpw B b))
+qpw-+ B (suc a) b = trans (cong (B *_) (qpw-+ B a b)) (sym (*-assoc B (qpw B a) (qpw B b)))
+
+qpw-* : ∀ B a b → qpw (qpw B a) b ≡ qpw B (a N.* b)
+qpw-* B a zero = cong (qpw B) (sym (NP.*-zeroʳ a))
+qpw-* B a (suc b) = trans (cong (qpw B a *_) (qpw-* B a b))
+  (trans (sym (qpw-+ B a (a N.* b))) (cong (qpw B) (sym (NP.*-suc a b))))
