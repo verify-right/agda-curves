@@ -63,6 +63,12 @@ ind (no _) = 0
   solve a b c e = trans (NP.+-assoc a b (c + e)) (trans (cong (a +_) (trans (sym (NP.+-assoc b c e))
     (trans (cong (_+ e) (NP.+-comm b c)) (NP.+-assoc c b e)))) (sym (NP.+-assoc a c (b + e))))
 
+-- Reversal n ↦ k − n of a sum over n ≤ k.
+Σ<-rev : ∀ f k → Σ< (λ n → f (k ∸ n)) (suc k) ≡ Σ< f (suc k)
+Σ<-rev f zero = refl
+Σ<-rev f (suc k) = trans (Σ<-split (λ n → f (suc k ∸ n)) 1 (suc k))
+  (trans (cong (f (suc k) +_) (Σ<-rev f k)) (NP.+-comm (f (suc k)) (Σ< f (suc k))))
+
 -- Exchange of finite double sums.
 Σ<-swap : ∀ (h : ℕ → ℕ → ℕ) a b → Σ< (λ i → Σ< (h i) b) a ≡ Σ< (λ n → Σ< (λ i → h i n) a) b
 Σ<-swap h zero b = sym (Σ<-zero b (λ _ _ → refl))

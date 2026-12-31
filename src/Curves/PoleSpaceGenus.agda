@@ -43,7 +43,7 @@ open import Relation.Binary.PropositionalEquality using (refl; cong; cong₂; sy
 
 open import Curves.PoleSpaceDimension m d Δ q d′ m>0 Δ>0 m≡ d≡ cop
   using (Σ<; ind; Hit; hit?; count; growth; block; count-≤Δ; count-zero; module Window)
-open import Curves.PoleSpaceDimensionCount m d m>0 using (Σ<-split; Σ<-cong; Σ<-≥; Σ<-+; at-most-one)
+open import Curves.PoleSpaceDimensionCount m d m>0 using (Σ<-split; Σ<-cong; Σ<-≥; Σ<-+; Σ<-rev; at-most-one)
 
 private
   pos : ∀ k → m ≡ Δ * k → 0 < k
@@ -165,6 +165,9 @@ private
     shift : ∀ k → k < c * Δ → f (Δ + k) ≡ count ((K + Δ) + suc k)
     shift k _ = cong count (trans (cong (K +_) (sym (NP.+-suc Δ k))) (sym (NP.+-assoc K Δ (suc k))))
 
+g+Dim-T₀ : g + Dim T₀ ≡ suc T₀
+g+Dim-T₀ = g+Dim
+
 upper : ∀ T → T₀ ≤ T → Dim T + g ≤ suc T
 upper T le = subst (λ w → Dim w + g ≤ suc w) (NP.m+[n∸m]≡n le) (bound (T ∸ T₀))
   where
@@ -217,12 +220,16 @@ lower t Δt with NP.≤-total t T₀
 ------------------------------------------------------------------------
 -- The lower bound 2g ≥ T₀ − m − Δ + 2.
 
-private
-  Σ<-rev : ∀ f k → Σ< (λ n → f (k ∸ n)) (suc k) ≡ Σ< f (suc k)
-  Σ<-rev f zero = refl
-  Σ<-rev f (suc k) = trans (Σ<-split (λ n → f (suc k ∸ n)) 1 (suc k))
-    (trans (cong (f (suc k) +_) (Σ<-rev f k)) (NP.+-comm (f (suc k)) (Σ< f (suc k))))
+-- m ∣ k·d gives q ∣ k.
+q∣ : ∀ k → m ∣ k * d → q ∣ k
+q∣ k m∣kd = coprime-divisor cop (*-cancelˡ-∣ Δ {{ℕ.>-nonZero Δ>0}} (subst₂′ m≡ (trans (cong (k *_) d≡) (ring₆ k Δ d′)) m∣kd))
+  where
+  subst₂′ : ∀ {a b c e} → a ≡ b → c ≡ e → a ∣ c → b ∣ e
+  subst₂′ refl refl x = x
+  ring₆ : ∀ k Δ d′ → k * (Δ * d′) ≡ Δ * (d′ * k)
+  ring₆ = solve-∀
 
+private
   Σ<-≤1 : ∀ f k → (∀ j → j < k → f j ≤ 1) → Σ< f k ≤ k
   Σ<-≤1 f zero _ = z≤n
   Σ<-≤1 f (suc k) b = subst (Σ< f k + f k ≤_) (NP.+-comm k 1)
@@ -250,15 +257,6 @@ private
   -- n = j·d + i·m for a hit j of n.
   hit-eq : ∀ n j → Hit n j → Σ ℕ (λ i → n ≡ j * d + i * m)
   hit-eq n j (le , divides i e) = i , trans (sym (NP.m∸n+n≡m le)) (trans (cong (_+ j * d) e) (NP.+-comm (i * m) (j * d)))
-
-  -- m ∣ k·d gives q ∣ k.
-  q∣ : ∀ k → m ∣ k * d → q ∣ k
-  q∣ k m∣kd = coprime-divisor cop (*-cancelˡ-∣ Δ {{ℕ.>-nonZero Δ>0}} (subst₂′ m≡ (trans (cong (k *_) d≡) (ring₆ k Δ d′)) m∣kd))
-    where
-    subst₂′ : ∀ {a b c e} → a ≡ b → c ≡ e → a ∣ c → b ∣ e
-    subst₂′ refl refl x = x
-    ring₆ : ∀ k Δ d′ → k * (Δ * d′) ≡ Δ * (d′ * k)
-    ring₆ = solve-∀
 
   -- k·d + c·m = m·d′ with k, c > 0 is impossible: q ∣ k forces k·d ≥ m·d′.
   no-solution : ∀ k c → suc k * d + suc c * m ≡ m * d′ → ⊥
