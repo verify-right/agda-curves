@@ -11,15 +11,15 @@
 --   irr-indices-sound     : i ∈ irr-indices e → monicAt (suc e) i is irreducible;
 --   irr-indices-complete  : monicAt (suc e) i irreducible → i ∈ irr-indices e;
 --   irr-indices-nodup     : the list has no repetition.
--- Not here: injectivity of i ↦ monicAt (suc e) i up to ≈ₚ (needed to pass from indices to polynomials);
--- see ATG-BLOCKERS.md, "Closed points of y^m = f(x)".
+--   monicAt-inj          : monicAt (suc e) i ≈ₚ monicAt (suc e) j → i ≡ j (distinct indices are distinct classes).
+-- Not here: the pairs (p, h) of closed points (see ATG-BLOCKERS.md, "Closed points of y^m = f(x)").
 --
 -- Reference: R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., 1997, Theorem 3.25 (the number of
 -- irreducible monic polynomials of degree n over F_q is (1/n)Σ_{d|n} μ(d) q^{n/d}); the trial-division test
 -- is the elementary irreducibility criterion for polynomials over a field (a polynomial of degree n ≥ 2 is
 -- reducible iff it has a monic factor of degree ≤ n/2).
 open import Algebra.Structures using (IsCommutativeRing)
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans)
 open import Data.Product.Base using (_×_; proj₂)
 open import Data.Nat.Base using (ℕ; suc; _^_)
 import Data.Nat.Properties as ℕP
@@ -43,6 +43,10 @@ module Curves.MonicIrreducibleList {q : ℕ}
 
 open import Algebra.Polynomial.MonicIrreducible isField FP._≟_ inverse nontrivial {q = q} id id (λ _ → refl) (λ _ → refl)
 open import Algebra.Polynomial.MonicFactor isField FP._≟_ inverse nontrivial
+open import Algebra.Polynomial.MonicCount isField FP._≟_ inverse using (index-respects)
+open import Algebra.Polynomial.MonicMultiples isField FP._≟_ inverse nontrivial {q = q} id id (λ _ → refl) (λ _ → refl)
+  using (monicAt-of; index-monicAt)
+open import Algebra.Polynomial.Base isField using (_≈ₚ_)
 open Search {q = q} id id (λ _ → refl)
 import Algebra.Polynomial.MonogenicField isField FP._≟_ inverse as MF
 
@@ -67,3 +71,9 @@ irr-indices-complete e i I = ∈-filter⁺ (irr-dec e) (∈-allFin i) (irrInd-tr
 -- allFin is strictly increasing, so the filtered list has no repetition.
 irr-indices-nodup : ∀ e → AllPairs _≢_ (irr-indices e)
 irr-indices-nodup e = filter⁺ (irr-dec e) (tabulate⁺-< (λ i<j → FP.<⇒≢ i<j))
+
+-- Distinct indices of degree suc e are not ≈ₚ-equivalent: the index of the class of monicAt is recovered.
+monicAt-inj : ∀ e i j → monicAt (suc e) i ≈ₚ monicAt (suc e) j → i ≡ j
+monicAt-inj e i j eq = trans (sym (index-monicAt (suc e) i))
+  (trans (index-respects id id (λ _ → refl) (λ _ → refl) (monicAt-of (suc e) i) (monicAt-of (suc e) j) eq)
+         (index-monicAt (suc e) j))
