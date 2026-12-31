@@ -437,12 +437,11 @@ low-pow {X} h e (suc n) = LT.agree go
 
 module AtPoint (on : b ^ᶠ m ≡ eval f a) where
 
-  private
-    εX₀ : ε X₀ ≡ a
-    εX₀ = P.trans (cf-+ (κ a) (t· u) 0 0 0) (Fd.+-identityʳ a)
+  εX₀ : ε X₀ ≡ a
+  εX₀ = P.trans (cf-+ (κ a) (t· u) 0 0 0) (Fd.+-identityʳ a)
 
-    εY₀ : ε Y₀ ≡ b
-    εY₀ = P.trans (cf-+ (κ b) (t· v) 0 0 0) (Fd.+-identityʳ b)
+  εY₀ : ε Y₀ ≡ b
+  εY₀ = P.trans (cf-+ (κ b) (t· v) 0 0 0) (Fd.+-identityʳ b)
 
   -- ε (p(a + tu)) = p(a).
   ε-φ : ∀ p → ε (φT p) ≡ eval p a

@@ -252,6 +252,14 @@ J-const c = Eq.subst (λ j → j (c • 1v) Q.≈ φ c) (Eq.sym J-def) (Map.ψ-c
 J-y : J (mu 1v) Q.≈ Y₀′
 J-y = Eq.subst (λ j → j (mu 1v) Q.≈ Y₀′) (Eq.sym J-def) (Map.ψ-y on)
 
+-- The formula, pointwise.
+module _ where
+  open import Algebra.Properties.Monoid.Sum Q.+-monoid using () renaming (sum to sumQ)
+  open import Data.Fin.Base using (toℕ)
+
+  J-sum : ∀ v → J v ≡ sumQ (λ j → φ (v j) Q.* (Y₀′ ^Q toℕ j))
+  J-sum v = Eq.cong (λ j → j v) J-def
+
 J-x : J (var {1} zero • 1v) Q.≈ (X₀ , X₀-graded)
 J-x = Q.trans (J-const (var {1} zero)) (MQ.lift (ET.ev-var {1} zero (λ _ → X₀)))
 
