@@ -53,12 +53,13 @@ private
   T₀≡ : T₀ ≡ p * d
   T₀≡ = refl
 
-  ind-iff : ∀ {A B : Set} (a : Dec A) (b : Dec B) → (A → B) → (B → A) → ind a ≡ ind b
-  ind-iff (yes _) (yes _) _ _ = refl
-  ind-iff (no _) (no _) _ _ = refl
-  ind-iff (yes x) (no y) f _ = ⊥-elim (y (f x))
-  ind-iff (no x) (yes y) _ h = ⊥-elim (x (h y))
+ind-iff : ∀ {A B : Set} (a : Dec A) (b : Dec B) → (A → B) → (B → A) → ind a ≡ ind b
+ind-iff (yes _) (yes _) _ _ = refl
+ind-iff (no _) (no _) _ _ = refl
+ind-iff (yes x) (no y) f _ = ⊥-elim (y (f x))
+ind-iff (no x) (yes y) _ h = ⊥-elim (x (h y))
 
+private
   always : Dec ⊤
   always = yes tt
 
@@ -69,20 +70,21 @@ private
   Σ<-const c zero = refl
   Σ<-const c (suc k) = trans (cong (_+ c) (Σ<-const c k)) (NP.+-comm (k * c) c)
 
-  -- Σ_{i<B} [i ≤ c] = c + 1 for c < B.
-  prefix : ∀ c B → c < B → Σ< (λ i → ind (i NP.≤? c)) B ≡ suc c
-  prefix c B c<B = trans (cong (Σ< h) (sym (NP.m+[n∸m]≡n c<B)))
-    (trans (Σ<-split h (suc c) (B ∸ suc c)) (trans (cong₂ _+_ ones (Σ<-zero (B ∸ suc c) none)) (NP.+-identityʳ (suc c))))
-    where
-    h = λ i → ind (i NP.≤? c)
-    ones : Σ< h (suc c) ≡ suc c
-    ones = trans (Σ<-cong (suc c) (λ i lt → ind-iff (i NP.≤? c) always (λ _ → tt) (λ _ → NP.≤-pred lt)))
-                 (trans (Σ<-const 1 (suc c)) (NP.*-identityʳ (suc c)))
-    none : ∀ j → j < B ∸ suc c → h (suc c + j) ≡ 0
-    none j _ with suc c + j NP.≤? c
-    ... | no _ = refl
-    ... | yes le = ⊥-elim (NP.<-irrefl refl (NP.≤-trans (s≤s (NP.m≤m+n c j)) le))
+-- Σ_{i<B} [i ≤ c] = c + 1 for c < B.
+prefix : ∀ c B → c < B → Σ< (λ i → ind (i NP.≤? c)) B ≡ suc c
+prefix c B c<B = trans (cong (Σ< h) (sym (NP.m+[n∸m]≡n c<B)))
+  (trans (Σ<-split h (suc c) (B ∸ suc c)) (trans (cong₂ _+_ ones (Σ<-zero (B ∸ suc c) none)) (NP.+-identityʳ (suc c))))
+  where
+  h = λ i → ind (i NP.≤? c)
+  ones : Σ< h (suc c) ≡ suc c
+  ones = trans (Σ<-cong (suc c) (λ i lt → ind-iff (i NP.≤? c) always (λ _ → tt) (λ _ → NP.≤-pred lt)))
+               (trans (Σ<-const 1 (suc c)) (NP.*-identityʳ (suc c)))
+  none : ∀ j → j < B ∸ suc c → h (suc c + j) ≡ 0
+  none j _ with suc c + j NP.≤? c
+  ... | no _ = refl
+  ... | yes le = ⊥-elim (NP.<-irrefl refl (NP.≤-trans (s≤s (NP.m≤m+n c j)) le))
 
+private
   -- Row j of the grid below T₀ has 1 + ⌊(T₀ − jd)/m⌋ entries.
   row : ℕ → ℕ
   row j = Σ< (λ i → ind (j * d + i * m NP.≤? T₀)) (suc T₀)
@@ -143,19 +145,20 @@ private
     fin (yes x) = proj₁ c (n∣m⇒m%n≡0 X m x)
     fin (no n) = trans (proj₂ c (λ r0 → n (m%n≡0⇒n∣m X m r0))) (sym (NP.+-identityʳ e))
 
-  -- ⌊kd/m⌋ + ⌊(m − k)d/m⌋ + 1 = d + [m ∣ kd] for k ≤ m.
-  floor-pair : ∀ k → k ≤ m → k * d / m + (m ∸ k) * d / m + 1 ≡ d + ind (m ∣? k * d)
-  floor-pair k le = floor-sum (k * d) ((m ∸ k) * d) d
-    (trans (sym (NP.*-distribʳ-+ d k (m ∸ k))) (cong (_* d) (NP.m+[n∸m]≡n le)))
+-- ⌊kd/m⌋ + ⌊(m − k)d/m⌋ + 1 = d + [m ∣ kd] for k ≤ m.
+floor-pair : ∀ k → k ≤ m → k * d / m + (m ∸ k) * d / m + 1 ≡ d + ind (m ∣? k * d)
+floor-pair k le = floor-sum (k * d) ((m ∸ k) * d) d
+  (trans (sym (NP.*-distribʳ-+ d k (m ∸ k))) (cong (_* d) (NP.m+[n∸m]≡n le)))
 
-  -- m ∣ kd iff q ∣ k.
-  q∣⇒ : ∀ k → q ∣ k → m ∣ k * d
-  q∣⇒ k (divides c e) = divides (c * d′) (trans (cong (_* d) e) (trans (cong₂ (λ x y → (c * x) * y) refl d≡)
-    (trans (ring c q Δ d′) (cong ((c * d′) *_) (sym m≡)))))
-    where
-    ring : ∀ c q Δ d′ → (c * q) * (Δ * d′) ≡ (c * d′) * (Δ * q)
-    ring = solve-∀
+-- m ∣ kd iff q ∣ k.
+q∣⇒ : ∀ k → q ∣ k → m ∣ k * d
+q∣⇒ k (divides c e) = divides (c * d′) (trans (cong (_* d) e) (trans (cong₂ (λ x y → (c * x) * y) refl d≡)
+  (trans (ring c q Δ d′) (cong ((c * d′) *_) (sym m≡)))))
+  where
+  ring : ∀ c q Δ d′ → (c * q) * (Δ * d′) ≡ (c * d′) * (Δ * q)
+  ring = solve-∀
 
+private
   q>0 : 0 < q
   q>0 = go q m≡
     where
@@ -192,15 +195,16 @@ private
   H : ℕ
   H = Σ< (λ k → ind (m ∣? suc k * d)) p
 
-  hits : H + 1 ≡ Δ
-  hits = trans (NP.+-comm H 1) (trans (cong (_+ H) (sym h0)) (trans (sym (Σ<-split h 1 p)) (trans (cong (Σ< h) (sym m≡sp))
-    (trans (Σ<-cong m (λ k _ → ind-iff (m ∣? k * d) (q ∣? k) (q∣ k) (q∣⇒ k)))
-      (trans (cong (Σ< (λ k → ind (q ∣? k))) m≡) (multiples Δ))))))
-    where
-    h = λ k → ind (m ∣? k * d)
-    h0 : h 0 ≡ 1
-    h0 = ind-iff (m ∣? 0) always (λ _ → tt) (λ _ → m ∣0)
+hits : H + 1 ≡ Δ
+hits = trans (NP.+-comm H 1) (trans (cong (_+ H) (sym h0)) (trans (sym (Σ<-split h 1 p)) (trans (cong (Σ< h) (sym m≡sp))
+  (trans (Σ<-cong m (λ k _ → ind-iff (m ∣? k * d) (q ∣? k) (q∣ k) (q∣⇒ k)))
+    (trans (cong (Σ< (λ k → ind (q ∣? k))) m≡) (multiples Δ))))))
+  where
+  h = λ k → ind (m ∣? k * d)
+  h0 : h 0 ≡ 1
+  h0 = ind-iff (m ∣? 0) always (λ _ → tt) (λ _ → m ∣0)
 
+private
   -- Pairing k with m − k.
   F : ℕ → ℕ
   F k = suc k * d / m
@@ -237,23 +241,24 @@ private
   G : ℕ → ℕ
   G j = suc ((T₀ ∸ j * d) / m)
 
-  Dim-rows : Dim T₀ ≡ m + Σ< F p
-  Dim-rows = begin
-    Dim T₀                                  ≡⟨ sym (dim-count (suc T₀) T₀ NP.≤-refl) ⟩
-    Σ< row m                                ≡⟨ Σ<-cong m (λ j lt → row-eq j (jd≤ j lt)) ⟩
-    Σ< G m                                  ≡⟨ cong (Σ< G) m≡sp ⟩
-    Σ< G (suc p)                            ≡⟨ sym (Σ<-rev G p) ⟩
-    Σ< (λ k → G (p ∸ k)) (suc p)            ≡⟨ Σ<-cong (suc p) rev ⟩
-    Σ< (λ k → 1 + k * d / m) (suc p)        ≡⟨ Σ<-+ (λ _ → 1) (λ k → k * d / m) (suc p) ⟩
-    Σ< (λ _ → 1) (suc p) + Σ< (λ k → k * d / m) (suc p)
-      ≡⟨ cong₂ _+_ (trans (Σ<-const 1 (suc p)) (trans (NP.*-identityʳ (suc p)) (sym m≡sp)))
-                   (trans (Σ<-split (λ k → k * d / m) 1 p) (cong (_+ Σ< F p) (0/n≡0 m))) ⟩
-    m + Σ< F p                              ∎
-    where
-    open Relation.Binary.PropositionalEquality.≡-Reasoning
-    rev : ∀ k → k < suc p → G (p ∸ k) ≡ 1 + k * d / m
-    rev k lt = cong (λ w → suc (w / m)) (trans (sym (NP.*-distribʳ-∸ d p (p ∸ k))) (cong (_* d) (NP.m∸[m∸n]≡n (NP.≤-pred lt))))
+Dim-rows : Dim T₀ ≡ m + Σ< F p
+Dim-rows = begin
+  Dim T₀                                  ≡⟨ sym (dim-count (suc T₀) T₀ NP.≤-refl) ⟩
+  Σ< row m                                ≡⟨ Σ<-cong m (λ j lt → row-eq j (jd≤ j lt)) ⟩
+  Σ< G m                                  ≡⟨ cong (Σ< G) m≡sp ⟩
+  Σ< G (suc p)                            ≡⟨ sym (Σ<-rev G p) ⟩
+  Σ< (λ k → G (p ∸ k)) (suc p)            ≡⟨ Σ<-cong (suc p) rev ⟩
+  Σ< (λ k → 1 + k * d / m) (suc p)        ≡⟨ Σ<-+ (λ _ → 1) (λ k → k * d / m) (suc p) ⟩
+  Σ< (λ _ → 1) (suc p) + Σ< (λ k → k * d / m) (suc p)
+    ≡⟨ cong₂ _+_ (trans (Σ<-const 1 (suc p)) (trans (NP.*-identityʳ (suc p)) (sym m≡sp)))
+                 (trans (Σ<-split (λ k → k * d / m) 1 p) (cong (_+ Σ< F p) (0/n≡0 m))) ⟩
+  m + Σ< F p                              ∎
+  where
+  open Relation.Binary.PropositionalEquality.≡-Reasoning
+  rev : ∀ k → k < suc p → G (p ∸ k) ≡ 1 + k * d / m
+  rev k lt = cong (λ w → suc (w / m)) (trans (sym (NP.*-distribʳ-∸ d p (p ∸ k))) (cong (_* d) (NP.m∸[m∸n]≡n (NP.≤-pred lt))))
 
+private
   arith : ∀ p X H Δ T → X + X + p ≡ T + H → H + 1 ≡ Δ → (suc p + X) + (suc p + X) ≡ T + (suc p + Δ)
   arith p X H Δ T e₁ e₂ = trans (r₁ p X) (trans (cong (λ w → suc p + suc w) e₁) (trans (r₂ p T H) (cong (λ w → T + (suc p + w)) e₂)))
     where
