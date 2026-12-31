@@ -20,6 +20,7 @@ open import Level using (0ℓ)
 open import Relation.Binary.Core using (Rel)
 open import Relation.Binary.Structures using (IsPartialOrder)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong)
+open import Data.Product.Base using (_×_)
 
 record OrderedField : Set₁ where
   infix 4 _≤_
@@ -50,7 +51,7 @@ module Lemmas (F : OrderedField) where
   open OrderedField F
   open import Ring.IntegerSolver commutativeRing using (solve; _:=_; _:+_; _:*_; :-_)
   open CommutativeRing commutativeRing public
-    using (+-identityˡ; +-identityʳ; *-comm; *-assoc; *-identityˡ; *-identityʳ; -‿inverseʳ)
+    using (+-identityˡ; +-identityʳ; +-comm; *-comm; *-assoc; *-identityˡ; *-identityʳ; -‿inverseʳ; zeroˡ; zeroʳ)
 
   ≤-refl : ∀ {x} → x ≤ x
   ≤-refl = IsPartialOrder.refl ≤-isPartialOrder
@@ -63,6 +64,11 @@ module Lemmas (F : OrderedField) where
 
   ≤-antisym : ∀ {x y} → x ≤ y → y ≤ x → x ≡ y
   ≤-antisym = IsPartialOrder.antisym ≤-isPartialOrder
+
+  -- strict order: a < b iff a ≤ b and a ≢ b.  Trichotomy is not assumed.
+  infix 4 _<_
+  _<_ : Carrier → Carrier → Set
+  a < b = a ≤ b × a ≢ b
 
   sub-nonneg : ∀ {p q} → p ≤ q → 0# ≤ q + - p
   sub-nonneg {p} {q} h = ≤-trans (≤-reflexive (sym (-‿inverseʳ p))) (+-mono-≤ h ≤-refl)
