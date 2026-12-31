@@ -37,6 +37,23 @@ Hypotheses of all four: q = 2E + 1; f monic of degree d (`Degree f d`, `coeff f 
 
 B and C follow from A with L = d+2, M = 2d+2, K = E+1∸d (`Curves.StepanovArithmetic.parameters-∸`) and the covering inequality q ≤ N(1) + N(−1) + d (`Curves.StepanovCover.cover`: every x with f(x) ≠ 0 has f(x)^E = ±1, and f has at most d roots). The upper bound of A for N(−1), with the cover, gives a lower bound for N(1), and conversely (`Curves.StepanovArithmetic.count`, `counts`). So N(±1) ≥ q/4 − d when q ≥ 4d³+10d²+12d+4. These fixed parameters leave a linear error.
 
+### Superelliptic curves y^m = f(x)
+
+Hypotheses: F a finite field of size q = s², s a power of the characteristic with s > (g+1)², gcd(m,d) = 1, deg f = d, and g = (m−1)(d−1)/2, the genus of the numerical semigroup ⟨m,d⟩. Here g is not proved equal to the geometric genus.
+
+| Statement | Agda name |
+|---|---|
+| N + 1 ≤ q + (2g+1)s for the affine solutions, f monic | `Curves.TwoMapSuperellipticBound.affine-bound` |
+| N ≤ q + E and q ≤ N + (m−1)E, with E = (2g+1)s − 1 | `Curves.TwoMapTwist.two-sided-bound` |
+| the same two bounds for non-monic f | `Curves.TwoMapNonMonic.affine-bound`, `two-sided-bound` |
+| F[X][Y]/(Y^m − f) ≅ F[x]^m as rings, and the monomials x^i y^j (j < m) of weight ≤ k span | `Curves.SuperellipticQuotientIso.iso`, `Curves.SuperellipticQuotientSpan.span` |
+| every ℕ-valued valuation with W(x) > 0 is a multiple of the pole order at infinity | `Curves.TwoMapInfinity.unique-pole` |
+| gap count g = Σ⌊jd/m⌋ = (m−1)(d−1)/2, largest gap 2g−1, dim R_k = k+1−g | `Curves.SemigroupCount`, `Curves.SemigroupFloorSum` |
+| for q = mE+1, \|N − q\| ≤ m(6(md+1)M + d) with integer parameters, and N ≤ mq + d for all q | `Curves.StepanovParametersBound.bound-indep`, `Curves.StepanovParametersSmall.trivial` |
+| Newton identities and Lemma 1.5.1 for seminorms valued in an ordered field | `Curves.NewtonIdentities.newton`, `Curves.NewtonOrderedDominant.circle-lemma` |
+
+Not proved: the sharp constant 2g, zeta rationality, a smooth projective model, gcd(m,d) > 1.
+
 ## How to get a square-root error
 
 Let Z count roots of f. Each nonzero square has two distinct square roots, zero has one, and a nonsquare has none. Thus N = 2N(1) + Z. [AffineFibres.affine-count](src/Curves/AffineFibres.agda) supplies the solutions above every x and proves each list exhaustive and free of repetitions.
