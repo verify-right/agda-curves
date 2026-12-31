@@ -38,7 +38,10 @@ open import Data.Fin.Base using (Fin)
 import Data.Fin.Properties as FP
 open import Data.List.Base using (List; []; _∷_; _++_; map; filter; allFin; concatMap; replicate; length)
 import LinearAlgebra.FiniteFieldTower as FT
+import Data.List.Relation.Unary.AllPairs as AP
+import Data.List.Relation.Unary.AllPairs.Properties as APP
 import Curves.MonicIrreducibleList
+import Curves.ConcatPairsNodup as CPN
 
 module Curves.ClosedPoints {q : ℕ}
   {_⊕_ _⊗_ : Fin q → Fin q → Fin q} {⊖_ : Fin q → Fin q} {𝟘 𝟙 : Fin q}
@@ -94,17 +97,27 @@ module Fiber (e : ℕ) (i : Fin (q ^ suc e)) (I : MF.Irreducible (monicAt (suc e
   factors : ∀ e′ → List (Fin ((q ^ suc e) ^ suc e′))
   factors e′ = filter (factor-dec e′) (allFin ((q ^ suc e) ^ suc e′))
 
+  factors-nodup : ∀ e′ → AP.AllPairs _≢_ (factors e′)
+  factors-nodup e′ = APP.filter⁺ (factor-dec e′) (APP.tabulate⁺-< (λ i<j → FP.<⇒≢ i<j))
+
 ------------------------------------------------------------------------
 -- Closed points with deg p = suc e and deg h = suc e′.
 
--- The closed points over a fixed index i of p.
-fibre : ∀ e e′ (i : Fin (q ^ suc e)) → Dec (IL.irr-ind e i ≡ 1) →
-  List (Fin (q ^ suc e) × Fin ((q ^ suc e) ^ suc e′))
-fibre e e′ i (yes I) = map (λ j → i , j) (Fiber.factors e i (IQ.irrInd-irr e i I) e′)
+-- The indices of the closed points over a fixed index i of p (empty unless p = monicAt (suc e) i is irreducible).
+fibre : ∀ e e′ (i : Fin (q ^ suc e)) → Dec (IL.irr-ind e i ≡ 1) → List (Fin ((q ^ suc e) ^ suc e′))
+fibre e e′ i (yes I) = Fiber.factors e i (IQ.irrInd-irr e i I) e′
 fibre e e′ i (no _) = []
 
+fibre-nodup : ∀ e e′ (i : Fin (q ^ suc e)) (d : Dec (IL.irr-ind e i ≡ 1)) → AP.AllPairs _≢_ (fibre e e′ i d)
+fibre-nodup e e′ i (yes I) = Fiber.factors-nodup e i (IQ.irrInd-irr e i I) e′
+fibre-nodup e e′ i (no _) = AP.[]
+
 pairs : ∀ e e′ → List (Fin (q ^ suc e) × Fin ((q ^ suc e) ^ suc e′))
-pairs e e′ = concatMap (λ i → fibre e e′ i (IL.irr-dec e i)) (allFin (q ^ suc e))
+pairs e e′ = concatMap (λ i → map (i ,_) (fibre e e′ i (IL.irr-dec e i))) (allFin (q ^ suc e))
+
+pairs-nodup : ∀ e e′ → AP.AllPairs _≢_ (pairs e e′)
+pairs-nodup e e′ = CPN.concatMap-nodup (λ i → fibre e e′ i (IL.irr-dec e i)) (allFin (q ^ suc e))
+  (APP.tabulate⁺-< (λ i<j → FP.<⇒≢ i<j)) (λ i → fibre-nodup e e′ i (IL.irr-dec e i))
 
 -- B_{(suc e)(suc e′)} restricted to deg p = suc e and deg h = suc e′: the number of such closed points.
 B : ℕ → ℕ → ℕ
