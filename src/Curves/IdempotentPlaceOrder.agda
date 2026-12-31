@@ -15,7 +15,8 @@
 --   `At-*`      orders add: E·ab ≡ (Ea)(Eb) modulo π^{N+1}, and the unit parts multiply by `prime` (`unit`);
 --   `At-+`      ord a < ord b ⇒ ord (a + b) = ord a;
 --   `At-exists` every g ≠ 0 has an order, at most c from `bound`.
---   `zeroOrder` ν is a `Curves.FractionZeroOrder.ZeroOrder` of R.
+--   `zeroOrder` ν is a `Curves.FractionZeroOrder.ZeroOrder` of R;
+--   `coprime-idempotent` hk ∈ πR and ah + bk ≡ 1 (mod π) give the idempotent e = bk modulo π.
 -- So ν is the π-adic order of the e-component of the π-adic completion, computed without the completion.
 --
 -- Reference: idempotent lifting modulo a nilpotent ideal, N. Jacobson, Basic Algebra II, 2nd ed., 1989,
@@ -114,6 +115,17 @@ D-unshift₁ a {x} d = D-unshift a (P.subst (λ t → D t (π^ a * x)) (NP.+-com
 
 D-shift₁ : ∀ a {x} → D 1 x → D (suc a) (π^ a * x)
 D-shift₁ a {x} d = P.subst (λ t → D t (π^ a * x)) (NP.+-comm a 1) (D-* (D-pow a) d)
+
+------------------------------------------------------------------
+-- A coprime factorization modulo π gives an idempotent modulo π: if hk ∈ πR and ah + bk ≡ 1 (mod π), then
+-- e = bk satisfies e² − e = bk·(ah + bk − 1) − ab·hk ∈ πR. For y^m = f(x) and a factorization
+-- Y^m − f ≡ H·K (mod p) with H, K coprime, take h = H(y), k = K(y).
+
+coprime-idempotent : ∀ h k a b → D 1 (h * k) → D 1 (a * h + b * k - 1#) → D 1 ((b * k) * (b * k) - b * k)
+coprime-idempotent h k a b dhk dt = D-cong
+  (solve 4 (λ h k a b → (b :* k) :* (a :* h :+ b :* k :- con (+ 1)) :- (a :* b) :* (h :* k) :=
+                         (b :* k) :* (b :* k) :- b :* k) refl h k a b)
+  (D-− (D-*ˡ (b * k) dt) (D-*ˡ (a * b) dhk))
 
 ------------------------------------------------------------------
 -- A decidable predicate on ℕ that holds at 0 and fails at c + 1 has a last true value k ≤ c.
