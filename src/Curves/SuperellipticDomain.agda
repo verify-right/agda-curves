@@ -63,14 +63,14 @@ open import Algebra.Properties.Monoid.Sum PR.+-monoid using () renaming (sum to 
 ι : P → V
 ι c = c • 1v
 
-private
-  act-ι : ∀ c w → act (ι c) w ≋ c • w
-  act-ι c w k = PR.trans (sumP-single {m} (λ j → ι c j *ₚ mu^ (toℕ j) w k) Fin.zero others)
-                         (PR.*-congʳ (PR.*-identityʳ c))
-    where
-    others : ∀ j → j ≢ Fin.zero → ι c j *ₚ mu^ (toℕ j) w k ≈ₚ []
-    others Fin.zero ne = ⊥-elim (ne P.refl)
-    others (Fin.suc j) _ = PR.trans (PR.*-congʳ {mu^ (suc (toℕ j)) w k} (PR.zeroʳ c)) (PR.zeroˡ (mu^ (suc (toℕ j)) w k))
+-- Multiplication by a constant is scalar multiplication.
+act-ι : ∀ c w → act (ι c) w ≋ c • w
+act-ι c w k = PR.trans (sumP-single {m} (λ j → ι c j *ₚ mu^ (toℕ j) w k) Fin.zero others)
+                       (PR.*-congʳ (PR.*-identityʳ c))
+  where
+  others : ∀ j → j ≢ Fin.zero → ι c j *ₚ mu^ (toℕ j) w k ≈ₚ []
+  others Fin.zero ne = ⊥-elim (ne P.refl)
+  others (Fin.suc j) _ = PR.trans (PR.*-congʳ {mu^ (suc (toℕ j)) w k} (PR.zeroʳ c)) (PR.zeroˡ (mu^ (suc (toℕ j)) w k))
 
 ι-hom : IsRingHomomorphism PR.rawRing R.rawRing ι
 ι-hom = record
@@ -204,3 +204,4 @@ module _ {d′} (df : D1.Degree f d′) (prim : CR.Primitive m f) where
   ... | yes z | no _ = ⊥-elim (nh (λ j → PR.trans (PR.sym (U-at h j))
           (CR.at-point m′ f df prim (U h) 𝟙 nontrivial f PR.refl z (toℕ j) (toℕ<n j))))
   ... | no nz | no nw = ⊥-elim (D1.integralₚ nz nw (coord h w hw c))
+
