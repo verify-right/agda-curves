@@ -43,6 +43,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.NormVanishing` | `norm-vanishes`: if Σ U_i(X, X^q)·f^(iE) = 0, f^q = f(X^q) and m(K+d) < q, then det M(U, f(X), f(Y)) = 0 in R[X][Y]. | |
 | `Curves.PlaceValuation` | `grading`, `Ex`, `Ex-*`, `Ex-notB`: for p with the Euclid property, the grading B n x := pⁿ ∣ x and exact valuations (x = y·pᵛ, p ∤ y). | |
 | `Curves.PlaceValuationStrict` | `Ex-unique`, `Ex-+`, `Ex-nonzero`, `B-Ex`: exact valuations at a prime element are unique and satisfy the strict triangle law (v x < v y ⇒ v(x + y) = v x), so with `Ex-*` they form a discrete valuation. | Stichtenoth, GTM 254, Def. 1.1.9, Lemma 1.1.11 |
+| `Curves.RamifiedPlaceOrder` | Order at a ramified affine place of y^m = f(x) (p prime, f = u·p, p ∤ u): `Ord n v` with ord_P(Σ v_j y^j) = min_j (m·v_p(v_j) + j); `Ord-unique`, `Ord-mu`, `Ord-scale`, `Ord-+` (strict), `Ord-exists`, `Ord-act` (ord_P(ab) = ord_P a + ord_P b), `Ord-y` (y uniformizer). | Stichtenoth, GTM 254, Prop. 3.7.3(b) |
 | `Curves.WordSums` | `sum-or-zero`: for τ : Vec (Fin n) n, ε τ = 0 or Στ = Σ id; `ε-unit`: ε of a word with distinct letters is ±1. | |
 | `Curves.CyclicIndex` | `δ`, `lap`, `δ-spec`, `δ-inj`, `δ-injˡ`: cyclic difference (j−k) mod m and its wrap indicator. | |
 | `Curves.WeightSums` | `wsum-identity`, `wsum-strict`: sums of weights along a word; equality forces the identity word. | |
