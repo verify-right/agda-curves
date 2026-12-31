@@ -11,6 +11,9 @@
 -- dim V_T ≤ T + 1 − g at T = sℓ + b (`PoleSpaceGenus.upper` needs T ≥ (m − 1)d).
 --
 -- Result (`Stepanov.Bound.bound`): for n distinct affine points, n + 1 ≤ s·s + (g + g + Δ)·s.
+-- `Stepanov.bound′` and `Stepanov.affine-bound` (the enumerated list of all affine points) replace
+-- (m − 1)·d ≤ s + 2g by m + Δ ≤ s + 2, using `PoleSpaceGenus.genus-lower` (2g ≥ (m − 1)d − m − Δ + 2).
+-- Some such condition is needed by this proof: for d = 1, g = 0 and s > Δ = 1 does not bound m.
 --
 -- Proof.  Take ℓ, b ∈ ΔN from `Curves.StepanovParametersGcd` (ℓ < s) and the coordinate bases u of V_ℓ, v of V_b.
 -- (1) A(c) = Σ c_ij u_i^s v_j ∈ V_{sℓ+b}; dim V_{sℓ+b} < dim V_ℓ · dim V_b gives c ≠ 0 with A(c) = 0 (`dependent`).
@@ -76,6 +79,14 @@ import Curves.OddPlace {N} isField inverse nontrivial as OP
 import Curves.CompositeRank {N} isField inverse nontrivial as CR
 import Curves.PolynomialDegree Ring OP.dom as D1
 open import Curves.StepanovEvaluationMany {N} isField inverse nontrivial using (fermat)
+open import Curves.UniqueLookup using (lookup-injective)
+open import Data.Nat.Tactic.RingSolver using (solve-∀)
+open import Data.List.Base using (List; length; lookup; filter; allFin; cartesianProduct)
+import Data.List.Relation.Unary.All as All
+import Data.List.Relation.Unary.All.Properties as AllP
+open import Data.List.Relation.Unary.Unique.Propositional using (Unique)
+import Data.List.Relation.Unary.Unique.Propositional.Properties as UP
+open import Data.List.Membership.Propositional.Properties using (∈-lookup)
 
 private
   m : ℕ
@@ -220,7 +231,7 @@ module Stepanov (Δ q d′ : ℕ) (Δ>0 : 0 < Δ) (m≡ : m ≡ Δ * q) (d≡ : 
                 (s p e : ℕ) (prime : Prime p) (char : p ×ᶠ 𝟙 ≡ 𝟘) (power : s ≡ p ^ e) (square : suc N ≡ s * s) where
 
   open import Curves.PoleSpaceGenus m d Δ q d′ (s≤s z≤n) d>0 Δ>0 m≡ d≡ cop public using (g; T₀)
-  open import Curves.PoleSpaceGenus m d Δ q d′ (s≤s z≤n) d>0 Δ>0 m≡ d≡ cop using (lower; upper)
+  open import Curves.PoleSpaceGenus m d Δ q d′ (s≤s z≤n) d>0 Δ>0 m≡ d≡ cop using (lower; upper; genus-lower)
 
   private
     ι-times : ∀ n → n ×ᴿ R.1# R.≈ ι (n ×ᶠ 𝟙)
@@ -415,3 +426,35 @@ module Stepanov (Δ q d′ : ℕ) (Δ>0 : 0 < Δ) (m≡ : m ≡ Δ * q) (d≡ : 
       decide : Dec (n ≤ ℓ + s * b) → n ≤ ℓ + s * b
       decide (yes le) = le
       decide (no big) = ⊥-elim (absurd big)
+
+  ------------------------------------------------------------------
+  -- Without the hypothesis (m − 1)d ≤ s + 2g.
+
+  -- (m − 1)d ≤ s + 2g follows from m + Δ ≤ s + 2 by `genus-lower` (2g ≥ (m − 1)d − m − Δ + 2).
+  T₀≤-from : m + Δ ≤ s + 2 → T₀ ≤ s + (g + g)
+  T₀≤-from small = NP.+-cancelʳ-≤ 2 T₀ (s + (g + g))
+    (NP.≤-trans genus-lower (NP.≤-trans (NP.+-monoʳ-≤ (g + g) small) (NP.≤-reflexive (ring (g + g) s))))
+    where
+    ring : ∀ G s → G + (s + 2) ≡ s + G + 2
+    ring = solve-∀
+
+  bound′ : suc g * (g + Δ) < s → m + Δ ≤ s + 2 →
+           ∀ {n} (pts : Fin n → F′ × F′) (on : ∀ a → OnCurve (pts a)) (distinct : ∀ a a′ → pts a ≡ pts a′ → a ≡ a′) →
+           suc n ≤ s * s + (g + g + Δ) * s
+  bound′ large small = Bound.bound large (T₀≤-from small)
+
+  -- All affine points, enumerated.
+  onCurve? : (z : F′ × F′) → Dec (OnCurve z)
+  onCurve? (x , y) = (y ^ᶠ m) ≟ eval f x
+
+  affine : List (F′ × F′)
+  affine = filter onCurve? (cartesianProduct (allFin (suc N)) (allFin (suc N)))
+
+  affine-bound : suc g * (g + Δ) < s → m + Δ ≤ s + 2 → suc (length affine) ≤ s * s + (g + g + Δ) * s
+  affine-bound large small = bound′ large small (lookup affine)
+    (λ i → All.lookup (AllP.all-filter onCurve? (cartesianProduct (allFin (suc N)) (allFin (suc N)))) (∈-lookup i))
+    (lookup-injective unique)
+    where
+    unique : Unique affine
+    unique = UP.filter⁺ onCurve? (UP.cartesianProduct⁺ (UP.allFin⁺ (suc N)) (UP.allFin⁺ (suc N)))
+
