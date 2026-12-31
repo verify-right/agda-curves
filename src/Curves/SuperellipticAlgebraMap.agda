@@ -6,9 +6,10 @@
 --
 -- Proof. ψ is additive and F[x]-linear because φ is. ψ(μ v) = Y·ψ(v) because the top coefficient v_{m−1} of v
 -- moves to position 0 multiplied by f, and φ(f) = Y^m (`ψ-mu`). Then ψ(a·v) = Σ_j φ(a_j) Y^j ψ(v), since
--- a·v = Σ_j a_j μ^j v.  This is `Curves.SuperellipticPoint.Eval` with F replaced by any commutative ring;
--- the case A = F, φ = evaluation at x₀, Y = y₀ is evaluation at the point (x₀, y₀).
--- Client: the Taylor jets of `Curves.SuperellipticJet` (A a truncated polynomial ring).
+-- a·v = Σ_j a_j μ^j v.  The case
+-- A = F, φ = evaluation at x₀, Y = y₀ is evaluation at the point (x₀, y₀) (`Curves.SuperellipticPoint.Eval`).
+-- Clients: `Curves.SuperellipticPoint` and the Taylor jets of `Curves.SuperellipticJet` (A a truncated polynomial
+-- ring).
 --
 -- Reference: S. Lang, Algebra, rev. 3rd ed., GTM 211, Chapter IV, §1 (universal property of polynomial rings)
 -- and Chapter II, §1 (quotients).

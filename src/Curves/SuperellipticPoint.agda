@@ -3,7 +3,7 @@
 -- v ↦ Σ_j v_j(x)·y^j (`Eval.ev-hom`), with ev ∘ ι = id on the constants (`Eval.ev-ι′`).  Also the embedding
 -- ι : F → R (`ι-hom`).  No coprimality of m and d.
 --
--- Proof of multiplicativity: ev(y·v) = y·ev v because y^m = f(x) (`ev-mu`); then ev(a·v) = Σ_j a_j(x) y^j ev v.
+-- ev is `Curves.SuperellipticAlgebraMap.Map` with A = F, φ = evaluation at x and Y = y.
 -- Moved from `Curves.TwoMapSuperellipticBound`, which re-exports it.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Algebra.Bundles using (CommutativeRing)
@@ -26,10 +26,11 @@ module Curves.SuperellipticPoint {N : ℕ}
 open import Algebra.Polynomial.Base isField hiding (_+_; _*_; -_; 0#; 1#; Poly; module _∣_; _∣_)
 open import Algebra.Polynomial.DegreeBound isField as DB using (below)
 open import Curves.SuperellipticRing isField inverse nontrivial m′ d d>0 f₀ f₀-below
+import Curves.SuperellipticAlgebraMap isField inverse nontrivial m′ d d>0 f₀ f₀-below as AM
 open import Data.Nat.Base using (zero; s≤s; z≤n)
 import Data.Nat.Properties as NP
-open import Data.Fin.Base using (zero; suc; toℕ; fromℕ<; inject≤; cast; fromℕ; inject₁)
-open import Data.Fin.Properties using (_≟_; toℕ<n; toℕ-fromℕ<; inject≤-injective; any?; suc-injective; toℕ-injective; toℕ-inject≤; toℕ-cast; toℕ-fromℕ; toℕ-inject₁)
+open import Data.Fin.Base using (zero; suc; toℕ; fromℕ<; inject≤; cast)
+open import Data.Fin.Properties using (_≟_; toℕ<n; toℕ-fromℕ<; inject≤-injective; any?; suc-injective; toℕ-injective; toℕ-inject≤; toℕ-cast)
 open import Data.Product.Base using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Product.Properties using (,-injective)
 open import Data.Sum.Base using (inj₁; inj₂)
@@ -62,16 +63,12 @@ private
   module PR = CommutativeRing polyRing
   module R = CommutativeRing R
 
-open import Algebra.Properties.Ring F.ring using (-‿distribˡ-*)
 open import Algebra.Properties.Monoid.Sum F.+-monoid using () renaming (sum to sumF)
 open import Algebra.Properties.Monoid.Sum R.+-monoid using () renaming (sum to sumR)
-open import Algebra.Properties.CommutativeMonoid.Sum F.+-commutativeMonoid using (∑-distrib-+)
-open import Algebra.Properties.Semiring.Sum F.semiring using (*-distribˡ-sum; *-distribʳ-sum)
 open import Algebra.Properties.Semiring.Exp F.semiring using () renaming (_^_ to _^ᶠ_)
 open import Algebra.Properties.Semiring.Mult F.semiring using () renaming (_×_ to _×ᶠ_)
 open import Algebra.Properties.Semiring.Mult R.semiring using () renaming (_×_ to _×ᴿ_)
 open import Algebra.Properties.Semiring.Exp R.semiring using () renaming (_^_ to _^ᴿ_)
-import Curves.FinSumHom F.+-monoid as SF
 
 ------------------------------------------------------------------------
 -- The field inside the coordinate ring.
@@ -116,6 +113,23 @@ OnCurve : Fin (suc N) × Fin (suc N) → Set
 OnCurve (x , y) = y ^ᶠ m ≡ eval f x
 
 module Eval (x y : Fin (suc N)) (on : OnCurve (x , y)) where
+  private
+    -- p ↦ p(x).
+    eval-hom : IsRingHomomorphism PR.rawRing F.rawRing (λ p → eval p x)
+    eval-hom = record
+      { isSemiringHomomorphism = record
+        { isNearSemiringHomomorphism = record
+          { +-isMonoidHomomorphism = record
+            { isMagmaHomomorphism = record
+              { isRelHomomorphism = record { cong = eval-cong x }
+              ; homo = λ p q → eval-+ p q x }
+            ; ε-homo = refl }
+          ; *-homo = λ p q → eval-* p q x }
+        ; 1#-homo = eval-const 𝟙 x }
+      ; -‿homo = λ p → eval-neg p x
+      }
+    module M = AM.Map F (λ p → eval p x) eval-hom y
+
   yp : Fin m → Fin (suc N)
   yp j = y ^ᶠ toℕ j
 
@@ -123,88 +137,41 @@ module Eval (x y : Fin (suc N)) (on : OnCurve (x , y)) where
   ev v = sumF (λ j → eval (v j) x ⊗ yp j)
 
   ev-cong : ∀ {u v} → u ≋ v → ev u ≡ ev v
-  ev-cong {u} {v} h = SF.sum-cong {m} {λ j → eval (u j) x ⊗ yp j} {λ j → eval (v j) x ⊗ yp j}
-    (λ j → P.cong (_⊗ yp j) (eval-cong x (h j)))
+  ev-cong = M.ψ-cong on
 
   ev-+ : ∀ u v → ev (u ⊞ v) ≡ ev u ⊕ ev v
-  ev-+ u v = P.trans (SF.sum-cong {m} {λ j → eval ((u ⊞ v) j) x ⊗ yp j} {λ j → (eval (u j) x ⊗ yp j) ⊕ (eval (v j) x ⊗ yp j)}
-      (λ j → P.trans (P.cong (_⊗ yp j) (eval-+ (u j) (v j) x)) (F.distribʳ (yp j) (eval (u j) x) (eval (v j) x))))
-    (∑-distrib-+ (λ j → eval (u j) x ⊗ yp j) (λ j → eval (v j) x ⊗ yp j))
+  ev-+ = M.ψ-+ on
 
   ev-scale : ∀ c v → ev (c • v) ≡ eval c x ⊗ ev v
-  ev-scale c v = P.trans (SF.sum-cong {m} {λ j → eval ((c • v) j) x ⊗ yp j} {λ j → eval c x ⊗ (eval (v j) x ⊗ yp j)}
-      (λ j → P.trans (P.cong (_⊗ yp j) (eval-* c (v j) x)) (F.*-assoc (eval c x) (eval (v j) x) (yp j))))
-    (P.sym (*-distribˡ-sum (eval c x) (λ j → eval (v j) x ⊗ yp j)))
+  ev-scale = M.ψ-scale on
 
   ev-0 : ev 0v ≡ 𝟘
-  ev-0 = SF.sum-zero {m} {λ j → eval (0v j) x ⊗ yp j} (λ j → F.zeroˡ (yp j))
+  ev-0 = M.ψ-0 on
 
   -- Multiplication by y in the ring is multiplication by y at the point, because y^m = f(x).
   ev-mu : ∀ v → ev (mu v) ≡ y ⊗ ev v
-  ev-mu v = P.trans (P.cong₂ _⊕_ head tail) (P.sym (P.trans (P.cong (y ⊗_) (sum-last (λ j → eval (v j) x ⊗ yp j)))
-    (P.trans (F.distribˡ y _ _) (P.cong (_⊕ (y ⊗ rest)) refl))))
-    where
-    open import Algebra.Properties.Monoid.Sum F.+-monoid using (sum-init-last)
-    L = fromℕ m′
-    rest = sumF (λ j → eval (v (inject₁ j)) x ⊗ yp (inject₁ j))
-    sum-last : ∀ (h : Fin m → Fin (suc N)) → sumF h ≡ h L ⊕ sumF (λ j → h (inject₁ j))
-    sum-last h = P.trans (sum-init-last h) (F.+-comm _ (h L))
-    shuffle : ∀ a b → y ⊗ (a ⊗ b) ≡ a ⊗ (y ⊗ b)
-    shuffle a b = P.trans (P.sym (F.*-assoc y a b)) (P.trans (P.cong (_⊗ b) (F.*-comm y a)) (F.*-assoc a y b))
-    head : eval (f *ₚ v L) x ⊗ yp zero ≡ y ⊗ (eval (v L) x ⊗ yp L)
-    head = P.trans (F.*-identityʳ _) (P.trans (eval-* f (v L) x) (P.trans (P.cong (_⊗ eval (v L) x) (P.sym on))
-      (P.trans (F.*-comm _ _) (P.sym (P.trans (shuffle (eval (v L) x) (yp L))
-        (P.cong (λ n → eval (v L) x ⊗ (y ⊗ (y ^ᶠ n))) (toℕ-fromℕ m′)))))))
-    tail : sumF (λ j → eval (v (inject₁ j)) x ⊗ yp (suc j)) ≡ y ⊗ rest
-    tail = P.trans (SF.sum-cong {m′} {λ j → eval (v (inject₁ j)) x ⊗ yp (suc j)} {λ j → y ⊗ (eval (v (inject₁ j)) x ⊗ yp (inject₁ j))}
-        (λ j → P.trans (P.cong (λ n → eval (v (inject₁ j)) x ⊗ (y ⊗ (y ^ᶠ n))) (P.sym (toℕ-inject₁ j)))
-               (P.sym (shuffle (eval (v (inject₁ j)) x) (yp (inject₁ j))))))
-      (P.sym (*-distribˡ-sum y (λ j → eval (v (inject₁ j)) x ⊗ yp (inject₁ j))))
+  ev-mu = M.ψ-mu on
 
   ev-mu^ : ∀ n v → ev (mu^ n v) ≡ (y ^ᶠ n) ⊗ ev v
-  ev-mu^ zero v = P.sym (F.*-identityˡ _)
-  ev-mu^ (suc n) v = P.trans (ev-mu (mu^ n v)) (P.trans (P.cong (y ⊗_) (ev-mu^ n v)) (P.sym (F.*-assoc _ _ _)))
+  ev-mu^ = M.ψ-mu^ on
 
   ev-Σ : ∀ {n} (h : Fin n → V) → ev (Σv h) ≡ sumF (λ i → ev (h i))
-  ev-Σ {zero} h = ev-0
-  ev-Σ {suc n} h = P.trans (ev-+ (h zero) (Σv (λ i → h (suc i)))) (P.cong (ev (h zero) ⊕_) (ev-Σ (λ i → h (suc i))))
+  ev-Σ = M.ψ-Σ on
 
   ev-act : ∀ a b → ev (act a b) ≡ ev a ⊗ ev b
-  ev-act a b = P.trans (ev-Σ (λ j → a j • mu^ (toℕ j) b)) (P.trans
-    (SF.sum-cong {m} {λ j → ev (a j • mu^ (toℕ j) b)} {λ j → (eval (a j) x ⊗ yp j) ⊗ ev b}
-      (λ j → P.trans (ev-scale (a j) (mu^ (toℕ j) b)) (P.trans (P.cong (eval (a j) x ⊗_) (ev-mu^ (toℕ j) b)) (P.sym (F.*-assoc _ _ _)))))
-    (P.sym (*-distribʳ-sum (ev b) (λ j → eval (a j) x ⊗ yp j))))
+  ev-act = M.ψ-act on
 
   ev-1 : ev 1v ≡ 𝟙
-  ev-1 = P.trans (P.cong₂ _⊕_ (P.trans (F.*-identityʳ _) (eval-const 𝟙 x))
-      (SF.sum-zero {m′} {λ j → eval (1v (suc j)) x ⊗ yp (suc j)} (λ j → F.zeroˡ _))) (F.+-identityʳ _)
+  ev-1 = M.ψ-1 on
 
   ev-ι : ∀ c → ev (ι c) ≡ c
-  ev-ι c = P.trans (ev-scale (const c) 1v) (P.trans (P.cong₂ _⊗_ (eval-const c x) ev-1) (F.*-identityʳ c))
+  ev-ι c = P.trans (M.ψ-const on (const c)) (eval-const c x)
 
   ev-neg : ∀ v → ev (R.-_ v) ≡ ⊖ (ev v)
-  ev-neg v = P.trans (SF.sum-cong {m} {λ j → eval (-ₚ (v j)) x ⊗ yp j} {λ j → ⊖ (eval (v j) x ⊗ yp j)}
-      (λ j → P.trans (P.cong (_⊗ yp j) (eval-neg (v j) x)) (P.sym (-‿distribˡ-* _ _))))
-    (negate (λ j → eval (v j) x ⊗ yp j))
-    where
-    open import Algebra.Properties.Ring F.ring using (-‿+-comm; -0#≈0#)
-    negate : ∀ {n} (h : Fin n → Fin (suc N)) → sumF (λ i → ⊖ (h i)) ≡ ⊖ (sumF h)
-    negate {zero} h = P.sym -0#≈0#
-    negate {suc n} h = P.trans (P.cong ((⊖ (h zero)) ⊕_) (negate (λ i → h (suc i)))) (-‿+-comm _ _)
+  ev-neg = M.ψ-neg on
 
   ev-hom : IsRingHomomorphism R.rawRing F.rawRing ev
-  ev-hom = record
-    { isSemiringHomomorphism = record
-      { isNearSemiringHomomorphism = record
-        { +-isMonoidHomomorphism = record
-          { isMagmaHomomorphism = record
-            { isRelHomomorphism = record { cong = ev-cong }
-            ; homo = ev-+ }
-          ; ε-homo = ev-0 }
-        ; *-homo = ev-act }
-      ; 1#-homo = ev-1 }
-    ; -‿homo = ev-neg
-    }
+  ev-hom = M.ψ-hom on
 
   ev-ι′ : ∀ c → ev (ι c) ≡ c
   ev-ι′ = ev-ι
