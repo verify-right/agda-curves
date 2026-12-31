@@ -40,6 +40,7 @@ private
   ; mul⁺ = mul⁺
   ; sq⁺ = sq⁺
   ; 0≤1 = QP.nonNegative⁻¹ 1ℚ
+  ; 1≢0 = λ ()
   ; inv = λ x x≢0 → (1/ x) {{QB.≢-nonZero x≢0}}
   ; inv-spec = λ x x≢0 → QP.*-inverseʳ x {{QB.≢-nonZero x≢0}}
   }

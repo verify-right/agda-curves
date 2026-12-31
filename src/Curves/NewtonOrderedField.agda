@@ -6,8 +6,8 @@
 -- + and with products of nonnegatives, inverses of nonzero elements, and the
 -- fact that squares are nonnegative.  Totality of the order and decidability
 -- of equality are not assumed, so real numbers with a constructive reading
--- of the order fit the interface.  Archimedean order is a separate predicate,
--- needed only for the explicit thresholds of Curves.NewtonThreshold.
+-- of the order fit the interface.  The axiom 1 ≢ 0 makes every natural number
+-- n + 1 invertible (Curves.NewtonOrderedSeries).
 --
 -- The rational numbers are an instance in Curves.NewtonOrderedRat.
 module Curves.NewtonOrderedField where
@@ -37,6 +37,7 @@ record OrderedField : Set₁ where
     mul⁺ : ∀ {a b} → 0# ≤ a → 0# ≤ b → 0# ≤ a * b
     sq⁺ : ∀ a → 0# ≤ a * a
     0≤1 : 0# ≤ 1#
+    1≢0 : 1# ≢ 0#
     inv : (x : Carrier) → x ≢ 0# → Carrier
     inv-spec : ∀ x (x≢0 : x ≢ 0#) → x * inv x x≢0 ≡ 1#
 
@@ -45,8 +46,6 @@ record OrderedField : Set₁ where
     { Carrier = Carrier ; _≈_ = _≡_ ; _+_ = _+_ ; _*_ = _*_ ; -_ = -_
     ; 0# = 0# ; 1# = 1# ; isCommutativeRing = isCommutativeRing }
 
--- Archimedean order: every element lies below a natural number.
--- The natural number is taken in the field by `nat` below.
 module Lemmas (F : OrderedField) where
   open OrderedField F
   open import Ring.IntegerSolver commutativeRing using (solve; _:=_; _:+_; _:*_; :-_)
@@ -64,11 +63,6 @@ module Lemmas (F : OrderedField) where
 
   ≤-antisym : ∀ {x y} → x ≤ y → y ≤ x → x ≡ y
   ≤-antisym = IsPartialOrder.antisym ≤-isPartialOrder
-
-  -- The natural number k as an element of F: nat k = 1 + … + 1.
-  nat : ℕ → Carrier
-  nat zero = 0#
-  nat (suc k) = 1# + nat k
 
   sub-nonneg : ∀ {p q} → p ≤ q → 0# ≤ q + - p
   sub-nonneg {p} {q} h = ≤-trans (≤-reflexive (sym (-‿inverseʳ p))) (+-mono-≤ h ≤-refl)
