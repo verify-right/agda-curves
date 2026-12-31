@@ -41,7 +41,7 @@ open import Algebra.Polynomial.Base isField hiding (_+_; _*_)
 import Algebra.Polynomial.Euclid isField _≟_ inverse as E
 import Polynomial.Monic Ring as M
 
-module _ {c ℓ} (L : CommutativeRing c ℓ) (ρ : A → CommutativeRing.Carrier L)
+module Eval {c ℓ} (L : CommutativeRing c ℓ) (ρ : A → CommutativeRing.Carrier L)
   (hom : IsRingHomomorphism (CommutativeRing.rawRing Ring) (CommutativeRing.rawRing L) ρ) where
 
   open import Polynomial.ListEval Ring L ρ hom using (evalφ; evalφ-+; evalφ-*; evalφ-cong)
