@@ -37,6 +37,7 @@ open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 open import Data.Nat.Base as ℕ using (zero)
 import Data.Nat.Properties as NP
 import Data.Fin.Base as Fin
+open import Data.Product.Base using (Σ; _,_)
 open import Data.Fin.Base using (toℕ; fromℕ; fromℕ<; inject₁)
 open import Data.Fin.Properties using (_≟_; toℕ<n; fromℕ<-toℕ; fromℕ≢inject₁; inject₁-injective; toℕ-inject₁)
 open import Data.Empty using (⊥-elim)
@@ -205,3 +206,29 @@ module _ {d′} (df : D1.Degree f d′) (prim : CR.Primitive m f) where
           (CR.at-point m′ f df prim (U h) 𝟙 nontrivial f PR.refl z (toℕ j) (toℕ<n j))))
   ... | no nz | no nw = ⊥-elim (D1.integralₚ nz nw (coord h w hw c))
 
+  -- The norm N(h) = det M_h ∈ F[x] of h = Σ h_i y^i (`Norm`), and h·h* = N(h) with h* = (r·adj M_h)_0 for the row
+  -- r = (y^j)_j (`Curves.RowNullDet.row-eigen`; r·M_h = h·r is `NormMatrix.null-row`).
+  Norm : V → P
+  Norm h = det (Mp h)
+
+  norm : ∀ h → Σ V λ h* → act h h* ≋ ι (Norm h)
+  norm h = sumR (λ l → act (ys l) (adj MRh l Fin.zero)) , eq
+    where
+    open import Matrix.Adjugate R using (adj)
+    import Curves.NormMatrixHom polyRing R ι ι-hom as NH
+    import Curves.RowNullDet R as RN
+    open import Matrix.Determinant R using () renaming (det to detR)
+    MRh = MR h
+    ys : Fin m → V
+    ys j = NR.pw y (toℕ j)
+    ycol : ∀ l → sumR (λ j → act (ys j) (MRh j l)) R.≈ act h (ys l)
+    ycol l = R.trans (NR.null-row {m} (λ i → ι (U h i)) (ι (const 𝟙)) (ι f) y l (F₂≈ h))
+      (R.trans (R.*-cong {act (ι (const 𝟙)) (ys l)} {ys l} (R.trans (R.*-congʳ {ys l} (λ j → PR.*-identityˡ (1v j))) (R.*-identityˡ (ys l)))
+                         (h-sum h))
+      (R.*-comm (ys l) h))
+    eq : act h (sumR (λ l → act (ys l) (adj MRh l Fin.zero))) ≋ ι (Norm h)
+    eq = R.trans (RN.row-eigen MRh ys h ycol Fin.zero) (R.trans (R.*-identityˡ (detR MRh)) (R.sym (NH.det-M-hom {m} (U h) (const 𝟙) f)))
+
+  N-nonzero : ∀ h → ¬ (h ≋ 0v) → ¬ (Norm h ≈ₚ [])
+  N-nonzero h nh z = nh (λ j → PR.trans (PR.sym (U-at h j))
+    (CR.at-point m′ f df prim (U h) 𝟙 nontrivial f PR.refl z (toℕ j) (toℕ<n j)))
