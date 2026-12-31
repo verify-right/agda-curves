@@ -472,6 +472,13 @@ module At (x y : Fin (suc N)) (on : OnCurve (x , y)) where
   ev-y : ev (mu 1v) ≡ y
   ev-y = P.trans (ev-mu 1v) (P.trans (P.cong (y ⊗_) ev-1) (F.*-identityʳ y))
 
+-- All affine points.
+onCurve? : (z : Fin (suc N) × Fin (suc N)) → Dec (OnCurve z)
+onCurve? (x , y) = (y ^ᶠ m) ≟ eval f x
+
+affine : List (Fin (suc N) × Fin (suc N))
+affine = filter onCurve? (cartesianProduct (allFin (suc N)) (allFin (suc N)))
+
 ------------------------------------------------------------------------
 -- The bound.
 
@@ -501,13 +508,6 @@ module _ (s p exponent-of-p : ℕ) (prime : Prime p) (char : p ×ᶠ 𝟙 ≡ �
     ... | no x≢ | _ = mono 1 zero , λ h → x≢ (P.trans (P.sym (A.ev-x i)) (P.trans h (A.ev-x j)))
     ... | yes _ | no y≢ = mu 1v , λ h → y≢ (P.trans (P.sym (A.ev-y i)) (P.trans h (A.ev-y j)))
     ... | yes xq | yes yq = ⊥-elim (i≢j (injective i j (P.cong₂ _,_ xq yq)))
-
-  -- All affine points.
-  onCurve? : (z : Fin (suc N) × Fin (suc N)) → Dec (OnCurve z)
-  onCurve? (x , y) = (y ^ᶠ m) ≟ eval f x
-
-  affine : List (Fin (suc N) × Fin (suc N))
-  affine = filter onCurve? (cartesianProduct (allFin (suc N)) (allFin (suc N)))
 
   affine-bound : suc (length affine) ≤ s * s + suc (g + g) * s
   affine-bound = bound (lookup affine) (lookup-injective unique) (λ i → All.lookup (AllP.all-filter onCurve? (cartesianProduct (allFin (suc N)) (allFin (suc N)))) (∈-lookup i))
