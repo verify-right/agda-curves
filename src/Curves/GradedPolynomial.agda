@@ -69,8 +69,10 @@ module Lift {c ℓ} (S : CommutativeRing c ℓ) (G : Grading S) (w : ℤ) where
   open BS S using (sumN)
 
   -- p is homogeneous of degree k: the coefficient of Xⁱ has degree k − w·i.
-  HomX : ℤ → Poly → Set ℓ
-  HomX k p = ∀ i → Hom (k - w ℤ.* + i) (coeff p i)
+  record HomX (k : ℤ) (p : Poly) : Set ℓ where
+    constructor homX
+    field coeff-hom : ∀ i → Hom (k - w ℤ.* + i) (coeff p i)
+  open HomX public
 
   private
     shift : ∀ k i → (k - w) - w ℤ.* + i ≡ k - w ℤ.* + ℕ.suc i
@@ -90,17 +92,18 @@ module Lift {c ℓ} (S : CommutativeRing c ℓ) (G : Grading S) (w : ℤ) where
     zero-deg k = P.trans (P.cong (k -_) (ℤP.*-zeroʳ w)) (ℤP.+-identityʳ k)
 
   HomX-cong : ∀ {k p q} → LR._≈ₚ_ S p q → HomX k p → HomX k q
-  HomX-cong e h i = Hom-cong (at e i) (h i)
+  HomX-cong e h = homX λ i → Hom-cong (at e i) (coeff-hom h i)
 
   HomX-[] : ∀ k → HomX k []
-  HomX-[] k i = Hom-0 _
+  HomX-[] k = homX λ i → Hom-0 _
 
   HomX-∷ : ∀ {k a p} → Hom k a → HomX (k - w) p → HomX k (a ∷ p)
-  HomX-∷ {k} ha hp zero = Hom-deg (P.sym (zero-deg k)) ha
-  HomX-∷ {k} ha hp (ℕ.suc i) = Hom-deg (shift k i) (hp i)
+  HomX-∷ {k} ha hp = homX λ where
+    zero → Hom-deg (P.sym (zero-deg k)) ha
+    (ℕ.suc i) → Hom-deg (shift k i) (coeff-hom hp i)
 
   HomX-+ : ∀ {k p q} → HomX k p → HomX k q → HomX k (p +ₚ q)
-  HomX-+ {p = p} {q} hp hq i = Hom-cong (sym (coeff-+ p q i)) (Hom-+ (hp i) (hq i))
+  HomX-+ {p = p} {q} hp hq = homX λ i → Hom-cong (sym (coeff-+ p q i)) (Hom-+ (coeff-hom hp i) (coeff-hom hq i))
 
   private
     Hom-sumN : ∀ {k} n (f : ℕ → Carrier) → (∀ d → d < n → Hom k (f d)) → Hom k (sumN n f)
@@ -108,8 +111,8 @@ module Lift {c ℓ} (S : CommutativeRing c ℓ) (G : Grading S) (w : ℤ) where
     Hom-sumN (ℕ.suc n) f h = Hom-+ (Hom-sumN n f (λ d lt → h d (NP.m<n⇒m<1+n lt))) (h n NP.≤-refl)
 
   HomX-* : ∀ {k l p q} → HomX k p → HomX l q → HomX (k ℤ.+ l) (p *ₚ q)
-  HomX-* {k} {l} {p} {q} hp hq n = Hom-cong (sym (coeff-* p q n))
-    (Hom-sumN (ℕ.suc n) _ (λ d lt → Hom-deg (split k l n d (NP.≤-pred lt)) (Hom-* (hp d) (hq (n ∸ d)))))
+  HomX-* {k} {l} {p} {q} hp hq = homX λ n → Hom-cong (sym (coeff-* p q n))
+    (Hom-sumN (ℕ.suc n) _ (λ d lt → Hom-deg (split k l n d (NP.≤-pred lt)) (Hom-* (coeff-hom hp d) (coeff-hom hq (n ∸ d)))))
 
   HomX-1 : HomX (+ 0) (1# ∷ [])
   HomX-1 = HomX-∷ {+ 0} {1#} {[]} Hom-1 (HomX-[] (+ 0 - w))
