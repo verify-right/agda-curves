@@ -5,7 +5,9 @@
 -- `LinearAlgebra.FiniteFieldTower.Tower p e I` on Fin (qⁿ). Reduction sends a polynomial to the code of its
 -- canonical remainder:  red a = encode (a mod p).
 --   `red-hom`     red is a ring homomorphism from `polyRing` to K_p;
---   `red-kernel`  red a = 0 ⇔ p ∣ a.
+--   `red-kernel`  red a = 0 ⇔ p ∣ a;
+--   `red-mod`     red respects congruence modulo p;
+--   `lift`        a section: red (lift k) = k, lift k the remainder that k encodes.
 -- Proof. The operations of K_p are "operate, then reduce" on remainders (`MonogenicQuotient`), so
 -- (a + b) mod p = (a mod p) +ₖ (b mod p) by `norm-unique`, and similarly for products; `encode` transports these
 -- operations to Fin (qⁿ) (`encode-+`, `encode-*`). For the kernel, encode is injective and a mod p = 0 mod p
@@ -64,13 +66,20 @@ module At (p : List (Fin q)) (e : ℕ) (I : Base.Irreducible p e) where
     nu-neg : ∀ a → nu (-ₚ a) ≡ MQ.-ₖ_ f-degree (nu a)
     nu-neg a = norm-unique f-degree (mod-sym (mod-neg (norm-correct f-degree a)))
 
-    -- Reduction respects congruence modulo p, in particular equality of polynomials.
-    red-mod : ∀ {a b} → a ≈[ p ] b → red a ≡ red b
-    red-mod h = cong Kp.encode (norm-unique f-degree h)
-
     encode-injective : ∀ {x y} → Kp.encode x ≡ Kp.encode y → x ≡ y
     encode-injective {x} {y} h = trans (sym (Inverse.strictlyInverseˡ Kp.enumerate x))
       (trans (cong (Inverse.to Kp.enumerate) h) (Inverse.strictlyInverseˡ Kp.enumerate y))
+
+  -- Reduction respects congruence modulo p, in particular equality of polynomials.
+  red-mod : ∀ {a b} → a ≈[ p ] b → red a ≡ red b
+  red-mod h = cong Kp.encode (norm-unique f-degree h)
+
+  lift : Kp.K → Poly
+  lift k = toP f-degree (Inverse.to Kp.enumerate k)
+
+  red-lift : ∀ k → red (lift k) ≡ k
+  red-lift k = trans (cong Kp.encode (MQ.norm-toP f-degree (Inverse.to Kp.enumerate k)))
+    (Inverse.strictlyInverseʳ Kp.enumerate k)
 
   red-cong : ∀ {a b} → a ≈ₚ b → red a ≡ red b
   red-cong h = red-mod (≈⇒≈[] h)

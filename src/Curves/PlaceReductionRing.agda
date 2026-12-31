@@ -50,13 +50,13 @@ import Algebra.Polynomial.Degree isField _≟_ as FD
 import Algebra.Polynomial.MonogenicField isField _≟_ inverse as FMF
 open import Relation.Binary.PropositionalEquality as Eq using (refl; cong)
 open import Curves.SuperellipticRing isField inverse nontrivial m′ d d>0 f₀ f₀-below
-  using (V; _≋_; R; f)
+  using (V; _≋_; R; f; _•_; 1v; mu)
 import Curves.SuperellipticAlgebraMap isField inverse nontrivial m′ d d>0 f₀ f₀-below as SAM
 import Curves.SuperellipticPlaceData isField inverse nontrivial m′ d d>0 f₀ f₀-below as SPD
 import Algebra.Polynomial.Base isField as FB
 import Curves.PlaceReduction isField inverse nontrivial as PRd
 
-open PRd.At p e I public using (module Kp; red; red-hom; red-kernel; red-cong; red-+; red-*)
+open PRd.At p e I public using (module Kp; red; red-hom; red-kernel; red-cong; red-+; red-*; red-mod; lift; red-lift)
 
 private
   m = suc m′
@@ -92,8 +92,8 @@ A = quotient F̄
 private
   module A = CommutativeRing A
 
-  lift : ∀ {a b} → a ≈ₚ b → a ≈[ F̄ ] b
-  lift = ≈⇒≈[]
+  lift≈ : ∀ {a b} → a ≈ₚ b → a ≈[ F̄ ] b
+  lift≈ = ≈⇒≈[]
 
   const-+ : ∀ x y → const (x KF.+ y) ≈ₚ const x +ₚ const y
   const-+ x y = coeffs λ { zero → refl ; (suc n) → refl }
@@ -116,12 +116,12 @@ private
     { isNearSemiringHomomorphism = record
       { +-isMonoidHomomorphism = record
         { isMagmaHomomorphism = record
-          { isRelHomomorphism = record { cong = λ h → lift (KR.reflexive (cong const (red-cong h))) }
-          ; homo = λ a b → lift (KR.trans (KR.reflexive (cong const (red-+ a b))) (const-+ _ _)) }
-        ; ε-homo = lift (KR.trans (KR.reflexive (cong const RH.0#-homo)) (coeffs λ { zero → refl ; (suc n) → refl })) }
-      ; *-homo = λ a b → lift (KR.trans (KR.reflexive (cong const (red-* a b))) (const-* _ _)) }
-    ; 1#-homo = lift (KR.reflexive (cong const RH.1#-homo)) }
-  ; -‿homo = λ a → lift (KR.trans (KR.reflexive (cong const (RH.-‿homo a))) (const-neg _)) }
+          { isRelHomomorphism = record { cong = λ h → lift≈ (KR.reflexive (cong const (red-cong h))) }
+          ; homo = λ a b → lift≈ (KR.trans (KR.reflexive (cong const (red-+ a b))) (const-+ _ _)) }
+        ; ε-homo = lift≈ (KR.trans (KR.reflexive (cong const RH.0#-homo)) (coeffs λ { zero → refl ; (suc n) → refl })) }
+      ; *-homo = λ a b → lift≈ (KR.trans (KR.reflexive (cong const (red-* a b))) (const-* _ _)) }
+    ; 1#-homo = lift≈ (KR.reflexive (cong const RH.1#-homo)) }
+  ; -‿homo = λ a → lift≈ (KR.trans (KR.reflexive (cong const (RH.-‿homo a))) (const-neg _)) }
 
 private
   module AE = Algebra.Properties.Semiring.Exp A.semiring
@@ -144,6 +144,12 @@ private
 
 ψ-hom : IsRingHomomorphism (CommutativeRing.rawRing R) A.rawRing ψ
 ψ-hom = M.ψ-hom on
+
+ψ-const : ∀ c → ψ (c • 1v) A.≈ φ c
+ψ-const = M.ψ-const on
+
+ψ-y : ψ (mu 1v) A.≈ Y
+ψ-y = M.ψ-y on
 
 ------------------------------------------------------------------
 -- ψ g is the list of the reduced coordinates.
@@ -228,5 +234,5 @@ private
     (at (KMF.unique-representative F̄-degree (ℕP.≤-reflexive (length-listOf m (λ j → red (g j)))) z≤n h) (toℕ j))
 
 kernel : ∀ (g : V) → (P.D 1 g → ψ g ≈[ F̄ ] []) × (ψ g ≈[ F̄ ] [] → P.D 1 g)
-kernel g = (λ d → lift (KR.trans (expand g) (listOf-zero m _ (D→red g d))))
-         , (λ h → red→D g (list-zero g (mod-trans (lift (KR.sym (expand g))) h)))
+kernel g = (λ d → lift≈ (KR.trans (expand g) (listOf-zero m _ (D→red g d))))
+         , (λ h → red→D g (list-zero g (mod-trans (lift≈ (KR.sym (expand g))) h)))
