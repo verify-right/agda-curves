@@ -10,6 +10,12 @@
 --                 Δ exponents j = aq + j₀, a < Δ, are all below m, so j·d ≤ T₀ ≤ n and m ∣ n − j·d.
 --   `lower`       Dim t + g ≥ t + 1 when Δ ∣ t.
 --   `upper`       Dim T + g ≤ T + 1 when T ≥ T₀.
+--   `genus-lower` T₀ + 2 ≤ 2g + m + Δ, that is 2g ≥ (m − 1)d − m − Δ + 2.  Put W = T₀ − m.  For n ≤ W,
+--                 count n + count (W − n) ≤ Δ (`pair`): hits j = aq + b of n and j′ = a′q + b′ of W − n with
+--                 a + a′ + 1 = Δ, b, b′ < q would give (b + b′ + 1)d + (i + i′ + 1)m = m·d′, so q ∣ b + b′ + 1 and
+--                 then m·d′ < m·d′.  Summing over n ≤ W with n ↦ W − n gives 2·Dim W ≤ W + Δ; the last m weights
+--                 add at most m (`growth`).  So 2·Dim T₀ ≤ T₀ + m + Δ.  Numerically (m, d ≤ 24) equality holds,
+--                 2g = (m − 1)(d − 1) − Δ + 1, the genus of y^m = f(x) for squarefree f; only ≥ is proved.
 -- So t ↦ t + 1 − Dim t is non-decreasing from multiples of Δ (`growth`), constant g on multiples of Δ beyond T₀.
 -- For gcd(m, d) = 1 this is the genus of the semigroup ⟨m, d⟩; in general it is the Riemann–Roch defect
 -- ℓ(t·∞) = t + 1 − g of the monomial spaces, an upper bound for the genus of the normalized curve.
@@ -24,7 +30,10 @@ module Curves.PoleSpaceGenus (m d Δ q d′ : ℕ) (m>0 : 0 < m) (d>0 : 0 < d) (
 
 open import Data.Nat.Base as ℕ using (zero; suc; _+_; _∸_; _≤_; s≤s; z≤n; NonZero)
 import Data.Nat.Properties as NP
-open import Data.Nat.Divisibility using (_∣_; divides; ∣n⇒∣m*n; ∣m+n∣m⇒∣n; ∣m∣n⇒∣m+n; ∣-refl; _∣0)
+open import Data.Nat.Divisibility using (_∣_; divides; ∣n⇒∣m*n; ∣m+n∣m⇒∣n; ∣m∣n⇒∣m+n; ∣-refl; _∣0; *-cancelˡ-∣; m∣m*n; n∣m*n)
+open import Data.Nat.Coprimality using (coprime-divisor)
+open import Data.Product.Base using (Σ; _×_)
+open import Relation.Nullary using (¬_)
 open import Data.Nat.Tactic.RingSolver using (solve-∀)
 open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Data.Sum.Base using (inj₁; inj₂)
@@ -32,8 +41,9 @@ open import Data.Empty using (⊥; ⊥-elim)
 open import Relation.Nullary using (yes; no)
 open import Relation.Binary.PropositionalEquality using (refl; cong; cong₂; sym; trans; subst)
 
-open import Curves.PoleSpaceDimension m d Δ q d′ m>0 Δ>0 m≡ d≡ cop using (Σ<; ind; Hit; hit?; count; growth)
-open import Curves.PoleSpaceDimensionCount m d m>0 using (Σ<-split; Σ<-cong; Σ<-≥; at-most-one)
+open import Curves.PoleSpaceDimension m d Δ q d′ m>0 Δ>0 m≡ d≡ cop
+  using (Σ<; ind; Hit; hit?; count; growth; block; count-≤Δ; count-zero; module Window)
+open import Curves.PoleSpaceDimensionCount m d m>0 using (Σ<-split; Σ<-cong; Σ<-≥; Σ<-+; at-most-one)
 
 private
   pos : ∀ k → m ≡ Δ * k → 0 < k
@@ -203,3 +213,213 @@ lower t Δt with NP.≤-total t T₀
     full = subst (λ w → w ≤ Σ< (λ k → count (T₀ + suc k)) w) (sym e≡) (full-window c T₀ ΔT₀ NP.≤-refl)
     ring₅ : ∀ g D S → (g + D) + S ≡ D + S + g
     ring₅ = solve-∀
+
+------------------------------------------------------------------------
+-- The lower bound 2g ≥ T₀ − m − Δ + 2.
+
+private
+  Σ<-rev : ∀ f k → Σ< (λ n → f (k ∸ n)) (suc k) ≡ Σ< f (suc k)
+  Σ<-rev f zero = refl
+  Σ<-rev f (suc k) = trans (Σ<-split (λ n → f (suc k ∸ n)) 1 (suc k))
+    (trans (cong (f (suc k) +_) (Σ<-rev f k)) (NP.+-comm (f (suc k)) (Σ< f (suc k))))
+
+  Σ<-≤1 : ∀ f k → (∀ j → j < k → f j ≤ 1) → Σ< f k ≤ k
+  Σ<-≤1 f zero _ = z≤n
+  Σ<-≤1 f (suc k) b = subst (Σ< f k + f k ≤_) (NP.+-comm k 1)
+    (NP.+-mono-≤ (Σ<-≤1 f k (λ j lt → b j (NP.m<n⇒m<1+n lt))) (b k NP.≤-refl))
+
+  witness : ∀ {P : ℕ → Set} (dec : ∀ b → Relation.Nullary.Dec (P b)) k →
+            ¬ Σ< (λ b → ind (dec b)) k ≡ 0 → Σ ℕ (λ b → b < k × P b)
+  witness dec zero nz = ⊥-elim (nz refl)
+  witness dec (suc k) nz with dec k
+  ... | yes p = k , NP.≤-refl , p
+  ... | no _ with witness dec k (λ e → nz (trans (NP.+-identityʳ _) e))
+  ...   | b , lt , p = b , NP.m<n⇒m<1+n lt , p
+
+  B : ℕ → ℕ → ℕ
+  B n a = Σ< (λ b → ind (hit? n (a * q + b))) q
+
+  count-blocks : ∀ n → count n ≡ Σ< (B n) Δ
+  count-blocks n = trans (cong (Σ< h) m≡) (go Δ)
+    where
+    h = λ j → ind (hit? n j)
+    go : ∀ a → Σ< h (a * q) ≡ Σ< (B n) a
+    go zero = refl
+    go (suc a) = trans (cong (Σ< h) (NP.+-comm q (a * q))) (trans (Σ<-split h (a * q) q) (cong (_+ B n a) (go a)))
+
+  -- n = j·d + i·m for a hit j of n.
+  hit-eq : ∀ n j → Hit n j → Σ ℕ (λ i → n ≡ j * d + i * m)
+  hit-eq n j (le , divides i e) = i , trans (sym (NP.m∸n+n≡m le)) (trans (cong (_+ j * d) e) (NP.+-comm (i * m) (j * d)))
+
+  -- m ∣ k·d gives q ∣ k.
+  q∣ : ∀ k → m ∣ k * d → q ∣ k
+  q∣ k m∣kd = coprime-divisor cop (*-cancelˡ-∣ Δ {{ℕ.>-nonZero Δ>0}} (subst₂′ m≡ (trans (cong (k *_) d≡) (ring₆ k Δ d′)) m∣kd))
+    where
+    subst₂′ : ∀ {a b c e} → a ≡ b → c ≡ e → a ∣ c → b ∣ e
+    subst₂′ refl refl x = x
+    ring₆ : ∀ k Δ d′ → k * (Δ * d′) ≡ Δ * (d′ * k)
+    ring₆ = solve-∀
+
+  -- k·d + c·m = m·d′ with k, c > 0 is impossible: q ∣ k forces k·d ≥ m·d′.
+  no-solution : ∀ k c → suc k * d + suc c * m ≡ m * d′ → ⊥
+  no-solution k c eq = go (q∣ (suc k) m∣kd)
+    where
+    m∣kd : m ∣ suc k * d
+    m∣kd = ∣m+n∣m⇒∣n (subst (m ∣_) (trans (sym eq) (NP.+-comm (suc k * d) (suc c * m))) (m∣m*n d′)) (n∣m*n (suc c))
+    go : q ∣ suc k → ⊥
+    go (divides zero ())
+    go (divides (suc t) e) = NP.<-irrefl refl (subst (0 <_) m0 m>0)
+      where
+      qd : suc k * d ≡ m * d′ + t * (m * d′)
+      qd = trans (cong (_* d) e) (trans (cong (λ w → (suc t * q) * w) d≡)
+             (trans (ring₇ t q Δ d′) (cong (λ w → w * d′ + t * (w * d′)) (sym m≡))))
+        where
+        ring₇ : ∀ t q Δ d′ → (suc t * q) * (Δ * d′) ≡ (Δ * q) * d′ + t * ((Δ * q) * d′)
+        ring₇ = solve-∀
+      rest : t * (m * d′) + suc c * m ≡ 0
+      rest = NP.+-cancelˡ-≡ (m * d′) _ 0 (trans (sym (NP.+-assoc (m * d′) _ _))
+               (trans (cong (_+ suc c * m) (sym qd)) (trans eq (sym (NP.+-identityʳ (m * d′))))))
+      m0 : m ≡ 0
+      m0 = NP.m+n≡0⇒m≡0 m (NP.m+n≡0⇒n≡0 (t * (m * d′)) rest)
+
+module Pairing (mT : m ≤ T₀) where
+
+  W : ℕ
+  W = T₀ ∸ m
+
+  W+m : W + m ≡ T₀
+  W+m = NP.m∸n+n≡m mT
+
+  ΔW : Δ ∣ W
+  ΔW = ∣m+n∣m⇒∣n (subst (Δ ∣_) (trans (sym W+m) (NP.+-comm W m)) ΔT₀) (subst (Δ ∣_) (sym m≡) (m∣m*n q))
+
+  private
+    md : m * d ≡ T₀ + d
+    md = trans (cong (_* d) (sym (NP.suc-pred m {{ℕ.>-nonZero m>0}})))
+           (trans (cong (λ w → d + w * d) (sym (NP.pred[m∸n]≡m∸[1+n] m 0))) (NP.+-comm d T₀))
+
+    clash : ∀ n n′ a a′ b b′ → n + n′ ≡ W → suc (a + a′) ≡ Δ →
+            Hit n (a * q + b) → Hit n′ (a′ * q + b′) → ⊥
+    clash n n′ a a′ b b′ nn aa h h′ with hit-eq n (a * q + b) h | hit-eq n′ (a′ * q + b′) h′
+    ... | i , e | i′ , e′ = no-solution (b + b′) (i + i′) (NP.+-cancelˡ-≡ ((a + a′) * q * d) _ _ (trans (sym (ring₈ a a′ q b b′ d i i′ m))
+            (trans total (trans (cong (_* d) m≡) (trans (cong (λ w → (w * q) * d) (sym aa))
+              (trans (ring₉ (a + a′) q d) (cong ((a + a′) * q * d +_) qd)))))))
+      where
+      ring₈ : ∀ a a′ q b b′ d i i′ m → ((a * q + b) * d + i * m) + ((a′ * q + b′) * d + i′ * m) + m + d
+                                      ≡ (a + a′) * q * d + (suc (b + b′) * d + suc (i + i′) * m)
+      ring₈ = solve-∀
+      ring₉ : ∀ s q d → (suc s * q) * d ≡ s * q * d + q * d
+      ring₉ = solve-∀
+      qd : q * d ≡ m * d′
+      qd = trans (cong (q *_) d≡) (trans (ring₁₀ q Δ d′) (cong (_* d′) (sym m≡)))
+        where
+        ring₁₀ : ∀ q Δ d′ → q * (Δ * d′) ≡ (Δ * q) * d′
+        ring₁₀ = solve-∀
+      total : ((a * q + b) * d + i * m) + ((a′ * q + b′) * d + i′ * m) + m + d ≡ m * d
+      total = trans (cong (λ w → w + m + d) (sym (cong₂ _+_ e e′)))
+                (trans (cong (_+ d) (trans (cong (_+ m) nn) W+m)) (sym md))
+
+    block-pair : ∀ n n′ a a′ → n + n′ ≡ W → suc (a + a′) ≡ Δ → B n a + B n′ a′ ≤ 1
+    block-pair n n′ a a′ nn aa with B n a NP.≟ 0 | B n′ a′ NP.≟ 0
+    ... | yes z | _ = subst (λ w → w + B n′ a′ ≤ 1) (sym z) (block n′ a′)
+    ... | no _ | yes z = subst (λ w → B n a + w ≤ 1) (sym z) (subst (_≤ 1) (sym (NP.+-identityʳ _)) (block n a))
+    ... | no z | no z′ with witness (λ b → hit? n (a * q + b)) q z | witness (λ b → hit? n′ (a′ * q + b)) q z′
+    ...   | b , _ , h | b′ , _ , h′ = ⊥-elim (clash n n′ a a′ b b′ nn aa h h′)
+
+  -- count n + count (W − n) ≤ Δ.
+  pair : ∀ n → n ≤ W → count n + count (W ∸ n) ≤ Δ
+  pair n le = begin
+    count n + count n′                                        ≡⟨ cong₂ _+_ (trans (count-blocks n) (cong (Σ< (B n)) (sym sr)))
+                                                                   (trans (count-blocks n′) (trans (cong (Σ< (B n′)) (sym sr)) (sym (Σ<-rev (B n′) r)))) ⟩
+    Σ< (B n) (suc r) + Σ< (λ a → B n′ (r ∸ a)) (suc r)       ≡⟨ sym (Σ<-+ (B n) (λ a → B n′ (r ∸ a)) (suc r)) ⟩
+    Σ< (λ a → B n a + B n′ (r ∸ a)) (suc r)                   ≤⟨ Σ<-≤1 _ (suc r) each ⟩
+    suc r                                                     ≡⟨ sr ⟩
+    Δ                                                         ∎
+    where
+    open NP.≤-Reasoning
+    n′ = W ∸ n
+    r = ℕ.pred Δ
+    sr : suc r ≡ Δ
+    sr = NP.suc-pred Δ {{ℕ.>-nonZero Δ>0}}
+    each : ∀ a → a < suc r → B n a + B n′ (r ∸ a) ≤ 1
+    each a lt = block-pair n n′ a (r ∸ a) (NP.m+[n∸m]≡n le) (trans (cong suc (NP.m+[n∸m]≡n (NP.≤-pred lt))) sr)
+
+  private
+    Pf : ℕ → ℕ
+    Pf n with n NP.≤? W
+    ... | yes _ = count n + count (W ∸ n)
+    ... | no _ = 0
+
+    Pf-≤Δ : ∀ n → Pf n ≤ Δ
+    Pf-≤Δ n with n NP.≤? W
+    ... | yes le = pair n le
+    ... | no _ = z≤n
+
+    Pf-zero : ∀ n → ¬ Δ ∣ n → Pf n ≡ 0
+    Pf-zero n nd with n NP.≤? W
+    ... | no _ = refl
+    ... | yes le = cong₂ _+_ (count-zero n nd) (count-zero (W ∸ n) nd′)
+      where
+      nd′ : ¬ Δ ∣ W ∸ n
+      nd′ dWn = nd (∣m+n∣m⇒∣n (subst (Δ ∣_) (sym (trans (NP.+-comm (W ∸ n) n) (NP.m+[n∸m]≡n le))) ΔW) dWn)
+
+    Pf-eq : ∀ n → n < suc W → count n + count (W ∸ n) ≡ Pf n
+    Pf-eq n lt with n NP.≤? W
+    ... | yes _ = refl
+    ... | no n≰ = ⊥-elim (n≰ (NP.≤-pred lt))
+
+  -- 2·Dim W ≤ W + Δ.
+  Dim-W : Dim W + Dim W ≤ W + Δ
+  Dim-W = begin
+    Dim W + Dim W                                   ≡⟨ cong (Dim W +_) (sym (Σ<-rev count W)) ⟩
+    Σ< count (suc W) + Σ< (λ n → count (W ∸ n)) (suc W) ≡⟨ sym (Σ<-+ count (λ n → count (W ∸ n)) (suc W)) ⟩
+    Σ< (λ n → count n + count (W ∸ n)) (suc W)     ≡⟨ Σ<-cong (suc W) Pf-eq ⟩
+    Σ< Pf (suc W)                                   ≡⟨ Σ<-split Pf 1 W ⟩
+    Pf 0 + Σ< (λ k → Pf (suc k)) W                  ≤⟨ NP.+-mono-≤ (Pf-≤Δ 0) (Window.window Pf Pf-≤Δ Pf-zero 0 W (Δ ∣0)) ⟩
+    Δ + W                                           ≡⟨ NP.+-comm Δ W ⟩
+    W + Δ                                           ∎
+    where open NP.≤-Reasoning
+
+  Dim-T₀ : Dim T₀ + Dim T₀ ≤ T₀ + (m + Δ)
+  Dim-T₀ = begin
+    Dim T₀ + Dim T₀                               ≤⟨ NP.+-mono-≤ step step ⟩
+    (Dim W + m) + (Dim W + m)                     ≡⟨ ring₁₁ (Dim W) m ⟩
+    (Dim W + Dim W) + (m + m)                     ≤⟨ NP.+-monoˡ-≤ (m + m) Dim-W ⟩
+    (W + Δ) + (m + m)                             ≡⟨ ring₁₂ W Δ m ⟩
+    (W + m) + (m + Δ)                             ≡⟨ cong (_+ (m + Δ)) W+m ⟩
+    T₀ + (m + Δ)                                  ∎
+    where
+    open NP.≤-Reasoning
+    step : Dim T₀ ≤ Dim W + m
+    step = subst (_≤ Dim W + m) (trans (sym (Dim-split W m)) (cong Dim W+m)) (NP.+-monoʳ-≤ (Dim W) (growth W m ΔW))
+    ring₁₁ : ∀ D m → (D + m) + (D + m) ≡ (D + D) + (m + m)
+    ring₁₁ = solve-∀
+    ring₁₂ : ∀ W Δ m → (W + Δ) + (m + m) ≡ (W + m) + (m + Δ)
+    ring₁₂ = solve-∀
+
+private
+  Dim-T₀′ : Dim T₀ + Dim T₀ ≤ T₀ + (m + Δ)
+  Dim-T₀′ with NP.≤-total m T₀
+  ... | inj₁ mT = Pairing.Dim-T₀ mT
+  ... | inj₂ T₀m with NP.m≤n⇒m<n∨m≡n T₀m
+  ...   | inj₁ lt = NP.≤-trans (NP.+-mono-≤ Dim≤ Dim≤) (NP.≤-trans (NP.≤-reflexive (ring₁₃ T₀))
+                      (NP.+-monoʳ-≤ T₀ (NP.+-mono-≤ lt Δ>0)))
+    where
+    ring₁₃ : ∀ T → suc T + suc T ≡ T + (suc T + 1)
+    ring₁₃ = solve-∀
+  ...   | inj₂ e = Pairing.Dim-T₀ (NP.≤-reflexive (sym e))
+
+-- 2g ≥ (m − 1)·d − m − Δ + 2, stated without subtraction.
+genus-lower : T₀ + 2 ≤ (g + g) + (m + Δ)
+genus-lower = NP.+-cancelʳ-≤ (Dim T₀ + Dim T₀) (T₀ + 2) ((g + g) + (m + Δ)) (begin
+  T₀ + 2 + (Dim T₀ + Dim T₀)                    ≤⟨ NP.+-monoʳ-≤ (T₀ + 2) Dim-T₀′ ⟩
+  T₀ + 2 + (T₀ + (m + Δ))                       ≡⟨ ring₁₄ T₀ (m + Δ) ⟩
+  suc T₀ + suc T₀ + (m + Δ)                     ≡⟨ cong (λ w → w + w + (m + Δ)) (sym g+Dim) ⟩
+  (g + Dim T₀) + (g + Dim T₀) + (m + Δ)         ≡⟨ ring₁₅ g (Dim T₀) (m + Δ) ⟩
+  (g + g) + (m + Δ) + (Dim T₀ + Dim T₀)         ∎)
+  where
+  open NP.≤-Reasoning
+  ring₁₄ : ∀ T M → T + 2 + (T + M) ≡ suc T + suc T + M
+  ring₁₄ = solve-∀
+  ring₁₅ : ∀ g D M → (g + D) + (g + D) + M ≡ (g + g) + M + (D + D)
+  ring₁₅ = solve-∀

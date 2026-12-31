@@ -9,6 +9,7 @@
 -- Results.
 --   `count-≤Δ`     count n ≤ Δ.  Two solutions j < j′ in the same block [a·q, a·q + q) would give m ∣ (j′ − j)·d,
 --                  hence q ∣ j′ − j, impossible for 0 < j′ − j < q; there are Δ blocks.
+--   `block`        the per-block form: at most one j ∈ [a·q, a·q + q) hits n.
 --   `count-zero`   if Δ ∤ n then count n = 0, since Δ divides m and j·d.
 --   `growth`       if Δ ∣ K then Σ_{0<k≤t} count (K + k) ≤ t, that is dim V_{K+t} − dim V_K ≤ t.  Each window of Δ
 --                  consecutive weights after a multiple of Δ contains one multiple of Δ.
@@ -68,22 +69,24 @@ private
             m∣ed
       where open import Relation.Binary.PropositionalEquality using (subst₂)
 
-  block : ∀ n a → Σ< (λ b → ind (hit? n (a * q + b))) q ≤ 1
-  block n a = at-most-one (λ b → hit? n (a * q + b)) q u
+-- At most one exponent in each block [a·q, a·q + q) hits n.
+block : ∀ n a → Σ< (λ b → ind (hit? n (a * q + b))) q ≤ 1
+block n a = at-most-one (λ b → hit? n (a * q + b)) q u
+  where
+  u : ∀ b b′ → b < b′ → b′ < q → Hit n (a * q + b) → Hit n (a * q + b′) → ⊥
+  u b b′ lt lt′ h h′ = NP.<-irrefl refl (NP.<-≤-trans e<q (∣⇒≤ {{ℕ.>-nonZero e>0}} q∣e))
     where
-    u : ∀ b b′ → b < b′ → b′ < q → Hit n (a * q + b) → Hit n (a * q + b′) → ⊥
-    u b b′ lt lt′ h h′ = NP.<-irrefl refl (NP.<-≤-trans e<q (∣⇒≤ {{ℕ.>-nonZero e>0}} q∣e))
-      where
-      e = b′ ∸ b
-      e>0 : 0 < e
-      e>0 = NP.m<n⇒0<n∸m lt
-      e<q : e < q
-      e<q = NP.≤-<-trans (NP.m∸n≤m b′ b) lt′
-      j≡ : a * q + b′ ≡ (a * q + b) + e
-      j≡ = trans (cong (a * q +_) (sym (NP.m+[n∸m]≡n (NP.<⇒≤ lt)))) (sym (NP.+-assoc (a * q) b e))
-      q∣e : q ∣ e
-      q∣e = gap n (a * q + b) e h (subst (Hit n) j≡ h′)
+    e = b′ ∸ b
+    e>0 : 0 < e
+    e>0 = NP.m<n⇒0<n∸m lt
+    e<q : e < q
+    e<q = NP.≤-<-trans (NP.m∸n≤m b′ b) lt′
+    j≡ : a * q + b′ ≡ (a * q + b) + e
+    j≡ = trans (cong (a * q +_) (sym (NP.m+[n∸m]≡n (NP.<⇒≤ lt)))) (sym (NP.+-assoc (a * q) b e))
+    q∣e : q ∣ e
+    q∣e = gap n (a * q + b) e h (subst (Hit n) j≡ h′)
 
+private
   blocks : ∀ n a → Σ< (λ j → ind (hit? n j)) (a * q) ≤ a
   blocks n zero = z≤n
   blocks n (suc a) = subst (_≤ suc a) (sym (trans (cong (Σ< h) (NP.+-comm q (a * q))) (Σ<-split h (a * q) q)))
