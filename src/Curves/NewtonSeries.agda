@@ -2,47 +2,44 @@
 -- Rational sequences for the quantitative Newton identities: powers, prefix
 -- sums and the bound sequence M_C with M_C(0) = 1 and
 --   (n+1) M_C(n+1) = C · (M_C(0) + … + M_C(n)).
+-- They are the sequences of Curves.NewtonOrderedSeries at ℚ.
 module Curves.NewtonSeries where
 
-open import Data.Nat.Base as N using (ℕ; zero; suc)
-open import Data.Integer.Base using (+_)
-open import Data.Rational.Base using (ℚ; mkℚ; 0ℚ; 1ℚ; _+_; _*_; 1/_; _≤_)
+open import Data.Nat.Base using (ℕ; zero; suc)
+open import Data.Integer.Base as Z using (+_)
+import Data.Integer.Properties as ZP
+open import Data.Rational.Base using (ℚ; mkℚ; 1ℚ; _+_; _*_; 1/_)
 open import Data.Nat.Coprimality using (1-coprimeTo) renaming (sym to sym-coprime)
-open import Data.Rational.Properties as QP using (≤-trans; ≤-refl; ≤-reflexive)
-open import Relation.Binary.PropositionalEquality.Core using (_≡_; refl; sym; trans; cong; cong₂)
-import Ring.IntegerSolver QP.+-*-commutativeRing as Q
+import Data.Rational.Properties as QP
+import Data.Rational.Unnormalised.Base as U
+import Data.Rational.Unnormalised.Properties as UP
+open import Relation.Binary.PropositionalEquality.Core using (_≡_; refl; sym; trans; cong)
+open import Curves.NewtonOrderedRat using (ℚ-ordered)
+import Curves.NewtonIdentities QP.+-*-commutativeRing as I
 
-qpw : ℚ → ℕ → ℚ
-qpw B zero = 1ℚ
-qpw B (suc k) = B * qpw B k
-
--- a 0 + … + a n
-prefix : (ℕ → ℚ) → ℕ → ℚ
-prefix a zero = a 0
-prefix a (suc n) = prefix a n + a (suc n)
-
-prefix-shift : ∀ a n → prefix a (suc n) ≡ a 0 + prefix (λ i → a (suc i)) n
-prefix-shift a zero = refl
-prefix-shift a (suc n) = trans (cong (_+ a (suc (suc n))) (prefix-shift a n))
-  (Q.solve 3 (λ x y z → (x Q.:+ y) Q.:+ z Q.:= x Q.:+ (y Q.:+ z)) refl (a 0) (prefix (λ i → a (suc i)) n) (a (suc (suc n))))
-
-prefix-scale : ∀ B a n → prefix (λ i → B * a i) n ≡ B * prefix a n
-prefix-scale B a zero = refl
-prefix-scale B a (suc n) = trans (cong (_+ B * a (suc n)) (prefix-scale B a n))
-  (sym (QP.*-distribˡ-+ B (prefix a n) (a (suc n))))
+open import Curves.NewtonOrderedSeries ℚ-ordered public
+  using (qpw; prefix; prefix-shift; prefix-scale; S; M; prefix-M)
 
 -- the natural number k as a rational, with numerator k and denominator 1
 kℚ : ℕ → ℚ
 kℚ k = mkℚ (+ k) 0 (sym-coprime (1-coprimeTo k))
 
--- M_C and its prefix sums S_C
-S : ℚ → ℕ → ℚ
-M : ℚ → ℕ → ℚ
-S C zero = 1ℚ
-S C (suc n) = S C n + M C (suc n)
-M C zero = 1ℚ
-M C (suc n) = (1/ kℚ (suc n)) * (C * S C n)
+kℚ-suc : ∀ m → kℚ (suc m) ≡ 1ℚ + kℚ m
+kℚ-suc m = QP.toℚᵘ-injective (UP.≃-trans (U.*≡* eq) (UP.≃-sym (QP.toℚᵘ-homo-+ 1ℚ (kℚ m))))
+  where
+  eq : + suc m Z.* + 1 ≡ (+ 1 Z.* + 1 Z.+ + m Z.* + 1) Z.* + 1
+  eq = trans (ZP.*-identityʳ (+ suc m)) (trans (ZP.pos-+ 1 m)
+    (sym (trans (ZP.*-identityʳ _) (cong (λ z → + 1 Z.+ z) (ZP.*-identityʳ (+ m))))))
 
-prefix-M : ∀ C n → prefix (M C) n ≡ S C n
-prefix-M C zero = refl
-prefix-M C (suc n) = cong (_+ M C (suc n)) (prefix-M C n)
+-- kℚ is the image of the natural numbers in the ring ℚ.
+kℚ≡nat : ∀ n → kℚ n ≡ I.nat n
+kℚ≡nat zero = refl
+kℚ≡nat (suc n) = trans (kℚ-suc n) (cong (λ t → 1ℚ + t) (kℚ≡nat n))
+
+private
+  recip : ∀ {x y} .{{_ : Data.Rational.Base.NonZero x}} .{{_ : Data.Rational.Base.NonZero y}} → x ≡ y → 1/ x ≡ 1/ y
+  recip refl = refl
+
+-- The computation rule of M_C with the reciprocal of kℚ (n+1).
+M-suc : ∀ C n → M C (suc n) ≡ (1/ kℚ (suc n)) * (C * S C n)
+M-suc C n = cong (_* (C * S C n)) (recip {{_}} {{_}} (sym (kℚ≡nat (suc n))))
