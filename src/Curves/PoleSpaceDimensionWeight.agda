@@ -59,21 +59,23 @@ wterm v j = sh (toℕ j * d) (σ (v j))
 In : ℕ → V → Set
 In t v = ∀ j → Below isField (wterm v j) (suc t)
 
+-- deg σ p ≤ k·m when deg p ≤ k.
+σ-below : ∀ p k → Below isField p (suc k) → Below isField (σ p) (suc (k * m))
+σ-below [] k B = below λ i _ → P.refl
+σ-below (a ∷ p) zero B = below-+ {const a} {sh m (σ p)} {1} (below λ { (suc i) _ → P.refl })
+  (below-cong (PR.sym (PR.trans (sh-cong m (σ-cong {p} (below-zero {p} (below λ i le → vanish B (suc i) (s≤s le))))) (sh-[] m)))
+    (below λ i _ → P.refl))
+σ-below (a ∷ p) (suc k) B = below-+ {const a} {sh m (σ p)} {suc (suc k * m)} (below-mono (s≤s z≤n) (below λ { (suc i) _ → P.refl }))
+  (P.subst (Below isField (sh m (σ p))) (NP.+-suc m (k * m))
+    (sh-below m (σ-below p k (below λ i le → vanish B (suc i) (s≤s le)))))
+
+
 private
   σ-zero : ∀ {p} → p ≈ₚ [] → σ p ≈ₚ []
   σ-zero z = σ-cong z
 
   below-[] : ∀ {p} k → p ≈ₚ [] → Below isField p k
   below-[] k z = below-cong (PR.sym z) (below λ i _ → P.refl)
-
-  -- deg σ p ≤ k·m when deg p ≤ k.
-  σ-below : ∀ p k → Below isField p (suc k) → Below isField (σ p) (suc (k * m))
-  σ-below [] k B = below λ i _ → P.refl
-  σ-below (a ∷ p) zero B = below-+ {const a} {sh m (σ p)} {1} (below λ { (suc i) _ → P.refl })
-    (below-[] 1 (PR.trans (sh-cong m (σ-zero {p} (below-zero {p} (below λ i le → vanish B (suc i) (s≤s le))))) (sh-[] m)))
-  σ-below (a ∷ p) (suc k) B = below-+ {const a} {sh m (σ p)} {suc (suc k * m)} (below-mono (s≤s z≤n) (below λ { (suc i) _ → P.refl }))
-    (P.subst (Below isField (sh m (σ p))) (NP.+-suc m (k * m))
-      (sh-below m (σ-below p k (below λ i le → vanish B (suc i) (s≤s le)))))
 
   σf-below : Below isField (σ f) (suc (m * d))
   σf-below = below-cong (PR.sym (σ-+ (sh d (const 𝟙)) f₀)) (below-+ lead tail₀)
