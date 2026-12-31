@@ -68,6 +68,7 @@ open import Relation.Binary.PropositionalEquality as P using (refl)
 open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 open import Curves.WeightedBasisValuation using (Valuation)
 import Curves.TwoMapBound as TwoMap
+open import Curves.UniqueLookup using (lookup-injective)
 
 private
   m : ℕ
@@ -141,12 +142,6 @@ open import Curves.SemigroupMembership m d (s≤s z≤n) cop using (In; in?)
 open import Curves.SemigroupSum using (sumTo)
 
 private
-  lookup-injective : ∀ {a} {A : Set a} {xs : List A} → Unique xs → ∀ i j → lookup xs i ≡ lookup xs j → i ≡ j
-  lookup-injective (h ∷ u) zero zero q = refl
-  lookup-injective (h ∷ u) zero (suc j) q = ⊥-elim (All.lookup h (∈-lookup j) q)
-  lookup-injective (h ∷ u) (suc i) zero q = ⊥-elim (All.lookup h (∈-lookup i) (P.sym q))
-  lookup-injective (h ∷ u) (suc i) (suc j) q = P.cong suc (lookup-injective u i j q)
-
   enum-sound : ∀ K → All (λ n → n < K × In n) (S.enum K)
   enum-sound zero = []
   enum-sound (suc K) with in? K

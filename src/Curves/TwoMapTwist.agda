@@ -38,6 +38,7 @@ module Curves.TwoMapTwist {N : ℕ}
 
 open import Algebra.Polynomial.Base isField hiding (_+_; _*_; -_; 0#; 1#; Poly; module _∣_; _∣_)
 open import Algebra.Polynomial.DegreeBound isField as DB using (below; vanish)
+open import Curves.UniqueLookup using (lookup-injective)
 open import Curves.RootsOfUnity isField inverse nontrivial using (Z; Z-lead; Z-above; eval-Z)
 open import Curves.TwoMapTwistSlack
 import Curves.TwoMapSuperellipticBound as SB
@@ -308,12 +309,6 @@ module _ (s p exponent-of-p : ℕ) (prime : Prime p) (char : p ×ᶠ 𝟙 ≡ �
 
       on : ∀ i → T.B.OnCurve (points i)
       on i = move-sol _ (All.lookup (AllP.all-filter (sol? c) (cartesianProduct (allFin q) (allFin q))) (∈-lookup i))
-
-      lookup-injective : ∀ {a} {A : Set a} {xs : List A} → Unique xs → ∀ i j → lookup xs i ≡ lookup xs j → i ≡ j
-      lookup-injective (h ∷ v) zero zero _ = refl
-      lookup-injective (h ∷ v) zero (suc j) e = ⊥-elim (All.lookup h (∈-lookup j) e)
-      lookup-injective (h ∷ v) (suc i) zero e = ⊥-elim (All.lookup h (∈-lookup i) (sym e))
-      lookup-injective (h ∷ v) (suc i) (suc j) e = cong suc (lookup-injective v i j e)
 
       points-injective : ∀ i j → points i ≡ points j → i ≡ j
       points-injective i j e = lookup-injective (UP.filter⁺ (sol? c) (UP.cartesianProduct⁺ (UP.allFin⁺ q) (UP.allFin⁺ q))) i j
