@@ -237,3 +237,34 @@ emb-onto t v I = glue (row t) m g , λ j → PR.trans (poly-of (row t (toℕ j))
       adm with w NP.<? suc t
       ... | yes lt = NP.≤-pred lt
       ... | no ¬lt = ⊥-elim (nz′ (vanish (I j) w (NP.≮⇒≥ ¬lt)))
+
+------------------------------------------------------------------------
+-- Linearity of the coordinate map, coefficientwise.
+
+pos : ∀ r k j → j < k → Fin (r j) → Fin (tot r k)
+pos r (suc k) zero _ i = i ↑ˡ tot (λ j → r (suc j)) k
+pos r (suc k) (suc j) (s≤s lt) i = r 0 ↑ʳ pos (λ j → r (suc j)) k j lt i
+
+block-pos : ∀ r k c j lt i → block r k c j lt i ≡ c (pos r k j lt i)
+block-pos r (suc k) c zero _ i = P.refl
+block-pos r (suc k) c (suc j) (s≤s lt) i = block-pos (λ j → r (suc j)) k (λ a → c (r 0 ↑ʳ a)) j lt i
+
+Fld : CommutativeRing _ _
+Fld = record { isCommutativeRing = isField }
+
+private
+  module Fd = CommutativeRing Fld
+open import Algebra.Properties.Monoid.Sum Fd.+-monoid using () renaming (sum to sumF)
+import Curves.FinSumHom Fd.+-monoid as SF
+
+emb-combo : ∀ t {K} (z : Fin K → F′) (c : Fin K → Fin (dim t) → F′) j n →
+  coeff (emb t (λ a → sumF (λ k → z k ⊗ c k a)) j) n ≡ sumF (λ k → z k ⊗ coeff (emb t (c k) j) n)
+emb-combo t z c j n with n NP.<? row t (toℕ j)
+... | yes lt = P.trans (poly-at _ n lt) (P.trans (block-pos (row t) m _ (toℕ j) (toℕ<n j) (fromℕ< lt))
+      (SF.sum-cong (λ k → P.cong (z k ⊗_) (P.sym (P.trans (poly-at _ n lt) (block-pos (row t) m (c k) (toℕ j) (toℕ<n j) (fromℕ< lt)))))))
+... | no ¬lt = P.trans (poly-off _ n (NP.≮⇒≥ ¬lt))
+      (P.sym (SF.sum-zero (λ k → P.trans (P.cong (z k ⊗_) (poly-off _ n (NP.≮⇒≥ ¬lt))) (Fd.zeroʳ (z k)))))
+
+emb-cong : ∀ t {c c′ : Fin (dim t) → F′} → (∀ a → c a ≡ c′ a) → emb t c ≋ emb t c′
+emb-cong t {c} {c′} e j = PR.reflexive (poly-cong (λ i → P.trans (block-pos (row t) m c (toℕ j) (toℕ<n j) i)
+  (P.trans (e _) (P.sym (block-pos (row t) m c′ (toℕ j) (toℕ<n j) i)))))
