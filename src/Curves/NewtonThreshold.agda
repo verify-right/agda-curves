@@ -62,6 +62,14 @@ qpw-pos 0<B zero = QP.positive⁻¹ 1ℚ
 qpw-pos {B} 0<B (suc k) = QP.≤-<-trans (≤-reflexive (sym (QP.*-zeroʳ B)))
   (QP.*-monoʳ-<-pos B {{QB.positive 0<B}} (qpw-pos 0<B k))
 
+qpw-mono : ∀ {b ρ} → 0ℚ ≤ℚ b → b ≤ℚ ρ → ∀ n → qpw b n ≤ℚ qpw ρ n
+qpw-mono 0≤b b≤ρ zero = ≤-refl
+qpw-mono {b} {ρ} 0≤b b≤ρ (suc n) = ≤-trans (mulˡ 0≤b (qpw-mono 0≤b b≤ρ n)) (mulʳ (qpw-nonneg (≤-trans 0≤b b≤ρ) n) b≤ρ)
+
+qpw-mono-< : ∀ {b ρ} → 0ℚ ≤ℚ b → b <ℚ ρ → ∀ n → qpw b (suc n) <ℚ qpw ρ (suc n)
+qpw-mono-< {b} {ρ} 0≤b b<ρ n = QP.≤-<-trans (mulˡ 0≤b (qpw-mono 0≤b (QP.<⇒≤ b<ρ) n))
+  (QP.*-monoˡ-<-pos (qpw ρ n) {{QB.positive (qpw-pos (QP.≤-<-trans 0≤b b<ρ) n)}} b<ρ)
+
 -- Natural numbers in ℚ --------------------------------------------------------
 
 kℚ-suc : ∀ m → kℚ (suc m) ≡ 1ℚ +ℚ kℚ m
