@@ -211,6 +211,20 @@ private
   sum-ones : ∀ n → sum {n} (λ _ → 1) ≡ n
   sum-ones n = trans (sum-const n 1) (NP.*-identityʳ n)
 
+  -- A term is at most the sum; a nonzero sum has a nonzero term; an indicator that is nonzero holds.
+  term≤sum : ∀ {n} (g : Fin (suc n) → ℕ) (i : Fin (suc n)) → g i ≤ sum g
+  term≤sum {n} g i = subst (g i ≤_) (sym (sum-remove {i = i} g)) (NP.m≤m+n (g i) _)
+
+  sum-witness : ∀ {n} (g : Fin n → ℕ) → sum g ≢ 0 → Σ (Fin n) (λ i → g i ≢ 0)
+  sum-witness {zero} g h = ⊥-elim (h refl)
+  sum-witness {suc n} g h with NP._≟_ (g zero) 0
+  ... | yes g0 = let (i , p) = sum-witness (λ i → g (suc i)) (λ e → h (cong₂ _+_ g0 e)) in suc i , p
+  ... | no g0≢0 = zero , g0≢0
+
+  []-nonzero : ∀ {A : Set} (d : Dec A) → [ d ] ≢ 0 → A
+  []-nonzero (yes a) _ = a
+  []-nonzero (no _) h = ⊥-elim (h refl)
+
 ------------------------------------------------------------------------
 -- The estimate.
 
@@ -374,18 +388,87 @@ module _ (s p exponent-of-p : ℕ) (prime : Prime p) (char : p ×ᶠ 𝟙 ≡ �
     power-unit : Fin N → Fin N
     power-unit i = index (unit i ^ᶠ m) (pow≢0 _ (unit≢0 i) m)
 
-    fibre : ∀ c → sum (λ a → δ (power-unit a) c) ≤ m
-    fibre c = subst (_≤ m) (trans (LP.length-map unit preimages) (trans (count-tabulate (λ a → power-unit a ≟ c) (λ a → a))
-        (sum-cong-≗ (λ a → sym (δ≡ (power-unit a) c)))))
-      (roots (unit c) (map unit preimages)
-        (APP.map⁺ (AP.map (λ ne e → ne (punchIn-injective 𝟘 _ _ e)) (UP.filter⁺ (λ a → power-unit a ≟ c) (UP.allFin⁺ N))))
-        (AllP.map⁺ (All.map (λ {a} e → trans (sym (unit-index (unit a ^ᶠ m) (pow≢0 _ (unit≢0 a) m))) (cong unit e))
-          (AllP.all-filter (λ a → power-unit a ≟ c) (allFin N)))))
-      where preimages = filter (λ a → power-unit a ≟ c) (allFin N)
+    -- G c = #{x ∈ F : x^m = c}.  G 𝟙 = r is the number of m-th roots of unity in F.
+    G : Fin q → ℕ
+    G c = sum (λ x → [ (x ^ᶠ m) ≟ c ])
 
-  -- N ≤ q + E and q ≤ N + (m − 1) E, for the solutions of y^m = f(x).
-  two-sided-bound : length C.B.affine ≤ q + E × q ≤ length C.B.affine + m′ * E
-  two-sided-bound = subst (λ n → n ≤ q + E × q ≤ n + m′ * E) (sym affine≡) result
+    cancelP : ∀ b → b ≢ 𝟘 → ∀ v → b ⊗ v ≡ b → v ≡ 𝟙
+    cancelP b b≢0 v e = trans (sym (cancel b b≢0 v)) (trans (cong (inv b b≢0 ⊗_) e) (invˡ b b≢0))
+
+    zero-pow : 𝟘 ^ᶠ m ≡ 𝟘
+    zero-pow = F.zeroˡ _
+
+    -- Multiplying by a nonzero a permutes F and preserves the solutions of x^m = a^m up to u^m = 1.
+    G-power : ∀ a → a ≢ 𝟘 → G (a ^ᶠ m) ≡ G 𝟙
+    G-power a a≢0 = trans (sum-permute (λ x → [ (x ^ᶠ m) ≟ (a ^ᶠ m) ]) π) (sum-cong-≗ per)
+      where
+      a′ = inv a a≢0
+      π = permutation (a ⊗_) (a′ ⊗_) (cancel′ a a≢0) (cancel a a≢0)
+      forth : ∀ u → (a ⊗ u) ^ᶠ m ≡ a ^ᶠ m → u ^ᶠ m ≡ 𝟙
+      forth u h = cancelP (a ^ᶠ m) (pow≢0 a a≢0 m) (u ^ᶠ m) (trans (sym (^-distrib-* a u m)) h)
+      backward : ∀ u → u ^ᶠ m ≡ 𝟙 → (a ⊗ u) ^ᶠ m ≡ a ^ᶠ m
+      backward u h = trans (^-distrib-* a u m) (trans (cong ((a ^ᶠ m) ⊗_) h) (F.*-identityʳ _))
+      per : ∀ u → [ ((a ⊗ u) ^ᶠ m) ≟ (a ^ᶠ m) ] ≡ [ (u ^ᶠ m) ≟ 𝟙 ]
+      per u = []-cong (((a ⊗ u) ^ᶠ m) ≟ (a ^ᶠ m)) ((u ^ᶠ m) ≟ 𝟙) (forth u) (backward u)
+
+    -- Every nonzero value c has G c ≤ G 𝟙: either no x has x^m = c, or c = a^m and G c = G 𝟙.
+    G-bound : ∀ c → c ≢ 𝟘 → G c ≤ G 𝟙
+    G-bound c c≢0 with NP._≟_ (G c) 0
+    ... | yes z = subst (_≤ G 𝟙) (sym z) z≤n
+    ... | no Gc≢0 = NP.≤-reflexive (trans (cong G (sym hx)) (G-power x x≢0))
+      where
+      w = sum-witness (λ x → [ (x ^ᶠ m) ≟ c ]) Gc≢0
+      x = proj₁ w
+      hx : x ^ᶠ m ≡ c
+      hx = []-nonzero ((x ^ᶠ m) ≟ c) (proj₂ w)
+      x≢0 : x ≢ 𝟘
+      x≢0 x≡0 = c≢0 (trans (sym hx) (trans (cong (_^ᶠ m) x≡0) zero-pow))
+
+    -- r = G 𝟙 ≥ 1 (the root 1) and r ≤ m (the roots of X^m − 1 are at most m).
+    G𝟙≥1 : 1 ≤ G 𝟙
+    G𝟙≥1 = subst (_≤ G 𝟙) ([]-true ((𝟙 ^ᶠ m) ≟ 𝟙) (one^ m)) (term≤sum (λ x → [ (x ^ᶠ m) ≟ 𝟙 ]) 𝟙)
+
+    r′ : ℕ
+    r′ = G 𝟙 ∸ 1
+
+    G𝟙-suc : G 𝟙 ≡ suc r′
+    G𝟙-suc = sym (NP.m+[n∸m]≡n G𝟙≥1)
+
+    G𝟙≤m : G 𝟙 ≤ m
+    G𝟙≤m = subst (_≤ m) (count-tabulate (λ x → (x ^ᶠ m) ≟ 𝟙) (λ x → x))
+      (roots 𝟙 (filter (λ x → (x ^ᶠ m) ≟ 𝟙) (allFin q)) (UP.filter⁺ (λ x → (x ^ᶠ m) ≟ 𝟙) (UP.allFin⁺ q))
+        (AllP.all-filter (λ x → (x ^ᶠ m) ≟ 𝟙) (allFin q)))
+
+    r′≤m′ : r′ ≤ m′
+    r′≤m′ = NP.≤-pred (subst (_≤ suc m′) G𝟙-suc G𝟙≤m)
+
+    -- Σ over units of [x^m = c] equals G c for c ≠ 0.
+    G-unit-sum : ∀ c → c ≢ 𝟘 → G c ≡ sum (λ i → [ (unit i ^ᶠ m) ≟ c ])
+    G-unit-sum c c≢0 = trans (sum-nonzero (λ x → [ (x ^ᶠ m) ≟ c ]))
+      (cong (λ z → z + sum (λ i → [ (unit i ^ᶠ m) ≟ c ])) g0)
+      where
+      g0 : [ (𝟘 ^ᶠ m) ≟ c ] ≡ 0
+      g0 = []-false ((𝟘 ^ᶠ m) ≟ c) (λ h → c≢0 (trans (sym h) zero-pow))
+
+    -- Fibres of the m-th power map on F^× (as in `two-sided`) are counted by G.
+    fibre-eq : ∀ c → sum (λ a → δ (power-unit a) c) ≡ G (unit c)
+    fibre-eq c = trans (sum-cong-≗ (λ a → trans (δ≡ (power-unit a) c)
+        ([]-cong (power-unit a ≟ c) ((unit a ^ᶠ m) ≟ unit c) (fwd a) (bwd a))))
+      (sym (G-unit-sum (unit c) (unit≢0 c)))
+      where
+      fwd : ∀ a → power-unit a ≡ c → unit a ^ᶠ m ≡ unit c
+      fwd a e = trans (sym (unit-index (unit a ^ᶠ m) (pow≢0 _ (unit≢0 a) m))) (cong unit e)
+      bwd : ∀ a → unit a ^ᶠ m ≡ unit c → power-unit a ≡ c
+      bwd a e = punchIn-injective 𝟘 (power-unit a) c (trans (unit-index (unit a ^ᶠ m) (pow≢0 _ (unit≢0 a) m)) e)
+
+    fibre : ∀ c → sum (λ a → δ (power-unit a) c) ≤ suc r′
+    fibre c = NP.≤-trans (NP.≤-reflexive (fibre-eq c))
+      (NP.≤-trans (G-bound (unit c) (unit≢0 c)) (NP.≤-reflexive G𝟙-suc))
+
+  -- r = #{x ∈ F : x^m = 1} is the number of m-th roots of unity in F; 1 ≤ r ≤ m.  For the solutions of y^m = f(x):
+  --     N ≤ q + E   and   q ≤ N + (r − 1) E,      N = length of the affine solutions.
+  two-sided-roots : ∃ (λ r → r ≤ m′ × (length C.B.affine ≤ q + E × q ≤ length C.B.affine + r * E))
+  two-sided-roots = r′ , r′≤m′ , subst (λ n → n ≤ q + E × q ≤ n + r′ * E) (sym affine≡) result
     where
     one : Fin N
     one = index 𝟙 nontrivial
@@ -399,8 +482,16 @@ module _ (s p exponent-of-p : ℕ) (prime : Prime p) (char : p ×ᶠ 𝟙 ≡ �
         (λ h → trans h (sym (trans (cong (_⊗ C.value x) unit-one) (F.*-identityˡ _))))
         (λ h → trans h (trans (cong (_⊗ C.value x) unit-one) (F.*-identityˡ _))))))
 
-    result : count (unit one) ≤ q + E × q ≤ count (unit one) + m′ * E
-    result = two-sided m′ q E one power-unit (λ i → count (unit i)) (λ i → twist-bound (unit i) (unit≢0 i)) total
+    result : count (unit one) ≤ q + E × q ≤ count (unit one) + r′ * E
+    result = two-sided r′ q E one power-unit (λ i → count (unit i)) (λ i → twist-bound (unit i) (unit≢0 i)) total
       (λ a → trans (cong count (unit-index (unit a ^ᶠ m) (pow≢0 _ (unit≢0 a) m)))
         (trans (orbit (unit a) (unit≢0 a)) (cong count (sym unit-one))))
       fibre
+
+  -- N ≤ q + E and q ≤ N + (m − 1) E, for the solutions of y^m = f(x) (weaker form of `two-sided-roots`).
+  weaken : ∀ r → r ≤ m′ → (length C.B.affine ≤ q + E × q ≤ length C.B.affine + r * E) →
+    length C.B.affine ≤ q + E × q ≤ length C.B.affine + m′ * E
+  weaken r r≤m′ (h₁ , h₂) = h₁ , NP.≤-trans h₂ (NP.+-monoʳ-≤ (length C.B.affine) (NP.*-mono-≤ r≤m′ NP.≤-refl))
+
+  two-sided-bound : length C.B.affine ≤ q + E × q ≤ length C.B.affine + m′ * E
+  two-sided-bound = weaken (proj₁ two-sided-roots) (proj₁ (proj₂ two-sided-roots)) (proj₂ (proj₂ two-sided-roots))
