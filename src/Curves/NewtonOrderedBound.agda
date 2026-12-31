@@ -11,7 +11,7 @@ module Curves.NewtonOrderedBound (F : OrderedField) where
 
 open OrderedField F
 open Lemmas F
-open import Data.Nat.Base as N using (ℕ; zero; suc; _<_; z≤n; s≤s)
+open import Data.Nat.Base as N using (ℕ; zero; suc; z≤n; s≤s)
 open import Data.Nat.Induction using (<-rec)
 open import Data.List.Base using (List)
 open import Data.Integer.Base using (+_)
@@ -74,7 +74,7 @@ module _ (Nm : Seminorm) where
       { zero _ → ≤-trans (≤-trans (‖‖-cong (e0 xs)) one) (≤-reflexive (sym (*-identityˡ 1#)))
       ; (suc n) ih → stepB n ih }
       where
-      stepB : ∀ n → (∀ {i} → i < suc n → ‖ e xs i ‖ ≤ M C i * qpw B i) → ‖ e xs (suc n) ‖ ≤ M C (suc n) * qpw B (suc n)
+      stepB : ∀ n → (∀ {i} → i N.< suc n → ‖ e xs i ‖ ≤ M C i * qpw B i) → ‖ e xs (suc n) ‖ ≤ M C (suc n) * qpw B (suc n)
       stepB n ih = ≤-trans (≤-reflexive (sym (inv-cancel (nat (suc n)) (nat≢0 n) ‖ e xs (suc n) ‖)))
         (≤-trans (mulˡ (inv-nonneg (nat≢0 n) (nat-nonneg (suc n))) bound)
           (≤-reflexive (solve 4 (λ i c s b → i :* (b :* (c :* s)) := (i :* (c :* s)) :* b) refl
