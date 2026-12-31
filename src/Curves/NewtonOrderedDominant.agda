@@ -17,16 +17,20 @@ open Lemmas F
 open import Data.Nat.Base as N using (ℕ; zero; suc)
 import Data.Nat.Properties as NP
 open import Data.List.Base using (List; []; _∷_; _++_; length; map)
+
 open import Data.List.Properties using (length-++; map-++; length-map)
 open import Data.List.Relation.Unary.All using (All; []; _∷_)
 open import Data.Integer.Base using (+_)
 open import Data.Empty using (⊥)
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; subst; subst₂)
 open import Ring.IntegerSolver commutativeRing using (solve; con; _:=_; _:+_; _:*_; :-_)
 open import Curves.NewtonIdentities commutativeRing using (pw; e; p; nat)
 open import Curves.NewtonOrderedSeries F
 open import Curves.NewtonOrderedBound F using (Seminorm)
-open import Curves.NewtonOrderedThreshold F using (qpw-nonneg)
+open import Curves.NewtonOrderedThreshold F
+  using (qpw-nonneg; qpw-mono; qpw-strict; diff-pos; Archimedean; threshold; threshold-ok; power-gap)
+open import Curves.NewtonOrderedCircle F using (circle-contradiction)
+open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 
 private
   all-map : ∀ {a b} {A : Set a} {P Q : A → Set b} {xs} → (∀ {x} → P x → Q x) → All P xs → All Q xs
@@ -186,4 +190,75 @@ module _ (Nm : Seminorm) where
         (e-bound 0≤ρ (zs ++ D) (all-++ (all-map (λ h → ≤-trans h ρ′≤ρ) hzs) hds) j))
         (≤-reflexive (trans (cong (λ n → ρ′ * (bin n j * qpw ρ j)) (length-++ zs))
           (solve 3 (λ r b P → r :* (b :* P) := b :* (P :* r)) refl ρ′ β (qpw ρ j)))))
+
+  module _ (supermult : ∀ a b → ‖ a ‖ * ‖ b ‖ ≤ ‖ a * b ‖) (one-lower : 1# ≤ ‖ 1# ‖) (arch : Archimedean) where
+
+    -- The Newton–Kronecker circle lemma: 0 ≤ B < ρ, 0 ≤ ρ′ < ρ and C bounds the power
+    -- sums of ys ++ ds, with ‖d‖ = ρ on ds and ‖y‖ ≤ ρ′ on ys, is contradictory.
+    -- The exponent is r = suc (N₂ + N₁) with N₁, N₂ explicit thresholds.
+    circle-lemma : ∀ {B C ρ ρ′} → 0# ≤ B → 0# ≤ C → 0# ≤ ρ′ → ρ′ < ρ → B < ρ →
+      ∀ ys d ds → All (λ y → ‖ y ‖ ≤ ρ′) ys → All (λ x → ‖ x ‖ ≡ ρ) (d ∷ ds) →
+      (∀ m → ‖ p (ys ++ d ∷ ds) (suc m) ‖ ≤ C * qpw B (suc m)) → ⊥
+    circle-lemma {B} {C} {ρ} {ρ′} 0≤B 0≤C 0≤ρ′ ρ′<ρ B<ρ ys d ds hys hds hp =
+      circle-contradiction Nm {qpw B r} {qpw ρ r} {qpw ρ′ r} {C} {μ}
+        (qpw-nonneg 0≤B r) 0≤C (qpw-nonneg 0≤ρ r) Lr j (qpw-nonneg (qpw-nonneg 0≤ρ r) j) hpr small lower gap
+      where
+      j = length ds
+      k = suc j
+      μ = tail (length ys) k
+      0≤ρ : 0# ≤ ρ
+      0≤ρ = ≤-trans 0≤ρ′ (proj₁ ρ′<ρ)
+      Bk<ρk : qpw B k < qpw ρ k
+      Bk<ρk = qpw-mono 0≤B (proj₁ B<ρ) k , qpw-strict 0≤B (proj₁ B<ρ) (proj₂ B<ρ) j
+      g₁ : 0# < ρ + - ρ′
+      g₁ = diff-pos ρ′<ρ
+      g₂ : 0# < qpw ρ k + - qpw B k
+      g₂ = diff-pos Bk<ρk
+      δ₁≢0 : ρ + - ρ′ ≢ 0#
+      δ₁≢0 e = proj₂ g₁ (sym e)
+      δ₂≢0 : qpw ρ k + - qpw B k ≢ 0#
+      δ₂≢0 e = proj₂ g₂ (sym e)
+      K₁ = (1# + 1#) * μ
+      K₂ = (1# + 1#) * M C k
+      N₁ = threshold arch K₁ ρ′ (ρ + - ρ′) δ₁≢0
+      N₂ = threshold arch K₂ (qpw B k) (qpw ρ k + - qpw B k) δ₂≢0
+      n = N₂ N.+ N₁
+      r = suc n
+      f = λ x → pw x r
+      L = ys ++ d ∷ ds
+      Lr = map f L
+      ysr = map f ys
+      dsr = map f ds
+      split : Lr ≡ ysr ++ f d ∷ dsr
+      split = map-++ f ys (d ∷ ds)
+      hpr : ∀ i → ‖ p Lr (suc i) ‖ ≤ C * qpw (qpw B r) (suc i)
+      hpr i = ≤-trans (‖‖-cong (p-map-pw L r (suc i)))
+        (≤-trans (hp (i N.+ n N.* suc i)) (≤-reflexive (cong (C *_) (sym (qpw-* B r (suc i))))))
+      small : (1# + 1#) * (μ * qpw ρ′ r) ≤ qpw ρ r
+      small = ≤-trans (≤-reflexive (sym (*-assoc (1# + 1#) μ (qpw ρ′ r))))
+        (proj₁ (power-gap 0≤ρ′ (proj₁ ρ′<ρ) (proj₂ ρ′<ρ) n (threshold-ok arch K₁ ρ′ (ρ + - ρ′) (sub-nonneg (proj₁ ρ′<ρ)) δ₁≢0 N₂)))
+      gap : (1# + 1#) * (M C k * qpw (qpw B r) k) < qpw (qpw ρ r) k
+      gap = subst₂ _<_ (trans (cong (K₂ *_) (swap B)) (*-assoc (1# + 1#) (M C k) (qpw (qpw B r) k)))
+        (swap ρ)
+        (power-gap {K₂} {qpw B k} {qpw ρ k} (qpw-nonneg 0≤B k) (proj₁ Bk<ρk) (proj₂ Bk<ρk) n
+          (subst (λ t → K₂ * qpw B k ≤ nat (suc t) * (qpw ρ k + - qpw B k)) (NP.+-comm N₁ N₂)
+            (threshold-ok arch K₂ (qpw B k) (qpw ρ k + - qpw B k) (sub-nonneg (proj₁ Bk<ρk)) δ₂≢0 N₁)))
+        where
+        swap : ∀ X → qpw (qpw X k) r ≡ qpw (qpw X r) k
+        swap X = trans (qpw-* X k r) (trans (cong (qpw X) (NP.*-comm k r)) (sym (qpw-* X r k)))
+      hysr : All (λ y → ‖ y ‖ ≤ qpw ρ′ r) ysr
+      hysr = all-mapL f (λ h → pw-upper 0≤ρ′ h r) hys
+      up : All (λ x → ‖ x ‖ ≤ qpw ρ r) (f d ∷ dsr)
+      up = all-mapL f (λ h → pw-upper 0≤ρ (≤-reflexive h) r) hds
+      lo : All (λ x → qpw ρ r ≤ ‖ x ‖) (f d ∷ dsr)
+      lo = all-mapL f (λ h → pw-lower supermult one-lower 0≤ρ (≤-reflexive (sym h)) r) hds
+      lenD : length dsr ≡ j
+      lenD = length-map f ds
+      lower : qpw (qpw ρ r) k ≤ ‖ e Lr k ‖ + μ * (qpw (qpw ρ r) j * qpw ρ′ r)
+      lower = ≤-trans (≤-reflexive (cong (λ t → qpw (qpw ρ r) (suc t)) (sym lenD)))
+        (≤-trans (top-lower supermult one-lower (qpw-nonneg 0≤ρ r) (f d ∷ dsr) lo)
+          (≤-trans (dom-split (qpw-nonneg 0≤ρ′ r) (qpw-mono 0≤ρ′ (proj₁ ρ′<ρ) r) (f d) dsr up ysr hysr)
+            (≤-reflexive (trans (cong₂ (λ L′ t → ‖ e L′ (suc t) ‖ + tail (length ysr) (suc t) * (qpw (qpw ρ r) t * qpw ρ′ r))
+                (sym split) lenD)
+              (cong (λ m → ‖ e Lr k ‖ + tail m k * (qpw (qpw ρ r) j * qpw ρ′ r)) (length-map f ys))))))
 

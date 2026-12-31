@@ -124,3 +124,43 @@ threshold-ok : (arch : Archimedean) → ∀ K b δ → 0# ≤ δ → (δ≢0 : �
 threshold-ok arch K b δ 0≤δ δ≢0 t = ≤-trans (≤-reflexive (sym (scale-inv (K * b) δ δ≢0)))
   (≤-trans (mulʳ 0≤δ (proj₂ (arch (K * b * inv δ δ≢0))))
     (mulʳ 0≤δ (nat-mono (suc t) (threshold arch K b δ δ≢0))))
+
+-- Strict monotonicity of powers ------------------------------------------------
+
+diff-pos : ∀ {x y} → x < y → 0# < y + - x
+diff-pos {x} {y} (x≤y , x≢y) = sub-nonneg x≤y , λ e → x≢y (sym (trans (sym (solve 2 (λ y x → (y :+ :- x) :+ x := y) refl y x))
+  (trans (cong (_+ x) (sym e)) (+-identityˡ x))))
+
+qpw-mono : ∀ {b ρ} → 0# ≤ b → b ≤ ρ → ∀ n → qpw b n ≤ qpw ρ n
+qpw-mono 0≤b b≤ρ zero = ≤-refl
+qpw-mono {b} {ρ} 0≤b b≤ρ (suc n) = ≤-trans (mulˡ 0≤b (qpw-mono 0≤b b≤ρ n))
+  (mulʳ (qpw-nonneg (≤-trans 0≤b b≤ρ) n) b≤ρ)
+
+-- b < ρ gives b^(n+1) ≠ ρ^(n+1).  Write ρ^(n+1) = b^(n+1) + (ρ − b)ρ^n + b(ρ^n − b^n).
+-- Equality forces (ρ − b)ρ^n = 0 with ρ − b ≠ 0 and ρ^n ≠ 0.
+qpw-strict : ∀ {b ρ} → 0# ≤ b → b ≤ ρ → b ≢ ρ → ∀ n → qpw b (suc n) ≢ qpw ρ (suc n)
+qpw-strict {b} {ρ} 0≤b b≤ρ b≢ρ n e = qpw-nonzero ρ≢0 n Pρ≡0
+  where
+  Pb = qpw b n
+  Pρ = qpw ρ n
+  ρ≢0 : ρ ≢ 0#
+  ρ≢0 ρ0 = b≢ρ (trans (≤-antisym (≤-trans b≤ρ (≤-reflexive ρ0)) 0≤b) (sym ρ0))
+  δ≢0 : ρ + - b ≢ 0#
+  δ≢0 δ0 = b≢ρ (trans (sym (+-identityˡ b))
+    (trans (sym (cong (_+ b) δ0)) (solve 2 (λ ρ b → (ρ :+ :- b) :+ b := ρ) refl ρ b)))
+  Z = (ρ + - b) * Pρ
+  W = b * (Pρ + - Pb)
+  ident : ρ * Pρ ≡ b * Pb + (Z + W)
+  ident = solve 4 (λ ρ b Pr Pb → ρ :* Pr := b :* Pb :+ ((ρ :+ :- b) :* Pr :+ b :* (Pr :+ :- Pb)))
+    refl ρ b Pρ Pb
+  W≥0 : 0# ≤ W
+  W≥0 = mul⁺ 0≤b (sub-nonneg (qpw-mono 0≤b b≤ρ n))
+  Z≥0 : 0# ≤ Z
+  Z≥0 = mul⁺ (sub-nonneg b≤ρ) (qpw-nonneg (≤-trans 0≤b b≤ρ) n)
+  ZW≡0 : Z + W ≡ 0#
+  ZW≡0 = +-cancelˡ-zero (b * Pb) (Z + W) (trans (sym ident) (sym e))
+  Z≡0 : Z ≡ 0#
+  Z≡0 = ≤-antisym (≤-trans (≤-reflexive (sym (+-identityʳ Z)))
+    (≤-trans (+-mono-≤ ≤-refl W≥0) (≤-reflexive ZW≡0))) Z≥0
+  Pρ≡0 : Pρ ≡ 0#
+  Pρ≡0 = mul-zero-factor Pρ δ≢0 Z≡0

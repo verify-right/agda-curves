@@ -51,7 +51,7 @@ module Lemmas (F : OrderedField) where
   open OrderedField F
   open import Ring.IntegerSolver commutativeRing using (solve; _:=_; _:+_; _:*_; :-_)
   open CommutativeRing commutativeRing public
-    using (+-identityˡ; +-identityʳ; +-comm; *-comm; *-assoc; *-identityˡ; *-identityʳ; -‿inverseʳ; zeroˡ; zeroʳ)
+    using (+-identityˡ; +-identityʳ; +-comm; *-comm; *-assoc; *-identityˡ; *-identityʳ; -‿inverseʳ; -‿inverseˡ; zeroˡ; zeroʳ)
 
   ≤-refl : ∀ {x} → x ≤ x
   ≤-refl = IsPartialOrder.refl ≤-isPartialOrder
@@ -81,6 +81,16 @@ module Lemmas (F : OrderedField) where
   inv-cancel k k≢0 x = trans (solve 3 (λ i k x → i :* (k :* x) := (i :* k) :* x) refl (inv k k≢0) k x)
     (trans (cong (_* x) (trans (*-comm (inv k k≢0) k) (inv-spec k k≢0)))
       (CommutativeRing.*-identityˡ commutativeRing x))
+
+  -- Cancellation: a factor x ≠ 0 with x·y = 0 forces y = 0.
+  mul-zero-factor : ∀ {x} y → x ≢ 0# → x * y ≡ 0# → y ≡ 0#
+  mul-zero-factor {x} y x≢0 e = trans (sym (inv-cancel x x≢0 y))
+    (trans (cong (inv x x≢0 *_) e) (zeroʳ (inv x x≢0)))
+
+  -- a + x = a implies x = 0.
+  +-cancelˡ-zero : ∀ a x → a + x ≡ a → x ≡ 0#
+  +-cancelˡ-zero a x h = trans (sym (solve 2 (λ a x → (:- a) :+ (a :+ x) := x) refl a x))
+    (trans (cong (λ t → (- a) + t) h) (-‿inverseˡ a))
 
   -- Monotonicity of products with a nonnegative factor.
   mulˡ : ∀ {r p q} → 0# ≤ r → p ≤ q → r * p ≤ r * q
