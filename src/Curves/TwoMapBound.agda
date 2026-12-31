@@ -66,7 +66,7 @@ open import Algebra.Properties.Semiring.Exp semiring using (^-congˡ; ^-assocʳ)
 open import Algebra.Properties.Monoid.Sum F.+-monoid using () renaming (sum to sumF)
 open import Algebra.Properties.Semiring.Exp F.semiring using () renaming (_^_ to _^ᶠ_; ^-assocʳ to ^ᶠ-assoc)
 open import Curves.StepanovEvaluationMany {N} isField inverse nontrivial using (fermat)
-import Algebra.Frobenius as Frobenius
+import Curves.FrobeniusPower R as FP
 open import Algebra.Properties.Semiring.Mult semiring using () renaming (_×_ to _×ᴿ_)
 import Curves.TwoMapParameters as Parameters
 
@@ -122,8 +122,7 @@ module _ {g s : ℕ} (large : suc g * suc g < s) (square : suc N ≡ s * s)
     zero-pow (suc n) _ = zeroˡ (0# ^ᴿ n)
 
     frob-sum : ∀ {n} (f : Fin n → Carrier) → sum f ^ᴿ s ≈ sum (λ i → f i ^ᴿ s)
-    frob-sum {zero} f = zero-pow s s>0
-    frob-sum {suc n} f = trans (frobenius (f Data.Fin.Base.zero) _) (+-congˡ (frob-sum (λ i → f (Data.Fin.Base.suc i))))
+    frob-sum = FP.Sum.frob-sum s s>0 frobenius
 
     fermat² : ∀ a → (a ^ᶠ s) ^ᶠ s ≡ a
     fermat² a = P.trans (^ᶠ-assoc a s s) (P.trans (P.cong (a ^ᶠ_) (P.sym square)) (fermat a))
@@ -248,14 +247,8 @@ module _ {g s : ℕ} (large : suc g * suc g < s) (square : suc N ≡ s * s)
         ν-h (suc m) _ = ν-pow h≉0 m
 
 ------------------------------------------------------------------------
--- The additivity of x ↦ x^s in characteristic p.
+-- The additivity of x ↦ x^s in characteristic p (`Curves.FrobeniusPower`).
 
 frobenius-power : ∀ {p} → Prime p → p ×ᴿ 1# ≈ 0# →
   ∀ e x y → (x ⊞ y) ^ᴿ (p ^ e) ≈ x ^ᴿ (p ^ e) ⊞ y ^ᴿ (p ^ e)
-frobenius-power {p} pr char zero x y = trans (*-identityʳ (x ⊞ y)) (+-cong (sym (*-identityʳ x)) (sym (*-identityʳ y)))
-frobenius-power {p} pr char (suc e) x y = begin
-  (x ⊞ y) ^ᴿ (p * p ^ e)                      ≈⟨ ^-assocʳ (x ⊞ y) p (p ^ e) ⟨
-  ((x ⊞ y) ^ᴿ p) ^ᴿ (p ^ e)                   ≈⟨ ^-congˡ (p ^ e) (Frobenius.Characteristic.frobenius-+ R pr char x y) ⟩
-  (x ^ᴿ p ⊞ y ^ᴿ p) ^ᴿ (p ^ e)                ≈⟨ frobenius-power pr char e (x ^ᴿ p) (y ^ᴿ p) ⟩
-  (x ^ᴿ p) ^ᴿ (p ^ e) ⊞ (y ^ᴿ p) ^ᴿ (p ^ e)  ≈⟨ +-cong (^-assocʳ x p (p ^ e)) (^-assocʳ y p (p ^ e)) ⟩
-  x ^ᴿ (p * p ^ e) ⊞ y ^ᴿ (p * p ^ e)         ∎
+frobenius-power = FP.frobenius-power
