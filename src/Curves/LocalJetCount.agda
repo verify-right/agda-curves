@@ -40,7 +40,7 @@ open import Data.Sum.Base using (inj₁; inj₂; [_,_]′)
 open import Data.Product.Base using (Σ; _,_; _×_)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (yes; no)
-open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂; subst; _≢_; module ≡-Reasoning)
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Fin.Properties using (_≟_)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Field; Row; Matrix; dot; Kernel; _≐_; dot-cong)
@@ -143,3 +143,63 @@ module _ {D K W S : ℕ}
 
   jet-count : D ℕ.+ K ≤ W ℕ.+ S
   jet-count = injective-≤ block x-zero
+
+------------------------------------------------------------------------
+-- The hypotheses JE and JH column by column.
+--
+-- Products of matrices (`_⊙_`) compose as linear maps (`apply-⊙`), so JE = I + BC and JH = BF′ follow from
+-- their columns: (J⊙E)_{·c} = e_c + (B⊙C)_{·c} and (J⊙H)_{·b} = (B⊙F′)_{·b}.  This is the form in which the
+-- jet identities are proved: each column of E is a single function, whose jet is computed once.
+
+infixl 7 _⊙_
+_⊙_ : ∀ {r n k} → Matrix r n → Matrix n k → Matrix r k
+(A ⊙ B) i c = dot (A i) (λ j → B j c)
+
+open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum; *-distribʳ-sum)
+open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (∑-comm)
+
+apply-⊙ : ∀ {r n k} (A : Matrix r n) (B : Matrix n k) v → apply A (apply B v) ≐ apply (A ⊙ B) v
+apply-⊙ {r} {n} {k} A B v i = begin
+    sum (λ j → A i j * sum (λ c → B j c * v c))       ≡⟨ sum-cong-≋ {n} (λ j → *-distribˡ-sum (A i j) (λ c → B j c * v c)) ⟩
+    sum (λ j → sum (λ c → A i j * (B j c * v c)))     ≡⟨ ∑-comm (λ j c → A i j * (B j c * v c)) ⟩
+    sum (λ c → sum (λ j → A i j * (B j c * v c)))     ≡⟨ sum-cong-≋ {k} (λ c → trans (sum-cong-≋ {n} (λ j → sym (*-assoc _ _ _)))
+                                                          (sym (*-distribʳ-sum (v c) (λ j → A i j * B j c)))) ⟩
+    sum (λ c → sum (λ j → A i j * B j c) * v c)       ∎
+  where open ≡-Reasoning
+
+-- Unit vectors.
+δ : ∀ {n} → Fin n → Fin n → Carrier
+δ c a with a ≟ c
+... | yes _ = 1#
+... | no _ = 0#
+
+sum-δ : ∀ {n} (v : Row n) a → sum (λ c → δ c a * v c) ≡ v a
+sum-δ v a = trans (single (λ c → δ c a * v c) a off) (trans (cong (_* v a) (on-a a)) (*-identityˡ (v a)))
+  where
+  open import Curves.RowNullDet Field using () renaming (sum-single to single)
+  on-a : ∀ a → δ a a ≡ 1#
+  on-a a with a ≟ a
+  ... | yes _ = refl
+  ... | no ne = ⊥-elim (ne refl)
+  off : ∀ c → c ≢ a → δ c a * v c ≡ 0#
+  off c ne with a ≟ c
+  ... | yes e = ⊥-elim (ne (sym e))
+  ... | no _ = zeroˡ (v c)
+
+
+module Columns {D K W S : ℕ}
+  (E : Matrix W D) (H : Matrix W K) (J : Matrix D W) (B : Matrix D S) (C : Matrix S D) (F′ : Matrix S K)
+  (JEc : ∀ c a → (J ⊙ E) a c ≡ δ c a + (B ⊙ C) a c)
+  (JHc : ∀ b a → (J ⊙ H) a b ≡ (B ⊙ F′) a b)
+  (H-inj : ∀ w → apply H w ≐ (λ _ → 0#) → w ≐ (λ _ → 0#))
+  where
+
+  JE : ∀ v → apply J (apply E v) ≐ (λ i → v i + apply B (apply C v) i)
+  JE v a = trans (apply-⊙ J E v a) (trans (sum-cong-≋ {D} (λ c → trans (cong (_* v c) (JEc c a)) (distribʳ (v c) _ _)))
+    (trans (∑-distrib-+ {D} _ _) (cong₂ _+_ (sum-δ v a) (sym (apply-⊙ B C v a)))))
+
+  JH : ∀ w → apply J (apply H w) ≐ apply B (apply F′ w)
+  JH w a = trans (apply-⊙ J H w a) (trans (sum-cong-≋ {K} (λ b → cong (_* w b) (JHc b a))) (sym (apply-⊙ B F′ w a)))
+
+  count : D ℕ.+ K ≤ W ℕ.+ S
+  count = jet-count E H J B C F′ JE JH H-inj
