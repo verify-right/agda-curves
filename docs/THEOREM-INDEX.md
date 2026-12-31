@@ -42,6 +42,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.NormMatrixHom` | `det-M-hom`: a ring homomorphism h maps det M(U, F₁, F₂) to det M(h U, h F₁, h F₂). | |
 | `Curves.NormVanishing` | `norm-vanishes`: if Σ U_i(X, X^q)·f^(iE) = 0, f^q = f(X^q) and m(K+d) < q, then det M(U, f(X), f(Y)) = 0 in R[X][Y]. | |
 | `Curves.PlaceValuation` | `grading`, `Ex`, `Ex-*`, `Ex-notB`: for p with the Euclid property, the grading B n x := pⁿ ∣ x and exact valuations (x = y·pᵛ, p ∤ y). | |
+| `Curves.PlaceValuationStrict` | `Ex-unique`, `Ex-+`, `Ex-nonzero`, `B-Ex`: exact valuations at a prime element are unique and satisfy the strict triangle law (v x < v y ⇒ v(x + y) = v x), so with `Ex-*` they form a discrete valuation. | Stichtenoth, GTM 254, Def. 1.1.9, Lemma 1.1.11 |
 | `Curves.WordSums` | `sum-or-zero`: for τ : Vec (Fin n) n, ε τ = 0 or Στ = Σ id; `ε-unit`: ε of a word with distinct letters is ±1. | |
 | `Curves.CyclicIndex` | `δ`, `lap`, `δ-spec`, `δ-inj`, `δ-injˡ`: cyclic difference (j−k) mod m and its wrap indicator. | |
 | `Curves.WeightSums` | `wsum-identity`, `wsum-strict`: sums of weights along a word; equality forces the identity word. | |
@@ -151,5 +152,3 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [Curves.EffectiveDivisors](../src/Curves/EffectiveDivisors.agda) | `Divisor ds n`: effective divisors of degree n on points with degrees `ds`; `divisor↔families`: multiplicity families with Σ a_P·deg P = n; `enumerate`: Divisor ds n ↔ Fin (size ds n); `size-step`; `divisorCount B n`; `truncation`: points of degree > n do not change the count | Mustață, Prop. 2.7 |
 | [Curves.EulerDivisors](../src/Curves/EulerDivisors.agda) | over a commutative ring: `points-coeff`; `zeta-coeff`: [Tⁿ] ∏_{d≤M} (1−Tᵈ)^(−B_d) = `divisorCount B n`·1 for n ≤ M | Mustață, Prop. 2.7 |
 | [Curves.ZetaSharpBoundDivisors](../src/Curves/ZetaSharpBoundDivisors.agda) | `euler-divisorCount`: the hypothesis `euler` of `ZetaSharpBound` holds for A_n = `divisorCount B n`; `Divisors`: that module with `euler` discharged, assuming the eventual count A_n = h·lineCount q (n+1−g); Riemann–Roch, \|Picⁿ\| = h and the point estimate are not proved | Stichtenoth Thms 5.1.15, 5.2.3 |
-
-| [Curves.ClosedPointResidueField](../src/Curves/ClosedPointResidueField.agda) | `Residue.residue-iso`: for a monic irreducible p of degree suc e over F_q and an irreducible h of degree suc e′ over K_p = F_q[X]/(p) (hypotheses `I`, `I′`), K_{p,h} = K_p[Y]/(h) is a field with carrier Fin((q^(suc e))^(suc e′)) and `Fin (q^(deg p · deg h)) ↔ K_{p,h}`. Field axioms: `residue-isField`. | Lidl–Niederreiter Thm 1.86 via `LinearAlgebra.FiniteFieldTower` applied twice; p, h are parameters. Closed-point bijection not included. |
