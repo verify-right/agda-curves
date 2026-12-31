@@ -46,32 +46,32 @@ module Leading {c ℓ} (R : CommutativeRing c ℓ) (V : Valuation R) where
     nz a = ¬ (a ≈ 0#)
 
   -- Σ_{s ∈ xs} v s.
-  sumBy : ∀ {X : Set} → (X → Carrier) → List X → Carrier
+  sumBy : ∀ {a} {X : Set a} → (X → Carrier) → List X → Carrier
   sumBy v [] = 0#
   sumBy v (s ∷ ss) = v s ⊞ sumBy v ss
 
   -- The conclusion of the induction: Σ ≠ 0, every term has order ≤ ν Σ, and some term attains it.
-  Lead : ∀ {X : Set} → (X → Carrier) → Carrier → List X → Set ℓ
+  Lead : ∀ {a} {X : Set a} → (X → Carrier) → Carrier → List X → Set (a ⊔ ℓ)
   Lead v T xs = nz T × All (λ s → ν (v s) ≤ ν T) xs × Any (λ s → ν (v s) ≡ ν T) xs
 
   private
     ≉-cong : ∀ {a b} → a ≈ b → nz a → nz b
     ≉-cong a≈b na b≈0 = na (trans a≈b b≈0)
 
-    clash : ∀ {X : Set} (v : X → Carrier) {k T xs} → All (λ e → k ≢ ν (v e)) xs → k ≡ T →
+    clash : ∀ {a} {X : Set a} (v : X → Carrier) {k T xs} → All (λ e → k ≢ ν (v e)) xs → k ≡ T →
             Any (λ e → ν (v e) ≡ T) xs → ⊥
     clash v (p ∷ _) kT (here q) = p (P.trans kT (P.sym q))
     clash v (_ ∷ ps) kT (there a) = clash v ps kT a
 
-    all-≤ : ∀ {X : Set} {P Q : X → Set} {xs} → (∀ {e} → P e → Q e) → All P xs → All Q xs
+    all-≤ : ∀ {a b} {X : Set a} {P Q : X → Set b} {xs} → (∀ {e} → P e → Q e) → All P xs → All Q xs
     all-≤ f [] = []
     all-≤ f (p ∷ ps) = f p ∷ all-≤ f ps
 
-    any-≡ : ∀ {X : Set} {P Q : X → Set} {xs} → (∀ {e} → P e → Q e) → Any P xs → Any Q xs
+    any-≡ : ∀ {a b} {X : Set a} {P Q : X → Set b} {xs} → (∀ {e} → P e → Q e) → Any P xs → Any Q xs
     any-≡ f (here p) = here (f p)
     any-≡ f (there a) = there (any-≡ f a)
 
-  leading-term : ∀ {X : Set} (v : X → Carrier) s ss → All (λ e → nz (v e)) (s ∷ ss) →
+  leading-term : ∀ {a} {X : Set a} (v : X → Carrier) s ss → All (λ e → nz (v e)) (s ∷ ss) →
                  AllPairs (λ a b → ν (v a) ≢ ν (v b)) (s ∷ ss) → Lead v (sumBy v (s ∷ ss)) (s ∷ ss)
   leading-term v s [] (nzs ∷ []) _ =
     ≉-cong (sym (+-identityʳ (v s))) nzs ,
