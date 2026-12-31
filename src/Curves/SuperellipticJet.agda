@@ -100,8 +100,9 @@ private
   -- x ↦ a + tu on F[x], into T.
   module ET = Eval T κ κT-hom
 
-  φT : P → T.Carrier
-  φT p = ET.ev 1 p (λ _ → X₀)
+-- p ↦ p(a + tu); by Horner's rule φT (c ∷ p) = κ c + X₀ · φT p.
+φT : P → T.Carrier
+φT p = ET.ev 1 p (λ _ → X₀)
 
 -- The local equation of the curve at P.
 g : T.Carrier
@@ -148,6 +149,12 @@ private
   t·-graded : ∀ {w} → G₂.Hom (+ 1) w → Graded (t· w)
   t·-graded h = L₃.HomX-∷ (G₂.Hom-0 _) (L₃.HomX-∷ h (L₃.HomX-[] _))
 
+tu-graded : Graded (t· u)
+tu-graded = t·-graded u-hom
+
+tv-graded : Graded (t· v)
+tv-graded = t·-graded v-hom
+
 κ-graded : ∀ c → Graded (κ c)
 κ-graded c = L₃.HomX-∷ (L₂.HomX-∷ (L₁.HomX-∷ (c-hom c) (L₁.HomX-[] _)) (L₂.HomX-[] _)) (L₃.HomX-[] _)
 
@@ -171,7 +178,8 @@ g-graded = G₃.Hom-+ (pow-graded Y₀-graded m) (G₃.Hom-neg (φ-graded f))
 ------------------------------------------------------------------------
 -- The degree-0 subring T₀ of T, and Q = T₀/(g).
 
-module Sub = Subring T Graded (G₃.Hom-0 _) G₃.Hom-1 G₃.Hom-+ G₃.Hom-* G₃.Hom-neg
+private
+  module Sub = Subring T Graded (G₃.Hom-0 _) G₃.Hom-1 G₃.Hom-+ G₃.Hom-* G₃.Hom-neg
 
 T₀ : CommutativeRing _ _
 T₀ = Sub.ring0
