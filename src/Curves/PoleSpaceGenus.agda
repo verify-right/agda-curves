@@ -15,10 +15,11 @@
 --                 a + a′ + 1 = Δ, b, b′ < q would give (b + b′ + 1)d + (i + i′ + 1)m = m·d′, so q ∣ b + b′ + 1 and
 --                 then m·d′ < m·d′.  Summing over n ≤ W with n ↦ W − n gives 2·Dim W ≤ W + Δ; the last m weights
 --                 add at most m (`growth`).  So 2·Dim T₀ ≤ T₀ + m + Δ.  Numerically (m, d ≤ 24) equality holds,
---                 2g = (m − 1)(d − 1) − Δ + 1, the genus of y^m = f(x) for squarefree f; only ≥ is proved.
+--                 2g = (m − 1)(d − 1) − Δ + 1; `Curves.PoleSpaceGenusExact.genus-exact` proves this equality.
 -- So t ↦ t + 1 − Dim t is non-decreasing from multiples of Δ (`growth`), constant g on multiples of Δ beyond T₀.
 -- For gcd(m, d) = 1 this is the genus of the semigroup ⟨m, d⟩; in general it is the Riemann–Roch defect
--- ℓ(t·∞) = t + 1 − g of the monomial spaces, an upper bound for the genus of the normalized curve.
+-- ℓ(t·∞) = t + 1 − g of the monomial spaces (the pole-space genus).  It equals the geometric genus for squarefree f
+-- with char ∤ m, but not in general: y² = x³ over F₅ has g = 1 and a normalization of genus 0.
 -- Reference: H. Stichtenoth, Algebraic Function Fields and Codes, 2nd ed., GTM 254, Theorem 1.4.17 (Riemann's
 -- theorem: ℓ(A) ≥ deg A + 1 − g, with equality for deg A large) and Proposition 6.3.2.
 open import Data.Nat.Base using (ℕ; _<_; _*_)
