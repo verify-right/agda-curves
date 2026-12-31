@@ -100,6 +100,9 @@ private
   -- x ↦ a + tu on F[x], into T.
   module ET = Eval T κ κT-hom
 
+κ-hom : IsRingHomomorphism (CommutativeRing.rawRing Ring) T.rawRing κ
+κ-hom = κT-hom
+
 -- p ↦ p(a + tu); by Horner's rule φT (c ∷ p) = κ c + X₀ · φT p.
 φT : P → T.Carrier
 φT p = ET.ev 1 p (λ _ → X₀)
@@ -186,6 +189,10 @@ T₀ = Sub.ring0
 
 private
   module T₀ = CommutativeRing T₀
+
+-- Constants of T₀.
+κ₀ : Fin (suc N) → T₀.Carrier
+κ₀ c = κ c , κ-graded c
 
 g₀ : T₀.Carrier
 g₀ = g , g-graded

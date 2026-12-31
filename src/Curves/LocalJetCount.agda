@@ -173,19 +173,20 @@ apply-⊙ {r} {n} {k} A B v i = begin
 ... | yes _ = 1#
 ... | no _ = 0#
 
-sum-δ : ∀ {n} (v : Row n) a → sum (λ c → δ c a * v c) ≡ v a
-sum-δ v a = trans (single (λ c → δ c a * v c) a off) (trans (cong (_* v a) (on-a a)) (*-identityˡ (v a)))
-  where
-  open import Curves.RowNullDet Field using () renaming (sum-single to single)
-  on-a : ∀ a → δ a a ≡ 1#
-  on-a a with a ≟ a
-  ... | yes _ = refl
-  ... | no ne = ⊥-elim (ne refl)
-  off : ∀ c → c ≢ a → δ c a * v c ≡ 0#
-  off c ne with a ≟ c
-  ... | yes e = ⊥-elim (ne (sym e))
-  ... | no _ = zeroˡ (v c)
+δ-same : ∀ {n} (a : Fin n) → δ a a ≡ 1#
+δ-same a with a ≟ a
+... | yes _ = refl
+... | no ne = ⊥-elim (ne refl)
 
+δ-other : ∀ {n} (c a : Fin n) → c ≢ a → δ c a ≡ 0#
+δ-other c a ne with a ≟ c
+... | yes e = ⊥-elim (ne (sym e))
+... | no _ = refl
+
+sum-δ : ∀ {n} (v : Row n) a → sum (λ c → δ c a * v c) ≡ v a
+sum-δ v a = trans (single (λ c → δ c a * v c) a (λ c ne → trans (cong (_* v c) (δ-other c a ne)) (zeroˡ (v c))))
+  (trans (cong (_* v a) (δ-same a)) (*-identityˡ (v a)))
+  where open import Curves.RowNullDet Field using () renaming (sum-single to single)
 
 module Columns {D K W S : ℕ}
   (E : Matrix W D) (H : Matrix W K) (J : Matrix D W) (B : Matrix D S) (C : Matrix S D) (F′ : Matrix S K)
