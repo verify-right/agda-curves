@@ -26,6 +26,7 @@ open import Data.Product.Base using (∃)
 open import Function.Bundles using (_↔_; mk↔ₛ′; Inverse)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂)
 open import Curves.RingCharacteristic using (rep; char-transfer)
+import Curves.RingCharacteristic
 import LinearAlgebra.FiniteFieldTransport
 
 module Curves.ExtensionFieldFamily (Q : ℕ)
@@ -109,10 +110,15 @@ emb-zero j = cong (Inverse.to (finite j)) (E.embed-zero j)
 emb-one : ∀ j → emb j 𝟙 ≡ Tr.𝟙 j
 emb-one j = cong (Inverse.to (finite j)) (E.embed-one j)
 
--- The characteristic of the j-th field is the prime suc Q.
+-- The characteristic of the j-th field is the prime suc Q: rep form, and the form of
+-- `Curves.PointEstimateDeltaOne` (`(suc Q) ×ᶠ 𝟙 ≡ 𝟘`, with × from `Algebra.Properties.Semiring.Mult`).
 char-j : ∀ j → rep (Tr._⊕_ j) (Tr.𝟘 j) (suc Q) (Tr.𝟙 j) ≡ Tr.𝟘 j
 char-j j = char-transfer {_+A_ = _⊕_} {0A = 𝟘} {1A = 𝟙} {_+B_ = Tr._⊕_ j} {0B = Tr.𝟘 j} {1B = Tr.𝟙 j}
   (emb j) (emb-add j) (emb-zero j) (emb-one j) (suc Q) charF
+
+-- The multiple (suc Q) × 𝟙 in the sense of `Algebra.Properties.Semiring.Mult` for the j-th field is the n-fold sum
+-- (`MR.mult-rep`); combined with `char-j` this is the hypothesis `char` of `Curves.PointEstimateDeltaOne`.
+module MR (j : ℕ) = Curves.RingCharacteristic.MultRep (Tr.isField j)
 
 ------------------------------------------------------------------------
 -- The base polynomial in the j-th field.
