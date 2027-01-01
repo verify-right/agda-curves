@@ -33,7 +33,7 @@ open import Function.Bundles using (Inverse)
 open import Algebra.Bundles using (CommutativeRing)
 open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 open import Relation.Binary.PropositionalEquality as Eq using (refl; sym; trans; cong)
-open import Algebra.Polynomial.Base isFieldF using (Poly; _+ₚ_; _*ₚ_; -ₚ_; const; _≈ₚ_; polyRing; _∣_; divides; +-identityʳₚ)
+open import Algebra.Polynomial.Base isFieldF using (Poly; _+ₚ_; _*ₚ_; -ₚ_; const; 1#; _≈ₚ_; polyRing; _∣_; divides; +-identityʳₚ)
 open import Algebra.Polynomial.Congruence isFieldF using (_≈[_]_; mod; mod-sym; mod-trans; mod-+; mod-*; mod-neg; ≈⇒≈[])
 import Algebra.Polynomial.MonogenicQuotient
 import LinearAlgebra.FiniteFieldTower as FT
@@ -48,9 +48,6 @@ module At (p : List (Fin q)) (e : ℕ) (I : Base.Irreducible p e) where
     module MQ = Algebra.Polynomial.MonogenicQuotient isFieldF _≟_ inverseF p {suc e}
     module PR = CommutativeRing polyRing
   open MQ using (norm; toP; norm-correct; norm-unique)
-
-  red : Poly → Kp.K
-  red a = Kp.encode (norm f-degree a)
 
   private
     nu = norm f-degree
@@ -70,42 +67,6 @@ module At (p : List (Fin q)) (e : ℕ) (I : Base.Irreducible p e) where
     encode-injective {x} {y} h = trans (sym (Inverse.strictlyInverseˡ Kp.enumerate x))
       (trans (cong (Inverse.to Kp.enumerate) h) (Inverse.strictlyInverseˡ Kp.enumerate y))
 
-  -- Reduction respects congruence modulo p, in particular equality of polynomials.
-  red-mod : ∀ {a b} → a ≈[ p ] b → red a ≡ red b
-  red-mod h = cong Kp.encode (norm-unique f-degree h)
-
-  lift : Kp.K → Poly
-  lift k = toP f-degree (Inverse.to Kp.enumerate k)
-
-  red-lift : ∀ k → red (lift k) ≡ k
-  red-lift k = trans (cong Kp.encode (MQ.norm-toP f-degree (Inverse.to Kp.enumerate k)))
-    (Inverse.strictlyInverseʳ Kp.enumerate k)
-
-  red-cong : ∀ {a b} → a ≈ₚ b → red a ≡ red b
-  red-cong h = red-mod (≈⇒≈[] h)
-
-  red-+ : ∀ a b → red (a +ₚ b) ≡ red a Kp.+K red b
-  red-+ a b = trans (cong Kp.encode (nu-+ a b)) (Kp.encode-+ (nu a) (nu b))
-
-  red-* : ∀ a b → red (a *ₚ b) ≡ red a Kp.*K red b
-  red-* a b = trans (cong Kp.encode (nu-* a b)) (Kp.encode-* (nu a) (nu b))
-
-  red-neg : ∀ a → red (-ₚ a) ≡ Kp.-K red a
-  red-neg a = trans (cong Kp.encode (nu-neg a))
-    (cong (λ z → Kp.encode (MQ.-ₖ_ f-degree z)) (sym (Inverse.strictlyInverseˡ Kp.enumerate (nu a))))
-
-  red-hom : IsRingHomomorphism PR.rawRing (CommutativeRing.rawRing (record { isCommutativeRing = Kp.isField })) red
-  red-hom = record
-    { isSemiringHomomorphism = record
-      { isNearSemiringHomomorphism = record
-        { +-isMonoidHomomorphism = record
-          { isMagmaHomomorphism = record { isRelHomomorphism = record { cong = red-cong } ; homo = red-+ }
-          ; ε-homo = refl }
-        ; *-homo = red-* }
-      ; 1#-homo = refl }
-    ; -‿homo = red-neg }
-
-  private
     -- a ≡ 0 (mod p) ⇔ p ∣ a.
     mod-∣ : ∀ {a} → a ≈[ p ] [] → p ∣ a
     mod-∣ {a} (mod (divides c eq)) = divides c (PR.trans (PR.sym (+-identityʳₚ a)) eq)
@@ -117,5 +78,55 @@ module At (p : List (Fin q)) (e : ℕ) (I : Base.Irreducible p e) where
     zero-rep a h = mod-trans (mod-sym (norm-correct f-degree a))
       (Eq.subst (λ v → toP f-degree v ≈[ p ] []) (sym h) (norm-correct f-degree []))
 
-  red-kernel : ∀ a → (red a ≡ Kp.0K → p ∣ a) × (p ∣ a → red a ≡ Kp.0K)
-  red-kernel a = (λ h → mod-∣ (zero-rep a (encode-injective {nu a} {nu []} h))) , (λ d → red-mod (∣-mod d))
+  lift : Kp.K → Poly
+  lift k = toP f-degree (Inverse.to Kp.enumerate k)
+
+  -- red is opaque: clients use its laws, so conversion never runs polynomial division on symbolic arguments.
+  opaque
+    red : Poly → Kp.K
+    red a = Kp.encode (norm f-degree a)
+
+  opaque
+    unfolding red
+
+    -- Reduction respects congruence modulo p, in particular equality of polynomials.
+    red-mod : ∀ {a b} → a ≈[ p ] b → red a ≡ red b
+    red-mod h = cong Kp.encode (norm-unique f-degree h)
+
+    red-lift : ∀ k → red (lift k) ≡ k
+    red-lift k = trans (cong Kp.encode (MQ.norm-toP f-degree (Inverse.to Kp.enumerate k)))
+      (Inverse.strictlyInverseʳ Kp.enumerate k)
+
+    red-+ : ∀ a b → red (a +ₚ b) ≡ red a Kp.+K red b
+    red-+ a b = trans (cong Kp.encode (nu-+ a b)) (Kp.encode-+ (nu a) (nu b))
+
+    red-* : ∀ a b → red (a *ₚ b) ≡ red a Kp.*K red b
+    red-* a b = trans (cong Kp.encode (nu-* a b)) (Kp.encode-* (nu a) (nu b))
+
+    red-neg : ∀ a → red (-ₚ a) ≡ Kp.-K red a
+    red-neg a = trans (cong Kp.encode (nu-neg a))
+      (cong (λ z → Kp.encode (MQ.-ₖ_ f-degree z)) (sym (Inverse.strictlyInverseˡ Kp.enumerate (nu a))))
+
+    red-zero : red [] ≡ Kp.0K
+    red-zero = refl
+
+    red-one : red (const 1#) ≡ Kp.1K
+    red-one = refl
+
+    red-kernel : ∀ a → (red a ≡ Kp.0K → p ∣ a) × (p ∣ a → red a ≡ Kp.0K)
+    red-kernel a = (λ h → mod-∣ (zero-rep a (encode-injective {nu a} {nu []} h))) , (λ d → red-mod (∣-mod d))
+
+  red-cong : ∀ {a b} → a ≈ₚ b → red a ≡ red b
+  red-cong h = red-mod (≈⇒≈[] h)
+
+  red-hom : IsRingHomomorphism PR.rawRing (CommutativeRing.rawRing (record { isCommutativeRing = Kp.isField })) red
+  red-hom = record
+    { isSemiringHomomorphism = record
+      { isNearSemiringHomomorphism = record
+        { +-isMonoidHomomorphism = record
+          { isMagmaHomomorphism = record { isRelHomomorphism = record { cong = red-cong } ; homo = red-+ }
+          ; ε-homo = red-zero }
+        ; *-homo = red-* }
+      ; 1#-homo = red-one }
+    ; -‿homo = red-neg }
+
