@@ -293,6 +293,27 @@ module _ {d′} (df : D1.Degree f d′) (prim : CR.Primitive m f) where
     eq : act h (sumR (λ l → act (ys l) (adj MRh l Fin.zero))) ≋ ι (Norm h)
     eq = R.trans (RN.row-eigen MRh ys h ycol Fin.zero) (R.trans (R.*-identityˡ (detR MRh)) (R.sym (NH.det-M-hom {m} (U h) (const 𝟙) f)))
 
+  -- The norm is the norm determinant of any padding U′ of the coordinates of h.
+  Norm-M : ∀ h (U′ : ℕ → P) → (∀ j → U′ (toℕ j) ≈ₚ h j) → Norm h ≈ₚ det (NP′.M {m} U′ (const 𝟙) f)
+  Norm-M h U′ e = det-cong {m} (λ j k → entry≈ (toℕ j) (toℕ k) (toℕ<n j) (toℕ<n k))
+    where
+    open import Matrix.Determinant polyRing using (det-cong)
+    open import Curves.CyclicIndex using (δ<; δ-lt)
+    open import Relation.Nullary using (Dec)
+    open import Data.Fin.Properties using (toℕ-fromℕ<)
+    U≈ : ∀ i → i ℕ.< m → U h i ≈ₚ U′ i
+    U≈ i lt = PR.trans (PR.reflexive (P.cong (U h) (P.sym (toℕ-fromℕ< lt)))) (PR.trans (U-at h (fromℕ< lt))
+      (PR.sym (PR.trans (PR.reflexive (P.cong U′ (P.sym (toℕ-fromℕ< lt)))) (e (fromℕ< lt)))))
+    entry≈ : ∀ j k → j ℕ.< m → k ℕ.< m → NP′.entry (U h) (const 𝟙) f m j k ≈ₚ NP′.entry U′ (const 𝟙) f m j k
+    entry≈ j k j<m k<m = go (k NP.≤? j)
+      where
+      go : Dec (k ℕ.≤ j) → NP′.entry (U h) (const 𝟙) f m j k ≈ₚ NP′.entry U′ (const 𝟙) f m j k
+      go (yes le) = PR.trans (PR.reflexive (NP′.entry-ge (U h) (const 𝟙) f m j k le))
+        (PR.trans (PR.*-congʳ (U≈ (j ℕ.∸ k) (NP.≤-<-trans (NP.m∸n≤m j k) j<m))) (PR.reflexive (P.sym (NP′.entry-ge U′ (const 𝟙) f m j k le))))
+      go (no gt) = PR.trans (PR.reflexive (NP′.entry-lt (U h) (const 𝟙) f m j k gt))
+        (PR.trans (PR.*-congʳ (U≈ (j ℕ.+ m ℕ.∸ k) (P.subst (ℕ._< m) (δ-lt m j k gt) (δ< m j k j<m k<m))))
+          (PR.reflexive (P.sym (NP′.entry-lt U′ (const 𝟙) f m j k gt))))
+
   N-nonzero : ∀ h → ¬ (h ≋ 0v) → ¬ (Norm h ≈ₚ [])
   N-nonzero h nh z = nh (λ j → PR.trans (PR.sym (U-at h j))
     (CR.at-point m′ f df prim (U h) 𝟙 nontrivial f PR.refl z (toℕ j) (toℕ<n j)))

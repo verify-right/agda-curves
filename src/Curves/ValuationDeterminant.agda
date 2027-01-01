@@ -6,7 +6,8 @@
 --   * F₁ has valuation 0 and F₂ has valuation a;
 --   * pᵛⁱ divides Uᵢ for i < m, and Uᵢ₀ has valuation exactly vᵢ₀;
 --   * wᵢ₀ ≤ wᵢ for i < m, and wᵢ = wᵢ′ implies i = i′ (for a prime to m this is automatic from i ≢ i′ mod m).
--- Then det M(U, F₁, F₂) does not lie in (pʷⁱ⁰⁺¹), in particular it is nonzero.
+-- Then det M(U, F₁, F₂) does not lie in (pʷⁱ⁰⁺¹), in particular it is nonzero, and it lies in (pʷⁱ⁰): its p-adic
+-- valuation is exactly wᵢ₀ (`det-Ex`).
 --
 -- Proof. The entry (j, k) has valuation at least e = v_δ + a·lap with δ = (j − k) mod m (`Curves.CyclicIndex`)
 -- and m·e + a·j = w_δ + a·k. For a word σ with ε σ ≠ 0 the letters add up to 0 + … + (m−1) (`Curves.WordSums`),
@@ -44,7 +45,7 @@ open import Curves.CyclicIndex
 open import Curves.WeightSums
 open import Curves.WordSums C
 open import Curves.NormMatrix C using (M; entry; entry-ge; entry-lt)
-open import Curves.GradedDeterminant C using (weightSum; term-graded; ε-graded; box-not)
+open import Curves.GradedDeterminant C using (weightSum; term-graded; ε-graded; box-not; box-graded)
 open import Matrix.Determinant.Base C using (Row; term; det; box)
 open import Matrix.Determinant.Sign C using (ε)
 open import Ring.IntegerSolver C using (solve; _:=_; _:+_; _:*_; :-_)
@@ -247,3 +248,20 @@ module _ (euclid : ∀ x y → Div (x · y) → Div x ⊎ Div y) (p∤1 : ¬ Div
 
   det-nonzero : ¬ det (M {m} U F₁ F₂) ≈ 0#
   det-nonzero e = det-not (PV.B-cong euclid {suc (w i₀)} {0#} {det (M {m} U F₁ F₂)} (sym e) (PV.B-zero euclid {suc (w i₀)}))
+
+  -- Every term lies in (p^(w i₀)), so the determinant does.
+  det-B : B (w i₀) (det (M {m} U F₁ F₂))
+  det-B = box-graded gr {w i₀} (λ σ → ε σ · term Rs σ) each
+    where
+    low : ∀ σ → tsum σ ≡ tsum (allFin m) → w i₀ ≤ wsum ω σ
+    low σ ts = NP.*-cancelˡ-≤ m (P.subst (m * w i₀ ≤_) (P.sym (mE σ ts))
+      (wsum-lower (w i₀) W σ (λ j → min _ (δ< m (toℕ j) _ (toℕ<n j) (toℕ<n (lookup σ j))))))
+    each : ∀ σ → B (w i₀) (ε σ · term Rs σ)
+    each σ with sum-or-zero σ
+    ... | inj₁ e0 = PV.B-cong euclid {w i₀} {0#} {ε σ · term Rs σ} (sym (trans (*-congʳ e0) (zeroˡ _))) (PV.B-zero euclid {w i₀})
+    ... | inj₂ ts = PV.B-* euclid {0} {w i₀} (ε-graded gr σ) (PV.B-≤ euclid (low σ ts) (termB σ))
+
+  -- The p-adic valuation of the determinant is exactly w i₀.
+  det-Ex : Ex (w i₀) (det (M {m} U F₁ F₂))
+  det-Ex = proj₁ det-B , proj₂ det-B , λ { (z , yz) → det-not (z ,
+    trans (proj₂ det-B) (trans (*-congʳ yz) (*-assoc z p (pp (w i₀))))) }
