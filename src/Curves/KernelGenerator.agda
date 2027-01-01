@@ -8,7 +8,7 @@
 -- Result (`Gen.generator`). There are d and a monic g of degree suc d over A such that
 --   (a) g(η) = 0;
 --   (b) g is irreducible over A (`Algebra.Polynomial.MonogenicField.Irreducible g d`);
---   (c) g divides Y.
+--   (c) every a with a(η) = 0 is divisible by g (in particular g divides Y).
 --
 -- Proof. Take the least-degree monic generator g of the kernel of evaluation at η
 -- (`Curves.EvalKernelMinimal.Min.minimal`). If deg g = 0 then g = 1 and 1(η) = 0 forces 1 = 0 in L. Otherwise
@@ -69,9 +69,9 @@ module Gen {lc} (L : CommutativeRing lc 0ℓ) (ρ : A → CommutativeRing.Carrie
 
   generator : ∀ η (Y : Poly) → EvE.Kernel η Y → ¬ (Y ≈ₚ []) →
     ∃ λ d → Σ (Vec A (suc d)) λ g → EvE.Kernel η (E.monic g) ×
-      MF.Irreducible (E.monic g) d × (∃ λ w → Y ≈ₚ (w *ₚ E.monic g))
+      MF.Irreducible (E.monic g) d × ((a : Poly) → EvE.Kernel η a → ∃ λ w → a ≈ₚ (w *ₚ E.monic g))
   generator η Y kY nz with MnL.minimal kY nz
   ... | zero , Vec.[] , kh , least = ⊥-elim (unit-contra η kh)
   ... | suc d , g , kh , least =
     d , g , kh , IM.irreducible (EKI.monic-degree g) (IrL.least-irr g kh least)
-      , EvE.generated g kh least Y kY
+      , EvE.generated g kh least
