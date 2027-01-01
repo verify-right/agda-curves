@@ -18,8 +18,9 @@
 --   * `B e e′`: the length of `pairs e e′`, the number of closed points of residue degree (suc e)(suc e′)
 --     with these degrees.
 --
--- Scope of this module: the definitions. Not here: that the lists have no repetition, that every closed point
--- occurs, and the identity N_n = Σ_{d|n} d·B_d (see ATG-BLOCKERS.md, "Closed points of y^m = f(x)").
+-- Scope of this module: the definitions, and `Fiber.factor-of`: a monic irreducible divisor of g over K_p has its
+-- index in `Fiber.factors`. Not here: that the lists have no repetition, that every closed point occurs, and the
+-- identity N_n = Σ_{d|n} d·B_d (see ATG-BLOCKERS.md, "Closed points of y^m = f(x)").
 --
 -- Reference: R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., 1997, Theorem 1.86 (F[X]/(p) is a field with
 -- qⁿ elements for irreducible p) and Chapter 3 (factorization of polynomials over finite fields).
@@ -42,6 +43,8 @@ import Data.List.Relation.Unary.AllPairs as AP
 import Data.List.Relation.Unary.AllPairs.Properties as APP
 import Curves.MonicIrreducibleList
 import Curves.ConcatPairsNodup as CPN
+open import Data.List.Membership.Propositional using (_∈_)
+open import Data.List.Membership.Propositional.Properties using (∈-filter⁺; ∈-allFin)
 
 module Curves.ClosedPoints {q : ℕ}
   {_⊕_ _⊗_ : Fin q → Fin q → Fin q} {⊖_ : Fin q → Fin q} {𝟘 𝟙 : Fin q}
@@ -99,6 +102,11 @@ module Fiber (e : ℕ) (i : Fin (q ^ suc e)) (I : MF.Irreducible (monicAt (suc e
 
   factors-nodup : ∀ e′ → AP.AllPairs _≢_ (factors e′)
   factors-nodup e′ = APP.filter⁺ (factor-dec e′) (APP.tabulate⁺-< (λ i<j → FP.<⇒≢ i<j))
+
+  -- A monic irreducible divisor of g over K_p, of degree suc e′, has its index among the factors.
+  factor-of : ∀ e′ (j : Fin ((q ^ suc e) ^ suc e′)) → KM.Irreducible (KS.monicAt (suc e′) j) e′ →
+    KS.monicAt (suc e′) j ∣ g → j ∈ factors e′
+  factor-of e′ j I-j d = ∈-filter⁺ (factor-dec e′) (∈-allFin j) (KI.irrInd-true e′ j I-j , d)
 
 ------------------------------------------------------------------------
 -- Closed points with deg p = suc e and deg h = suc e′.
