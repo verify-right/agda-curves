@@ -95,4 +95,7 @@ record AffinePlace : Set where
     (ℤP.+-mono-≤ (nonneg i x-integral) (nonneg (m′ ∸ j) y-integral))
 
   η-unit : ordΩ (inv (pow y m′) (y^≉0 m′)) ≡ 0ℤ
-  η-unit = P.trans (P.cong₂ ℤ._+_ (ord-y^-inv m′) tame) (ℤP.+-inverseˡ (+ m′ ℤ.* ordₚ y))
+  η-unit = cancel (+ m′ ℤ.* ordₚ y) (ord-y^-inv m′) tame
+    where
+    cancel : ∀ {a b} z → a ≡ ℤ.- z → b ≡ z → a ℤ.+ b ≡ 0ℤ
+    cancel z P.refl P.refl = ℤP.+-inverseˡ z
