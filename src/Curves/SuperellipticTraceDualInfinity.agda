@@ -255,56 +255,72 @@ module _ (tame : ¬ (m × PR.1# ≈ₚ [])) where
   b# : ℕ → Frac
   b# j = emb minv *ᶠ inv (b j) (b-NonZero j)
 
-  private
-    M = m × PR.1#
+  -- The trace is a parameter here, so that Agda cannot unfold it.
+  module ByTrace (T : Frac → Q.Frac)
+    (T-cong : ∀ {z w} → z KR.≈ w → T z Q.≈ᶠ T w)
+    (T-scale : ∀ s z → T (emb s *ᶠ z) Q.≈ᶠ (s Q.*ᶠ T z))
+    (T-0 : ∀ i → T (Bq i 0) Q.≈ᶠ ((Xp (ceil 0) PR.* TrR (mu^ i 1v)) Q./ Xp (ceil i) [ Xp-nz (ceil i) ]))
+    (T-pos : ∀ i j → j Data.Nat.Base.≤ m → T (Bq i j) Q.≈ᶠ ((Xp (ceil j) PR.* TrR (mu^ (i + (m ∸ j)) 1v)) Q./ (Xp (ceil i) PR.* f) [ D1.integralₚ (Xp-nz (ceil i)) f-nz ]))
+    where
 
-    pull : ∀ i j → Tr (b i *ᶠ b# j) Q.≈ᶠ (minv Q.*ᶠ Tr (Bq i j))
-    pull i j = Q.K.trans (Tr-cong {b i *ᶠ b# j} {emb minv *ᶠ Bq i j}
-        (KR.trans (KR.sym (KR.*-assoc (b i) (emb minv) (inv (b j) (b-NonZero j))))
-          (KR.trans (KR.*-congʳ {inv (b j) (b-NonZero j)} (KR.*-comm (b i) (emb minv))) (KR.*-assoc (emb minv) (b i) (inv (b j) (b-NonZero j))))))
-      (Tr-scale minv (Bq i j))
+    private
+      M = m × PR.1#
 
-    -- (1·a)·1 = 1·c from a = c.
-    unit-l : ∀ a c → a ≈ₚ c → (PR.1# PR.* a) PR.* PR.1# ≈ₚ PR.1# PR.* c
-    unit-l a c e = PR.trans (PR.*-identityʳ _) (PR.trans (PR.*-identityˡ a) (PR.trans e (PR.sym (PR.*-identityˡ c))))
+      pull : ∀ i j → T (b i *ᶠ b# j) Q.≈ᶠ (minv Q.*ᶠ T (Bq i j))
+      pull i j = Q.K.trans (T-cong {b i *ᶠ b# j} {emb minv *ᶠ Bq i j}
+          (KR.trans (KR.sym (KR.*-assoc (b i) (emb minv) (inv (b j) (b-NonZero j))))
+            (KR.trans (KR.*-congʳ {inv (b j) (b-NonZero j)} (KR.*-comm (b i) (emb minv))) (KR.*-assoc (emb minv) (b i) (inv (b j) (b-NonZero j))))))
+        (T-scale minv (Bq i j))
 
-    -- A fraction p/q with p ≈ 0 is 0.
-    vanish : ∀ {p q} (nq : ¬ (q ≈ₚ [])) → p ≈ₚ [] → minv Q.*ᶠ (p Q./ q [ nq ]) Q.≈ᶠ Q.0ᶠ
-    vanish {p} {q} nq h = Q.K.trans (Q.K.*-congˡ {minv} (Q.zero-num {p Q./ q [ nq ]} h)) (Q.K.zeroʳ minv)
+      -- (1·a)·1 = 1·c from a = c.
+      unit-l : ∀ a c → a ≈ₚ c → (PR.1# PR.* a) PR.* PR.1# ≈ₚ PR.1# PR.* c
+      unit-l a c e = PR.trans (PR.*-identityʳ _) (PR.trans (PR.*-identityˡ a) (PR.trans e (PR.sym (PR.*-identityˡ c))))
+
+      -- A fraction p/q with p ≈ 0 is 0.
+      vanish : ∀ {p q} (nq : ¬ (q ≈ₚ [])) → p ≈ₚ [] → minv Q.*ᶠ (p Q./ q [ nq ]) Q.≈ᶠ Q.0ᶠ
+      vanish {p} {q} nq h = Q.K.trans (Q.K.*-congˡ {minv} (Q.zero-num {p Q./ q [ nq ]} h)) (Q.K.zeroʳ minv)
+
+    dual-same : ∀ i → i < m → T (b i *ᶠ b# i) Q.≈ᶠ Q.1ᶠ
+    dual-same zero _ = Q.K.trans (pull 0 0) (Q.K.trans (Q.K.*-congˡ {minv} (T-0 0))
+      (Q.frac-eq (PR.trans (PR.*-congʳ (PR.*-congˡ {PR.1#} (PR.*-congˡ {Xp (ceil 0)} (trace-R 1v))))
+        (unit-l (Xp (ceil 0) PR.* M) (M PR.* Xp (ceil 0)) (PR.*-comm (Xp (ceil 0)) M)))))
+    dual-same (suc i′) i<m = Q.K.trans (pull i i) (Q.K.trans (Q.K.*-congˡ {minv} (T-pos i i (NP.<⇒≤ i<m)))
+      (Q.frac-eq (PR.trans (PR.*-congʳ (PR.*-congˡ {PR.1#} (PR.*-congˡ {Xp (ceil i)} tr)))
+        (unit-l (Xp (ceil i) PR.* (M PR.* f)) (M PR.* (Xp (ceil i) PR.* f))
+          (solve 3 (λ p M g → p :* (M :* g) := M :* (p :* g)) PR.refl (Xp (ceil i)) M f)))))
+      where
+      i = suc i′
+      tr : TrR (mu^ (i + (m ∸ i)) 1v) ≈ₚ M PR.* f
+      tr = PR.trans (TrR-cong (R.reflexive (P.cong (λ t → mu^ t 1v) (NP.m+[n∸m]≡n (NP.<⇒≤ i<m)))))
+        (PR.trans (trace-R (mu^ m 1v)) (PR.trans (×-cong′ m y-pow-m) (×-1 m f)))
+
+    dual-other : ∀ i j → i < m → j < m → i ≢ j → T (b i *ᶠ b# j) Q.≈ᶠ Q.0ᶠ
+    dual-other i zero i<m _ i≢j = Q.K.trans (pull i 0) (Q.K.trans (Q.K.*-congˡ {minv} (T-0 i))
+      (vanish (Xp-nz (ceil i)) (PR.trans (PR.*-congˡ {Xp (ceil 0)} (TrR-vanish i (y-pow-zero i (NP.n≢0⇒n>0 i≢j) i<m))) (PR.zeroʳ (Xp (ceil 0))))))
+    dual-other i (suc j′) i<m j<m i≢j = Q.K.trans (pull i j) (Q.K.trans (Q.K.*-congˡ {minv} (T-pos i j (NP.<⇒≤ j<m)))
+      (vanish (D1.integralₚ (Xp-nz (ceil i)) f-nz) (PR.trans (PR.*-congˡ {Xp (ceil j)} (TrR-vanish k (w0 (NP.<-cmp i j)))) (PR.zeroʳ (Xp (ceil j))))))
+      where
+      j = suc j′
+      k = i + (m ∸ j)
+      0<m∸j : 0 < m ∸ j
+      0<m∸j = NP.m<n⇒0<n∸m j<m
+      w0 : _ → mu^ k 1v zero ≈ₚ []
+      w0 (tri< i<j _ _) = y-pow-zero k (NP.<-≤-trans 0<m∸j (NP.m≤n+m (m ∸ j) i))
+        (P.subst (k <_) (NP.m+[n∸m]≡n (NP.<⇒≤ j<m)) (NP.+-monoˡ-< (m ∸ j) i<j))
+      w0 (tri≈ _ i≡j _) = ⊥-elim (i≢j i≡j)
+      w0 (tri> _ _ j<i) = PR.trans (PR.reflexive (P.cong (λ t → mu^ t 1v zero) eq))
+          (y-pow-high r (NP.m<n⇒0<n∸m j<i) (NP.≤-<-trans (NP.m∸n≤m i j) i<m))
+        where
+        r = i ∸ j
+        eq : k ≡ m + r
+        eq = P.trans (P.cong (_+ (m ∸ j)) (P.sym (NP.m+[n∸m]≡n (NP.<⇒≤ j<i))))
+          (P.trans (NP.+-assoc j r (m ∸ j)) (P.trans (P.cong (j +_) (NP.+-comm r (m ∸ j)))
+          (P.trans (P.sym (NP.+-assoc j (m ∸ j) r)) (P.cong (_+ r) (NP.m+[n∸m]≡n (NP.<⇒≤ j<m))))))
+
+  private module G = ByTrace Tr (λ {z} {w} e → Tr-cong {z} {w} e) Tr-scale tr-0 tr-pos
 
   dual-same : ∀ i → i < m → Tr (b i *ᶠ b# i) Q.≈ᶠ Q.1ᶠ
-  dual-same zero _ = Q.K.trans (pull 0 0) (Q.K.trans (Q.K.*-congˡ {minv} (tr-0 0))
-    (Q.frac-eq (PR.trans (PR.*-congʳ (PR.*-congˡ {PR.1#} (PR.*-congˡ {Xp (ceil 0)} (trace-R 1v))))
-      (unit-l (Xp (ceil 0) PR.* M) (M PR.* Xp (ceil 0)) (PR.*-comm (Xp (ceil 0)) M)))))
-  dual-same (suc i′) i<m = Q.K.trans (pull i i) (Q.K.trans (Q.K.*-congˡ {minv} (tr-pos i i (NP.<⇒≤ i<m)))
-    (Q.frac-eq (PR.trans (PR.*-congʳ (PR.*-congˡ {PR.1#} (PR.*-congˡ {Xp (ceil i)} tr)))
-      (unit-l (Xp (ceil i) PR.* (M PR.* f)) (M PR.* (Xp (ceil i) PR.* f))
-        (solve 3 (λ p M g → p :* (M :* g) := M :* (p :* g)) PR.refl (Xp (ceil i)) M f)))))
-    where
-    i = suc i′
-    tr : TrR (mu^ (i + (m ∸ i)) 1v) ≈ₚ M PR.* f
-    tr = PR.trans (TrR-cong (R.reflexive (P.cong (λ t → mu^ t 1v) (NP.m+[n∸m]≡n (NP.<⇒≤ i<m)))))
-      (PR.trans (trace-R (mu^ m 1v)) (PR.trans (×-cong′ m y-pow-m) (×-1 m f)))
+  dual-same = G.dual-same
 
   dual-other : ∀ i j → i < m → j < m → i ≢ j → Tr (b i *ᶠ b# j) Q.≈ᶠ Q.0ᶠ
-  dual-other i zero i<m _ i≢j = Q.K.trans (pull i 0) (Q.K.trans (Q.K.*-congˡ {minv} (tr-0 i))
-    (vanish (Xp-nz (ceil i)) (PR.trans (PR.*-congˡ {Xp (ceil 0)} (TrR-vanish i (y-pow-zero i (NP.n≢0⇒n>0 i≢j) i<m))) (PR.zeroʳ (Xp (ceil 0))))))
-  dual-other i (suc j′) i<m j<m i≢j = Q.K.trans (pull i j) (Q.K.trans (Q.K.*-congˡ {minv} (tr-pos i j (NP.<⇒≤ j<m)))
-    (vanish (D1.integralₚ (Xp-nz (ceil i)) f-nz) (PR.trans (PR.*-congˡ {Xp (ceil j)} (TrR-vanish k (w0 (NP.<-cmp i j)))) (PR.zeroʳ (Xp (ceil j))))))
-    where
-    j = suc j′
-    k = i + (m ∸ j)
-    0<m∸j : 0 < m ∸ j
-    0<m∸j = NP.m<n⇒0<n∸m j<m
-    w0 : _ → mu^ k 1v zero ≈ₚ []
-    w0 (tri< i<j _ _) = y-pow-zero k (NP.<-≤-trans 0<m∸j (NP.m≤n+m (m ∸ j) i))
-      (P.subst (k <_) (NP.m+[n∸m]≡n (NP.<⇒≤ j<m)) (NP.+-monoˡ-< (m ∸ j) i<j))
-    w0 (tri≈ _ i≡j _) = ⊥-elim (i≢j i≡j)
-    w0 (tri> _ _ j<i) = PR.trans (PR.reflexive (P.cong (λ t → mu^ t 1v zero) eq))
-        (y-pow-high r (NP.m<n⇒0<n∸m j<i) (NP.≤-<-trans (NP.m∸n≤m i j) i<m))
-      where
-      r = i ∸ j
-      eq : k ≡ m + r
-      eq = P.trans (P.cong (_+ (m ∸ j)) (P.sym (NP.m+[n∸m]≡n (NP.<⇒≤ j<i))))
-        (P.trans (NP.+-assoc j r (m ∸ j)) (P.trans (P.cong (j +_) (NP.+-comm r (m ∸ j)))
-        (P.trans (P.sym (NP.+-assoc j (m ∸ j) r)) (P.cong (_+ r) (NP.m+[n∸m]≡n (NP.<⇒≤ j<m))))))
+  dual-other = G.dual-other
