@@ -2,7 +2,10 @@
 -- The coordinate ring of y^m = f(x) has no zero divisors when f is not an l-th power times a constant for any
 -- prime l ∣ m (`Curves.CompositeRank.Primitive`).  No coprimality of m and d.
 --
--- Result.
+-- Results.
+--   `conj-eq`          h·h* = N h in R, where N h = det of the norm matrix of h (`norm`) and h* = Σ_l y^l·adj(M)_{l0}
+--                      (`conj`), from (r·M)·adj M = det M·r for the row r = (y^j) (`Curves.RowNullDet.row-adj`);
+--   `norm-nonzero`     h ≠ 0 ⇒ N h ≠ 0 (`CompositeRank.at-point`), for primitive f;
 --   `no-zero-divisor`  in R = F[x][y]/(y^m − f) (`Curves.SuperellipticRing`), h·w = 0 and h ≠ 0 imply w = 0.
 --
 -- Proof. Let M be the norm matrix of h = Σ h_i y^i over F[x] (`Curves.NormMatrix.M`, F₁ = 1, F₂ = f), and map it
@@ -41,6 +44,7 @@ open import Data.Product.Base using (Σ; _,_)
 open import Data.Fin.Base using (toℕ; fromℕ; fromℕ<; inject₁)
 open import Data.Fin.Properties using (_≟_; toℕ<n; fromℕ<-toℕ; fromℕ≢inject₁; inject₁-injective; toℕ-inject₁)
 open import Data.Empty using (⊥-elim)
+open import Data.Product.Base using (proj₁; proj₂)
 open import Data.List.Base using ([])
 open import Relation.Nullary using (¬_; yes; no)
 import Relation.Binary.PropositionalEquality as P
@@ -48,6 +52,10 @@ import Curves.OddPlace {N} isField inverse nontrivial as OP
 import Curves.CompositeRank {N} isField inverse nontrivial as CR
 import Curves.PolynomialDegree Ring OP.dom as D1
 open import Matrix.Determinant polyRing using (det)
+open import Matrix.Adjugate R using (adj)
+open import Algebra.Polynomial.DegreeBound isField using (vanish)
+import Curves.NormMatrix R as NR
+import Curves.NormMatrix polyRing as NP′
 
 private
   m : ℕ
@@ -119,8 +127,6 @@ private
   mu^-e (suc n) (Fin.suc j) q c =
     PR.trans (mu-cong (mu^-e n (inject₁ j) (P.trans (toℕ-inject₁ j) (NP.suc-injective q))) c) (mu-e j c)
 
-  import Curves.NormMatrix R as NR
-  import Curves.NormMatrix polyRing as NP′
 
   pw-y : ∀ k → NR.pw y k ≋ mu^ k 1v
   pw-y zero = R.refl
@@ -146,64 +152,122 @@ private
 ------------------------------------------------------------------------
 -- No zero divisors.
 
+private
+  module _ (h : V) where
+    U : ℕ → P
+    U i with i NP.<? m
+    ... | yes p = h (fromℕ< p)
+    ... | no _ = []
+
+    U-at : ∀ j → U (toℕ j) ≈ₚ h j
+    U-at j with toℕ j NP.<? m
+    ... | yes p = PR.reflexive (P.cong h (fromℕ<-toℕ j p))
+    ... | no ¬p = ⊥-elim (¬p (toℕ<n j))
+
+    -- Σ_i ι(h_i)·y^i = h.
+    h-sum : NR.ΣN m (λ i → act (ι (U i)) (NR.pw y i)) ≋ h
+    h-sum c = PR.trans (PR.sym (NR.sum-ΣN m (λ i → act (ι (U i)) (NR.pw y i)) c))
+      (PR.trans (sumR-coord {m} (λ j → act (ι (U (toℕ j))) (NR.pw y (toℕ j))) c)
+      (PR.trans (sumP-cong {m} (λ j → act (ι (U (toℕ j))) (NR.pw y (toℕ j)) c) (λ j → h j *ₚ mu^ (toℕ j) 1v c) (λ j → PR.trans (act-ι (U (toℕ j)) (NR.pw y (toℕ j)) c)
+                   (PR.*-cong (U-at j) (pw-y (toℕ j) c))))
+      (PR.sym (expand h c))))
+
+    Mp = NP′.M {m} U (const 𝟙) f
+    MR = NR.M {m} (λ i → ι (U i)) (ι (const 𝟙)) (ι f)
+
+    F₂≈ : ι f ≋ act (ι (const 𝟙)) (NR.pw y m)
+    F₂≈ c = PR.sym (PR.trans (act-ι (const 𝟙) (NR.pw y m) c) (PR.trans (PR.*-identityˡ _) (y^m c)))
+
+    module _ (w : V) (hw : act h w ≋ 0v) where
+      r : Fin m → V
+      r j = act (NR.pw y (toℕ j)) w
+
+      col : ∀ l → sumR (λ j → act (r j) (MR j l)) R.≈ R.0#
+      col l = R.trans (sum-cong {m} (λ j → R.trans (R.*-congʳ {MR j l} (R.*-comm (NR.pw y (toℕ j)) w))
+                                               (R.*-assoc w (NR.pw y (toℕ j)) (MR j l))))
+              (R.trans (R.sym (R-distribˡ-sum {m} w (λ j → act (NR.pw y (toℕ j)) (MR j l))))
+              (R.trans (R.*-congˡ {w} (NR.null-row {m} (λ i → ι (U i)) (ι (const 𝟙)) (ι f) y l F₂≈))
+              (R.trans (R.*-congˡ {w} (R.*-congˡ {Xl} h-sum))
+              (R.trans (R.*-comm w (act Xl h)) (R.trans (R.*-assoc Xl h w) (R.trans (R.*-congˡ {Xl} hw) (R.zeroʳ Xl)))))))
+        where
+        open import Algebra.Properties.CommutativeMonoid.Sum R.+-commutativeMonoid using () renaming (sum-cong-≋ to sum-cong)
+        Xl = act (ι (const 𝟙)) (NR.pw y (toℕ l))
+
+      det-kills : act (ι (det Mp)) w ≋ 0v
+      det-kills = R.trans (R.*-comm (ι (det Mp)) w) (R.trans (R.*-congʳ {ι (det Mp)} (R.sym (R.*-identityˡ w)))
+                    (R.trans (R.*-congˡ {r Fin.zero} (NH.det-M-hom {m} U (const 𝟙) f)) (RN.row-null MR r col Fin.zero)))
+        where
+        import Curves.NormMatrixHom polyRing R ι ι-hom as NH
+        import Curves.RowNullDet R as RN
+
+      coord : ∀ c → det Mp *ₚ w c ≈ₚ []
+      coord c = PR.trans (PR.sym (act-ι (det Mp) w c)) (det-kills c)
+
+
+------------------------------------------------------------------------
+-- The norm and the conjugate.
+
+-- N h = det of the norm matrix of h over F[x].
+norm : V → P
+norm h = det (Mp h)
+
+-- h* = Σ_l y^l·adj(M)_{l0}, computed in R.
+conj : V → V
+conj h = sumR (λ (l : Fin m) → act (NR.pw y (toℕ l)) (adj (MR h) l Fin.zero))
+
+-- h·h* = N h.
+conj-eq : ∀ h → act h (conj h) ≋ ι (norm h)
+conj-eq h = R.trans (R-distribˡ-sum {m} h (λ l → act (NR.pw y (toℕ l)) (col0 l)))
+  (R.trans (sum-cong {m} step)
+  (R.trans (RN.row-adj (MR h) row Fin.zero)
+  (R.trans (R.*-identityˡ _) (R.sym (NH.det-M-hom {m} (U h) (const 𝟙) f)))))
+  where
+  import Curves.NormMatrixHom polyRing R ι ι-hom as NH
+  import Curves.RowNullDet R as RN
+  open import Algebra.Properties.CommutativeMonoid.Sum R.+-commutativeMonoid using () renaming (sum-cong-≋ to sum-cong)
+  col0 : Fin m → V
+  col0 l = adj (MR h) l Fin.zero
+  row : Fin m → V
+  row j = NR.pw y (toℕ j)
+  step : ∀ l → act h (act (row l) (col0 l)) R.≈ act (sumR (λ j → act (row j) (MR h j l))) (col0 l)
+  step l = R.trans (R.sym (R.*-assoc h (row l) (col0 l))) (R.*-congʳ {col0 l}
+    (R.trans (R.*-comm h (row l)) (R.trans (R.*-congʳ {h} (R.sym one))
+    (R.sym (R.trans (NR.null-row {m} (λ i → ι (U h i)) (ι (const 𝟙)) (ι f) y l (F₂≈ h)) (R.*-congˡ {Xl} (h-sum h)))))))
+    where
+    Xl = act (ι (const 𝟙)) (row l)
+    one : Xl R.≈ row l
+    one c = PR.trans (act-ι (const 𝟙) (row l) c) (PR.*-identityˡ (row l c))
+
+-- f = x^d + f₀ has degree d.
+f-degree : D1.Degree f d
+f-degree = D1.degree-at lead high
+  where
+  module F = CommutativeRing Ring
+  shd : ∀ i → coeff (sh d (const 𝟙)) (d ℕ.+ i) ≡ coeff (const 𝟙) i
+  shd = sh-coeff d (const 𝟙)
+  fsplit : ∀ n → coeff f n ≡ coeff (sh d (const 𝟙)) n ⊕ coeff f₀ n
+  fsplit n = coeff-+ (sh d (const 𝟙)) f₀ n
+  lead : coeff f d ≢ 𝟘
+  lead z = nontrivial (P.trans (P.sym (F.+-identityʳ 𝟙)) (P.trans (P.cong₂ _⊕_ (P.trans (P.sym (shd 0)) (P.cong (coeff (sh d (const 𝟙))) (NP.+-identityʳ d)))
+    (P.sym (vanish f₀-below d NP.≤-refl))) (P.trans (P.sym (fsplit d)) z)))
+  high : ∀ n → d < n → coeff f n ≡ 𝟘
+  high n lt = P.trans (fsplit n) (P.trans (P.cong₂ _⊕_ hi (vanish f₀-below n (NP.<⇒≤ lt))) (F.+-identityʳ 𝟘))
+    where
+    hi : coeff (sh d (const 𝟙)) n ≡ 𝟘
+    hi = P.subst (λ n → coeff (sh d (const 𝟙)) n ≡ 𝟘) (P.trans (NP.+-suc d (proj₁ ex)) (proj₂ ex)) (shd (suc (proj₁ ex)))
+      where ex = NP.m≤n⇒∃[o]m+o≡n lt
+
 module _ {d′} (df : D1.Degree f d′) (prim : CR.Primitive m f) where
 
-  private
-    module _ (h : V) where
-      U : ℕ → P
-      U i with i NP.<? m
-      ... | yes p = h (fromℕ< p)
-      ... | no _ = []
-
-      U-at : ∀ j → U (toℕ j) ≈ₚ h j
-      U-at j with toℕ j NP.<? m
-      ... | yes p = PR.reflexive (P.cong h (fromℕ<-toℕ j p))
-      ... | no ¬p = ⊥-elim (¬p (toℕ<n j))
-
-      -- Σ_i ι(h_i)·y^i = h.
-      h-sum : NR.ΣN m (λ i → act (ι (U i)) (NR.pw y i)) ≋ h
-      h-sum c = PR.trans (PR.sym (NR.sum-ΣN m (λ i → act (ι (U i)) (NR.pw y i)) c))
-        (PR.trans (sumR-coord {m} (λ j → act (ι (U (toℕ j))) (NR.pw y (toℕ j))) c)
-        (PR.trans (sumP-cong {m} (λ j → act (ι (U (toℕ j))) (NR.pw y (toℕ j)) c) (λ j → h j *ₚ mu^ (toℕ j) 1v c) (λ j → PR.trans (act-ι (U (toℕ j)) (NR.pw y (toℕ j)) c)
-                     (PR.*-cong (U-at j) (pw-y (toℕ j) c))))
-        (PR.sym (expand h c))))
-
-      Mp = NP′.M {m} U (const 𝟙) f
-      MR = NR.M {m} (λ i → ι (U i)) (ι (const 𝟙)) (ι f)
-
-      F₂≈ : ι f ≋ act (ι (const 𝟙)) (NR.pw y m)
-      F₂≈ c = PR.sym (PR.trans (act-ι (const 𝟙) (NR.pw y m) c) (PR.trans (PR.*-identityˡ _) (y^m c)))
-
-      module _ (w : V) (hw : act h w ≋ 0v) where
-        r : Fin m → V
-        r j = act (NR.pw y (toℕ j)) w
-
-        col : ∀ l → sumR (λ j → act (r j) (MR j l)) R.≈ R.0#
-        col l = R.trans (sum-cong {m} (λ j → R.trans (R.*-congʳ {MR j l} (R.*-comm (NR.pw y (toℕ j)) w))
-                                                 (R.*-assoc w (NR.pw y (toℕ j)) (MR j l))))
-                (R.trans (R.sym (R-distribˡ-sum {m} w (λ j → act (NR.pw y (toℕ j)) (MR j l))))
-                (R.trans (R.*-congˡ {w} (NR.null-row {m} (λ i → ι (U i)) (ι (const 𝟙)) (ι f) y l F₂≈))
-                (R.trans (R.*-congˡ {w} (R.*-congˡ {Xl} h-sum))
-                (R.trans (R.*-comm w (act Xl h)) (R.trans (R.*-assoc Xl h w) (R.trans (R.*-congˡ {Xl} hw) (R.zeroʳ Xl)))))))
-          where
-          open import Algebra.Properties.CommutativeMonoid.Sum R.+-commutativeMonoid using () renaming (sum-cong-≋ to sum-cong)
-          Xl = act (ι (const 𝟙)) (NR.pw y (toℕ l))
-
-        det-kills : act (ι (det Mp)) w ≋ 0v
-        det-kills = R.trans (R.*-comm (ι (det Mp)) w) (R.trans (R.*-congʳ {ι (det Mp)} (R.sym (R.*-identityˡ w)))
-                      (R.trans (R.*-congˡ {r Fin.zero} (NH.det-M-hom {m} U (const 𝟙) f)) (RN.row-null MR r col Fin.zero)))
-          where
-          import Curves.NormMatrixHom polyRing R ι ι-hom as NH
-          import Curves.RowNullDet R as RN
-
-        coord : ∀ c → det Mp *ₚ w c ≈ₚ []
-        coord c = PR.trans (PR.sym (act-ι (det Mp) w c)) (det-kills c)
+  -- h ≠ 0 ⇒ N h ≠ 0.
+  norm-nonzero : ∀ h → ¬ (h ≋ 0v) → ¬ (norm h ≈ₚ [])
+  norm-nonzero h nh z = nh (λ j → PR.trans (PR.sym (U-at h j))
+          (CR.at-point m′ f df prim (U h) 𝟙 nontrivial f PR.refl z (toℕ j) (toℕ<n j)))
 
   no-zero-divisor : ∀ h w → act h w ≋ 0v → ¬ (h ≋ 0v) → w ≋ 0v
   no-zero-divisor h w hw nh c with D1.decZero (det (Mp h)) | D1.decZero (w c)
   ... | _ | yes z = z
-  ... | yes z | no _ = ⊥-elim (nh (λ j → PR.trans (PR.sym (U-at h j))
-          (CR.at-point m′ f df prim (U h) 𝟙 nontrivial f PR.refl z (toℕ j) (toℕ<n j))))
+  ... | yes z | no _ = ⊥-elim (norm-nonzero h nh z)
   ... | no nz | no nw = ⊥-elim (D1.integralₚ nz nw (coord h w hw c))
 
   -- The norm N(h) = det M_h ∈ F[x] of h = Σ h_i y^i (`Norm`), and h·h* = N(h) with h* = (r·adj M_h)_0 for the row

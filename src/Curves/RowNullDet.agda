@@ -4,6 +4,7 @@
 -- Result (`row-null`).  Over a commutative ring, if Σ_j r_j A_jl = 0 for every l, then r_k · det A = 0 for every k.
 -- Proof: r_k det A = Σ_j r_j (A·adj A)_jk (`Matrix.Adjugate.adjugate-diagonal`, `adjugate-off`)
 --        = Σ_l (Σ_j r_j A_jl) adj_lk = 0.
+-- `row-adj` is the identity behind it: Σ_l (r·A)_l adj(A)_lk = r_k · det A.
 -- `Curves.NormMatrix.det-zero` is the case r_0 = 1. `row-eigen`: r·A = g·r implies g·(r·adj A)_k = r_k·det A.
 -- Reference: S. Lang, Algebra, GTM 211, Ch. XIII, §4, Proposition 4.16 (A · adj A = det A · I).
 open import Algebra.Bundles using (CommutativeRing)
@@ -46,8 +47,11 @@ row-adj {n} A r k = begin
 
 row-null : ∀ {n} (A : Matrix n n) (r : Fin n → Carrier) → (∀ l → sum (λ j → r j * A j l) ≈ 0#) →
            ∀ k → r k * det A ≈ 0#
-row-null {n} A r col k = trans (sym (row-adj A r k))
-  (trans (sum-cong-≋ {n} (λ l → trans (*-congʳ (col l)) (zeroˡ _))) (sum-replicate-zero n))
+row-null {n} A r col k = begin
+  r k * det A                                        ≈⟨ sym (row-adj A r k) ⟩
+  sum (λ l → sum (λ j → r j * A j l) * adj A l k)    ≈⟨ sum-cong-≋ {n} (λ l → trans (*-congʳ (col l)) (zeroˡ _)) ⟩
+  sum {n} (λ _ → 0#)                                 ≈⟨ sum-replicate-zero n ⟩
+  0#                                                 ∎
 
 -- A row eigenvector: if r·A = g·r then g·(r·adj A)_k = r_k·det A.
 -- For the norm matrix of g this is g·g* = N(g), with g* = (r·adj A)_0 (`Curves.SuperellipticDomain.norm`).
