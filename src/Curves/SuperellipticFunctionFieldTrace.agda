@@ -1,8 +1,9 @@
 {-# OPTIONS --safe --without-K #-}
 -- The trace of the function field K of y^m = f(x) over k(x).
 --
--- k(x) is the fraction field of F[x] (`Curves.SuperellipticFunctionFieldFraction` over F[x], with the zero pole
--- order), K that of R = F[x]^m (`Curves.SuperellipticFunctionField`).  For a/b ∈ K put
+-- k(x) is the fraction field of F[x] (`Curves.SuperellipticFunctionFieldFraction` over F[x] with the degree as pole
+-- order, `Curves.PolynomialDegreeValuation`, so `Q.ord` is ord∞ (a/b) = deg b − deg a),
+-- K that of R = F[x]^m (`Curves.SuperellipticFunctionField`).  For a/b ∈ K put
 --     Tr (a/b) = TrR (a·b*) / N b,
 -- with TrR the trace of R over F[x] (`Curves.SuperellipticTraceRing`), N b ≠ 0 the norm and b* the conjugate,
 -- b·b* = N b (`Curves.SuperellipticDomain.conj-eq`).
@@ -12,7 +13,9 @@
 --   `Tr-cong`   Tr is well defined on K;
 --   `Tr-+`      Tr (z + w) = Tr z + Tr w;
 --   `Tr-scale`  Tr (s·z) = s·Tr z for s ∈ k(x), embedded in K by `emb`;
---   `Tr-ι`      Tr (v/1) = TrR v / 1.
+--   `Tr-ι`      Tr (v/1) = TrR v / 1;
+--   `ν-ι`       ν (ι p) = deg p · m for p ≠ 0, ν the pole order of R (`Curves.TwoMapSuperelliptic`);
+--   `ord-emb`   ord (emb s) = m · ord∞ s for s ≠ 0: P∞ has ramification index m over x = ∞.
 -- gcd(m, d) = 1 makes f primitive (`Curves.CoprimePrimitive`), which gives N b ≠ 0.
 --
 -- Reference: H. Stichtenoth, Algebraic Function Fields and Codes, 2nd ed., GTM 254, Def. 3.6.1 (trace of a
@@ -45,7 +48,7 @@ import Curves.SuperellipticFunctionFieldFraction
 open import Curves.SuperellipticRing isField inverse nontrivial m′ d d>0 f₀ f₀-below
   using (P; V; _≋_; 0v; 1v; _•_; act; act-congˡ; act-comm; act-linear; act-one; R; f; Linear; mu^; sumP-cong)
 open import Curves.SuperellipticFunctionField isField inverse nontrivial m′ d d>0 cop f₀ f₀-below
-  using (Frac; _/_[_]; num; den; den≉0; _≈ᶠ_; _+ᶠ_; _*ᶠ_; dec-zeroₚ)
+  using (Frac; _/_[_]; num; den; den≉0; _≈ᶠ_; _+ᶠ_; _*ᶠ_; dec-zeroₚ; ord)
   renaming (ι to ιK)
 open import Curves.SuperellipticDomain isField inverse nontrivial m′ d d>0 f₀ f₀-below
   using (norm; conj; conj-eq; norm-nonzero; f-degree; ι-hom) renaming (ι to ιR)
@@ -55,7 +58,20 @@ import Curves.OddPlace {N} isField inverse nontrivial as OP
 open import Algebra.Polynomial.Base isField using (Ring; at)
 import Curves.PolynomialDegree Ring OP.dom as D1
 import Curves.CoprimePrimitive {N} isField inverse nontrivial as CP
-open import Data.Fin.Base using (zero; toℕ)
+open import Data.Fin.Base using (zero; suc; toℕ)
+open import Data.Nat.Base using (_*_; _≤_)
+import Data.Nat.Properties as NP
+open import Data.Integer.Base as ℤ using (+_)
+import Data.Integer.Properties as ℤP
+open import Data.Integer.Solver using (module +-*-Solver)
+open import Data.Product.Base using (_,_)
+open import Data.Empty using (⊥-elim)
+open import Algebra.Polynomial.Base isField using (coeff)
+open import Data.Fin.Properties using (_≟_)
+open import Algebra.Polynomial.Degree isField _≟_ using (leading; above)
+open import Curves.PolynomialDegreeValuation isField inverse using (degreeValuation; deg; has-degree)
+import Curves.TwoMapSuperelliptic as SS
+open SS isField inverse nontrivial m′ d d>0 cop f₀ f₀-below using (ν-monomial; ν-attained) renaming (ν to νK)
 open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 open import Polynomial.IntegerSolver R using (solve; _:=_; _:+_; _:*_)
 
@@ -72,12 +88,8 @@ private
   one≢0 : ¬ (const 𝟙 ≈ₚ [])
   one≢0 z = nontrivial (at z 0)
 
-  triv : Valuation polyRing
-  triv = record { ν = λ _ → 0 ; ν-cong = λ _ → P.refl ; *-nonzero = D1.integralₚ ; ν-* = λ _ _ → P.refl
-                ; +-strict = λ _ _ () }
-
--- k(x), the fraction field of F[x].
-module Q = Curves.SuperellipticFunctionFieldFraction polyRing triv dec-zeroₚ one≢0
+-- k(x), the fraction field of F[x], with ord∞ = `Q.ord`.
+module Q = Curves.SuperellipticFunctionFieldFraction polyRing degreeValuation dec-zeroₚ one≢0
 
 ------------------------------------------------------------------------
 -- The ring trace and multiplication by F[x].
@@ -161,3 +173,26 @@ Tr-scale (p Q./ q [ nq ]) (a / b [ nb ]) = Q.K.trans
 Tr-ι : ∀ v → Tr (ιK v) Q.≈ᶠ Q.ι (TrR v)
 Tr-ι v = Q.K.trans (Tr-rep v 1v (den≉0 (ιK v)) 1v PR.1# one≢0 (R.trans (act-one 1v) (R.sym H.1#-homo)))
   (Q.frac-eq (PR.*-congʳ (TrR-cong (act-one v))))
+
+------------------------------------------------------------------------
+-- Orders at infinity: ord_K (emb s) = m · ord∞ s.
+
+ν-ι : ∀ p → ¬ (p ≈ₚ []) → νK (ιR p) ≡ deg p * m
+ν-ι p np = NP.≤-antisym upper lower
+  where
+  D = has-degree p np
+  c0 : ∀ a → coeff (ιR p zero) a ≡ coeff p a
+  c0 a = at (PR.*-identityʳ p) a
+  lower : deg p * m ≤ νK (ιR p)
+  lower = ν-monomial (ιR p) zero (deg p) (λ z → leading D (P.trans (P.sym (c0 (deg p))) z))
+  upper : νK (ιR p) ≤ deg p * m
+  upper with ν-attained (ιR p) (ιR-nz np)
+  ... | zero , a , h , eq = P.subst (_≤ deg p * m) (P.sym eq)
+          (NP.*-monoˡ-≤ m (NP.≮⇒≥ λ lt → h (P.trans (c0 a) (above D a lt))))
+  ... | suc j , a , h , eq = ⊥-elim (h (at (PR.zeroʳ p) a))
+
+ord-emb : ∀ s → Q.NonZero s → ord (emb s) ≡ + m ℤ.* Q.ord s
+ord-emb s ns = P.trans (P.cong₂ (λ a b → + a ℤ.- + b) (ν-ι (Q.den s) (Q.den≉0 s)) (ν-ι (Q.num s) ns))
+  (P.trans (P.cong₂ ℤ._-_ (ℤP.pos-* (deg (Q.den s)) m) (ℤP.pos-* (deg (Q.num s)) m))
+    (S.solve 3 (λ k a b → a S.:* k S.:- b S.:* k S.:= k S.:* (a S.:- b)) P.refl (+ m) (+ deg (Q.den s)) (+ deg (Q.num s))))
+  where module S = +-*-Solver
