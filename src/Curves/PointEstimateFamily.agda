@@ -57,8 +57,9 @@ module _ (f₀ : Poly) (f₀-below : Below f₀ d) (I : ℕ → ℕ) (I≤1 : �
 
   -- The j-th curve y^m = f j(x) over the j-th field.
   private
-   module SB (j : ℕ) = Curves.TwoMapSuperellipticBound (EF.Tr.isField j) (EF.Tr.inverse j) (EF.Tr.nontrivial j)
-    m′ d d>0 cop (P.f j) (P.f-below j)
+   module SB (j : ℕ) where
+    open Curves.TwoMapSuperellipticBound (EF.Tr.isField j) (EF.Tr.inverse j) (EF.Tr.nontrivial j)
+      m′ d d>0 cop (P.f j) (P.f-below j) public using (g; affine)
 
   private
    module PD (j : ℕ) = Curves.PointEstimateDeltaOne {N = EF.Nj j} (EF.Tr.isField j) (EF.Tr.inverse j)
