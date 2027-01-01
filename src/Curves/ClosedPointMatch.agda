@@ -44,7 +44,7 @@ module Horner (e : ℕ) (i : Fin (q ^ suc e)) (I : Irreducible (monicAt (suc e) 
   module FB = CP.Fiber e i I
 
   red-evalK : ∀ a → A.red a ≡ FB.evalK a
-  red-evalK [] = refl
+  red-evalK [] = A.red-zero
   red-evalK (a ∷ as) = trans (A.red-cong (cons-decompose a as))
     (trans (A.red-+ (const a) (X *ₚ as))
-      (cong (A.Kp._+K_ (A.Kp.embed a)) (trans (A.red-* X as) (cong₂ A.Kp._*K_ refl (red-evalK as)))))
+      (cong₂ A.Kp._+K_ (A.red-encode (const a)) (trans (A.red-* X as) (cong₂ A.Kp._*K_ (A.red-encode X) (red-evalK as)))))

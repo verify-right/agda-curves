@@ -107,6 +107,10 @@ module At (p : List (Fin q)) (e : ℕ) (I : Base.Irreducible p e) where
     red-neg a = trans (cong Kp.encode (nu-neg a))
       (cong (λ z → Kp.encode (MQ.-ₖ_ f-degree z)) (sym (Inverse.strictlyInverseˡ Kp.enumerate (nu a))))
 
+    -- red a is the encoded remainder of a modulo p.
+    red-encode : ∀ a → red a ≡ Kp.encode (norm f-degree a)
+    red-encode a = refl
+
     red-zero : red [] ≡ Kp.0K
     red-zero = refl
 

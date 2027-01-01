@@ -9,7 +9,7 @@
 --   `dec-D`    so πʲR-membership is decidable (`Curves.PolynomialDivision.dec∣`);
 --   `dec0`     a = 0 is decidable;
 --   `Bound.bound`  for p irreducible (`MonogenicField.Irreducible`, as in `FiniteFieldTower`), f primitive (`Curves.CompositeRank.Primitive`) and e ∉ πR: every g ≠ 0 has
---              g·g* = πᵏ·u with e·u ∉ πR. Here g·g* = N(g) ≠ 0 (`SuperellipticDomain.norm`, `N-nonzero`),
+--              g·g* = πᵏ·u with e·u ∉ πR. Here g·g* = N(g) ≠ 0 (`SuperellipticDomain.norm-conj`, `N-nonzero`),
 --              N(g) = pᵏ·q with p ∤ q (`valuation`, k ≤ deg N(g)), u = q, and p ∣ q·e_c gives p ∣ e_c (Euclid).
 -- No assumption on p beyond p ≠ 0. Reference: R is free over F[x] with basis 1, y, …, y^{m−1}, so
 -- R/πʲR = (F[x]/pʲ)^m; S. Lang, Algebra, GTM 211, Ch. III, §4 (free modules).
@@ -112,7 +112,7 @@ module At (p : P) (p≠0 : ¬ p ≈ₚ []) where
   module Bound {e′} (I : MF.Irreducible p e′)
                {d′} (df : D1.Degree f d′) (prim : CR.Primitive (suc m′) f) where
 
-    open import Curves.SuperellipticDomain isField inverse nontrivial m′ d d>0 f₀ f₀-below using (norm; N-nonzero) renaming (Norm to Nm)
+    open import Curves.SuperellipticDomain isField inverse nontrivial m′ d d>0 f₀ f₀-below using (norm-conj; N-nonzero) renaming (Norm to Nm)
     open import Curves.IdempotentPlaceOrder R π cancel using (search)
 
     private
@@ -168,4 +168,4 @@ module At (p : P) (p≠0 : ¬ p ≈ₚ []) where
 
     bound : (e : V) → ¬ D 1 e → ∀ g → ¬ g ≋ 0v →
             Σ ℕ λ c → Σ V λ g* → Σ V λ u → (act g g* ≋ act (π^ c) u) × ¬ D 1 (act e u)
-    bound e e∉ g g≠0 = bound′ e e∉ g (Nm df prim g) (norm df prim g) (valuation (Nm df prim g) (N-nonzero df prim g g≠0))
+    bound e e∉ g g≠0 = bound′ e e∉ g (Nm df prim g) (norm-conj df prim g) (valuation (Nm df prim g) (N-nonzero df prim g g≠0))

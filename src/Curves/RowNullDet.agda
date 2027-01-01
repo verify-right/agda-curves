@@ -54,7 +54,7 @@ row-null {n} A r col k = begin
   0#                                                 ∎
 
 -- A row eigenvector: if r·A = g·r then g·(r·adj A)_k = r_k·det A.
--- For the norm matrix of g this is g·g* = N(g), with g* = (r·adj A)_0 (`Curves.SuperellipticDomain.norm`).
+-- For the norm matrix of g this is g·g* = N(g), with g* = (r·adj A)_0 (`Curves.SuperellipticDomain.norm-conj`).
 row-eigen : ∀ {n} (A : Matrix n n) (r : Fin n → Carrier) g → (∀ l → sum (λ j → r j * A j l) ≈ g * r l) →
             ∀ k → g * sum (λ l → r l * adj A l k) ≈ r k * det A
 row-eigen {n} A r g col k = trans (*-distribˡ-sum {n} g (λ l → r l * adj A l k))

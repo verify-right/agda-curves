@@ -275,23 +275,8 @@ module _ {d′} (df : D1.Degree f d′) (prim : CR.Primitive m f) where
   Norm : V → P
   Norm h = det (Mp h)
 
-  norm : ∀ h → Σ V λ h* → act h h* ≋ ι (Norm h)
-  norm h = sumR (λ l → act (ys l) (adj MRh l Fin.zero)) , eq
-    where
-    open import Matrix.Adjugate R using (adj)
-    import Curves.NormMatrixHom polyRing R ι ι-hom as NH
-    import Curves.RowNullDet R as RN
-    open import Matrix.Determinant R using () renaming (det to detR)
-    MRh = MR h
-    ys : Fin m → V
-    ys j = NR.pw y (toℕ j)
-    ycol : ∀ l → sumR (λ j → act (ys j) (MRh j l)) R.≈ act h (ys l)
-    ycol l = R.trans (NR.null-row {m} (λ i → ι (U h i)) (ι (const 𝟙)) (ι f) y l (F₂≈ h))
-      (R.trans (R.*-cong {act (ι (const 𝟙)) (ys l)} {ys l} (R.trans (R.*-congʳ {ys l} (λ j → PR.*-identityˡ (1v j))) (R.*-identityˡ (ys l)))
-                         (h-sum h))
-      (R.*-comm (ys l) h))
-    eq : act h (sumR (λ l → act (ys l) (adj MRh l Fin.zero))) ≋ ι (Norm h)
-    eq = R.trans (RN.row-eigen MRh ys h ycol Fin.zero) (R.trans (R.*-identityˡ (detR MRh)) (R.sym (NH.det-M-hom {m} (U h) (const 𝟙) f)))
+  norm-conj : ∀ h → Σ V λ h* → act h h* ≋ ι (Norm h)
+  norm-conj h = conj h , conj-eq h
 
   -- The norm is the norm determinant of any padding U′ of the coordinates of h.
   Norm-M : ∀ h (U′ : ℕ → P) → (∀ j → U′ (toℕ j) ≈ₚ h j) → Norm h ≈ₚ det (NP′.M {m} U′ (const 𝟙) f)

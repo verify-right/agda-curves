@@ -6,7 +6,7 @@
 --      (`Curves.IdempotentPlaceOrder.Place`, π = p·1), ν g = 0; equivalently ν g > 0 ⇒ p ∣ N(g);
 --   `Ramified.support`, `Ramified.zero-over`  at the totally ramified place over a prime p ∣ f
 --      (`Curves.RamifiedPlaceOrder`), ord g = 0; equivalently ord g > 0 ⇒ p ∣ N(g).
--- Proof. g·g* = N(g) (`Curves.SuperellipticDomain.norm`) and p ∤ N(g) makes N(g) a unit at the place: in the
+-- Proof. g·g* = N(g) (`Curves.SuperellipticDomain.norm-conj`) and p ∤ N(g) makes N(g) a unit at the place: in the
 -- idempotent case e·N(g) ∉ πR by Euclid's lemma applied coordinatewise (`Curves.IdempotentPlaceUnit.factor-order`);
 -- in the ramified case ord N(g) = m·v_p(N(g)) = 0 (`Ord-scale`), and orders add (`Ord-act`).
 -- Divisibility by p is decidable, so both contrapositives are constructive.
@@ -32,7 +32,7 @@ module Curves.SuperellipticNormSupport {N : ℕ}
 
 open import Curves.SuperellipticRing isField inverse nontrivial m′ d d>0 f₀ f₀-below
 open import Curves.SuperellipticDomain isField inverse nontrivial m′ d d>0 f₀ f₀-below
-  using (ι; act-ι; norm) renaming (Norm to Nm)
+  using (ι; act-ι; norm-conj) renaming (Norm to Nm)
 open import Algebra.Polynomial.Base isField hiding (_+_; _*_; -_; 0#; 1#; Poly)
 open import Data.Fin.Properties using (_≟_)
 open import Data.Nat.Base as ℕ using (zero)
@@ -90,8 +90,8 @@ module Idempotent (p : P) (p≠0 : ¬ p ≈ₚ []) {e′} (I : MF.Irreducible p 
     ν = Place.ν e idem prime dec-D dec0 (bound e e∉)
 
     support : ∀ g → ¬ p ∣ Nm df prim g → ν g ≡ 0
-    support g p∤ = factor-order e idem prime dec-D dec0 (bound e e∉) g (proj₁ (norm df prim g))
-      (proj₂ (norm df prim g)) (unit-part e (Nm df prim g) e∉ p∤)
+    support g p∤ = factor-order e idem prime dec-D dec0 (bound e e∉) g (proj₁ (norm-conj df prim g))
+      (proj₂ (norm-conj df prim g)) (unit-part e (Nm df prim g) e∉ p∤)
 
     zero-over : ∀ g → 0 < ν g → p ∣ Nm df prim g
     zero-over g pos = decidable-stable (PDiv.dec∣ p (Nm df prim g) p≠0) λ n → NP.<-irrefl (Eq.sym (support g n)) pos
@@ -117,8 +117,8 @@ module Ramified (Dom : DecDomain polyRing) (p : P) (p≉0 : ¬ p PR.≈ PR.0#) w
     support : ∀ g {n} → Ord n g → ¬ Div (Nm df prim g) → n ≡ 0
     support g {n} o nd = NP.m+n≡0⇒m≡0 n (Ord-unique (Ord-cong h (Ord-act o (proj₂ ex))) (unit-ord _ nd))
       where
-      g* = proj₁ (norm df prim g)
-      h = proj₂ (norm df prim g)
+      g* = proj₁ (norm-conj df prim g)
+      h = proj₂ (norm-conj df prim g)
       ng* : ¬ g* ≋ 0v
       ng* z = Ord-nonzero (unit-ord _ nd) (R.trans (R.sym h) (R.trans (R.*-congˡ {g} z) (R.zeroʳ g)))
       ex = Ord-exists g* ng*

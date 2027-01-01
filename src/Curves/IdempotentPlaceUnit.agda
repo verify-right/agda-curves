@@ -8,7 +8,7 @@
 --   `factor-order`    g·g* = u and e·u ∉ πR ⇒ ν g = 0 (ν g + ν g* = ν u = 0);
 --   `positive-order`  ν g > 0 and g·g* = u ⇒ e·u ∈ πR. Membership in πR is decidable, so the contrapositive of
 --                     `factor-order` is constructive.
--- For y^m = f(x) take g* the adjugate cofactor, u = N(g) (`Curves.SuperellipticDomain.norm`): the zeros of g lie
+-- For y^m = f(x) take g* the adjugate cofactor, u = N(g) (`Curves.SuperellipticDomain.norm-conj`): the zeros of g lie
 -- over primes dividing N(g) (`Curves.SuperellipticNormSupport`).
 -- Reference: J. Neukirch, Algebraic Number Theory, GTM 322, Ch. I, Proposition 8.2 and Ch. III, §1.
 open import Algebra.Bundles using (CommutativeRing)

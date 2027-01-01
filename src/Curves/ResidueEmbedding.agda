@@ -76,7 +76,8 @@ module Bridge {lc} (L : CommutativeRing lc 0ℓ)
     ιK k = Q.ι (dec k)
 
     ιK-red : ∀ a → ιK (A.red a) Lr.≈ evalφ a ξ
-    ιK-red a = Lr.trans (≡→≈ (cong Q.ι (dec-enc (MQ.norm f-degree a)))) (Q.ι-norm kf a)
+    ιK-red a = Lr.trans (≡→≈ (cong (λ z → Q.ι (dec z)) (A.red-encode a)))
+      (Lr.trans (≡→≈ (cong Q.ι (dec-enc (MQ.norm f-degree a)))) (Q.ι-norm kf a))
 
     ιK-+ : ∀ x y → ιK (x Kp.+K y) Lr.≈ (ιK x Lr.+ ιK y)
     ιK-+ x y = Lr.trans (≡→≈ (cong (λ z → Q.ι (dec z)) h1))
