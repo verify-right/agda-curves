@@ -323,9 +323,14 @@ private
   nonzero : ∀ v {n} → Degree (Nm v) n → ¬ (v ≋ 0v)
   nonzero v D q = leading D (at (PR.trans (Nm-cong q) (sumP-zero (term 0v) (λ j → sh-[] (toℕ j * d)))) _)
 
+  deg-product : ∀ {s p q : P} {m n} → (Σ P λ r → s ≈ₚ p *ₚ q +ₚ r × Below isField r (m + n)) →
+    Degree p m → Degree q n → Degree s (m + n)
+  deg-product (r , eq , low) D E = degree-cong (PR.sym eq) (degree-+ (degree-* D E) low)
+
   product : ∀ a b → ¬ (a ≋ 0v) → ¬ (b ≋ 0v) → Degree (Nm (act a b)) (ν a + ν b)
-  product a b a≉0 b≉0 with Nm-act a b (ν a) (ν b) (degree-below (Nm-degree a a≉0)) (degree-below (Nm-degree b b≉0))
-  ... | r , eq , low = degree-cong (PR.sym eq) (degree-+ (degree-* (Nm-degree a a≉0) (Nm-degree b b≉0)) low)
+  product a b a≉0 b≉0 = deg-product {Nm (act a b)} {Nm a} {Nm b} {ν a} {ν b}
+    (Nm-act a b (ν a) (ν b) (degree-below (Nm-degree a a≉0)) (degree-below (Nm-degree b b≉0)))
+    (Nm-degree a a≉0) (Nm-degree b b≉0)
 
 valuation : Valuation R
 valuation = record
