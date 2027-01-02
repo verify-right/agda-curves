@@ -35,12 +35,10 @@ module Curves.HasseWeilLSeries (Q : ℕ)
 
 private
   module UF = UFmod {suc Q} isFieldF inverseF 1≢0F
-  len-F : _
-  len-F = UF.length-units-odd {h} (cong suc (sym odd-F))
   R = OSF.DiscreteOrderedField.commutativeRing ℚ-field
 
 import Matrix.QuadraticLSeries isFieldF FinP._≟_ inverseF 1≢0F {suc Q} (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
-  {UF.units} UF.unitList h h>0 len-F neg m g c j m≡j+j as QLS
+  {UF.units} UF.unitList h h>0 (UF.length-units-odd {h} (cong suc (sym odd-F))) neg m g c j m≡j+j as QLS
 open import Arithmetic.IntegerTransport R using (fromℤ)
 
 Lcoeff : ℕ → ℤ
@@ -65,7 +63,7 @@ module _ (AA : ℕ → ℕ)
   (count : ∀ r → + AA r ≡ + (suc Q ^ suc r) ℤ.+ Sdiv (suc r)) where
 
   import Matrix.QuadraticPowerSumAll isFieldF FinP._≟_ inverseF 1≢0F {Q} (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
-    {UF.units} UF.unitList h h>0 len-F neg m g c j m≡j+j as PSA
+    {UF.units} UF.unitList h h>0 (UF.length-units-odd {h} (cong suc (sym odd-F))) neg m g c j m≡j+j as PSA
   import Polynomial.PowerSumRecursion R as PQ
   import Polynomial.LogDerivative R as LQ
 
