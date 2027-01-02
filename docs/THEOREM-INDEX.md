@@ -246,7 +246,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.HasseWeilLSeries` | The L-series of y² = f(x) over odd F_q from the quadratic-character coefficients `Matrix.QuadraticLSeries`; power sums from `count`: AA r = q^(r+1) + Sdiv (r+1) (`Sdiv` opaque, `Sdiv-def`). |  |
 | `Curves.HasseWeilOddFinal` | (N₁ − q − 1)² ≤ (2g)²·q for y² = X^(2g+1) + f₀, g ≥ 1, over odd prime F_q; hypotheses `count` and `X≡`. |  |
 | `Curves.HasseWeilZeroFinal` | Genus 0: y² = x + a over odd prime F_q has N₁ = q + 1 points; hypothesis `count`. |  |
-| `Curves.HasseWeilFinal` | (N₁ − q − 1)² ≤ (2g)²·q for every g, composing `HasseWeilZeroFinal` and `HasseWeilOddFinal`; hypotheses `count` and `X≡`. |  |
 | `Curves.AffineCountInvariance` | The number of solutions of an equation on pairs is invariant under a bijection of the carrier: `unique-set⇒↭`, `allFin-↭`, `count-product`. |  |
 | `Curves.ExtensionAffineCount` | `Curve.length-affine`: the affine count of y² = X^d + f₀ over a field transported along a bijection equals Σ_{x∈K} #{y : y² = f x}. |  |
 | `Curves.ExtensionAffineCountWindow` | The window count X of y² = X^d + f₀ over F_{q^(2(j+1))} plus infinity, in terms of the closed count over `Ext (k j)`; `X≡` follows from AA (k j) = countE. |  |
