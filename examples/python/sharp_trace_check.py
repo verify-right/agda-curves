@@ -2,8 +2,11 @@
 
 N_r counts points over F_{5^r} including infinity. Checks N_r = 8, 32, 104, 640, the power sums
 p_r = (q^r + 1) - N_r of L = 1 + c1 T + c2 T^2, Newton's p_1 = -c1 (so c1 = N_1 - q - 1 = 2),
-the functional equation c2 = q, and c1^2 <= (2g)^2 q.   Run: python3 sharp_trace_check.py
+the functional equation c2 = q, and c1^2 <= (2g)^2 q. Also checks Curves.ZetaHyperelliptic.zeta-rational
+modulo T^5: Z from n z_n = sum_k N_k z_{n-k} satisfies (1 - T)(1 - 5T) Z = 1 + 2T + 5T^2.
+  Run: python3 sharp_trace_check.py
 """
+from fractions import Fraction
 from itertools import product
 
 P, G = 5, 1
@@ -68,4 +71,10 @@ assert c1 == 2 and c1 == N[1] - P - 1
 assert e2 == P  # functional equation c2 = q
 assert pw[3] == e1 * pw[2] - e2 * pw[1] and pw[4] == e1 * pw[3] - e2 * pw[2]
 assert c1 * c1 <= (2 * G) ** 2 * P
+z = [Fraction(1)]
+for n in range(1, 5):
+    z.append(sum(N[k] * z[n - k] for k in range(1, n + 1)) / Fraction(n))
+at = lambda i: z[i] if i >= 0 else 0
+numerator = [at(n) - (P + 1) * at(n - 1) + P * at(n - 2) for n in range(5)]
+assert numerator == [1, c1, e2, 0, 0], numerator
 print("N =", [N[r] for r in N], "p =", [pw[r] for r in pw], "c1 =", c1, "c1^2 =", c1 * c1, "<=", 4 * G * G * P)

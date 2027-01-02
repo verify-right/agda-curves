@@ -41,9 +41,17 @@ The error terms Σ_x χ_r(f(x)) are power sums of a single polynomial L(T) of de
 
 **Final assembly.** `Curves.HasseWeilBound.hasse-weil : ∀ g f₀ → Below f₀ (suc (g+g)) → (N₁−q−1)² ≤ (2g)²·q`, with f = X^(2g+1) + f₀. For g = 0 it is `Curves.HasseWeilZeroFinal`, for g ≥ 1 `Curves.HasseWeilOddBound.bound`. Both use the point count `FiniteFieldQuadraticSumCountAll.count`; the second also uses the window comparison `HasseWeilOddBound.X≡`.
 
+## Zeta rationality
+
+Let Z(T) = exp(Σ_{r≥1} N_r Tʳ/r) over ℚ. Then Z(0) = 1 and T·Z′ = (Σ N_r Tʳ)·Z. By step 7, N_r = 1 + qʳ − p_r(L), so (1−T)(1−qT)·Z and L have the same logarithmic derivative −Σ p_r(L)Tʳ and the same constant coefficient 1. Comparing coefficients of Tⁿ determines n·z_n from z_0, …, z_{n−1}, and n can be cancelled in ℚ. Hence
+
+  (1−T)(1−qT)·Z(T) = L(T), deg L ≤ 2g, L(0) = 1, L ∈ ℤ[T].
+
+This holds for every g ≥ 0 and uses neither step 8 nor Riemann–Roch. *Agda:* `Curves.FormalExponential`, `Curves.ZetaFromPowerSums.rational`, `Curves.PointCountZeta`, `Curves.ZetaHyperelliptic` (`zeta-rational`, `L-degree`, `L-zero`). The functional equation of L is not proved.
+
 ## Example: y² = x³ − x over F₅ (g = 1)
 
-N_r = 8, 32, 104, 640 for r = 1..4. Power sums p_r = (5^r + 1) − N_r = −2, −6, 22, −14. Newton's identity p₁ = −c₁ gives c₁ = 2 = N₁ − q − 1, and c₂ = 5 = q (functional equation), so L(T) = 1 + 2T + 5T². The bound holds: c₁² = 4 ≤ 4·1²·5 = 20. Reproduce with `python3 examples/python/sharp_trace_check.py`; the script also asserts the recurrences p₃ = e₁p₂ − e₂p₁, p₄ = e₁p₃ − e₂p₂. This is a numerical regression test; there is no Agda instance of this example.
+N_r = 8, 32, 104, 640 for r = 1..4. Power sums p_r = (5^r + 1) − N_r = −2, −6, 22, −14. Newton's identity p₁ = −c₁ gives c₁ = 2 = N₁ − q − 1, and c₂ = 5 = q (functional equation), so L(T) = 1 + 2T + 5T². The bound holds: c₁² = 4 ≤ 4·1²·5 = 20. Reproduce with `python3 examples/python/sharp_trace_check.py`; the script also asserts the recurrences p₃ = e₁p₂ − e₂p₁, p₄ = e₁p₃ − e₂p₂, and (1−T)(1−5T)·Z = L modulo T⁵. This is a numerical regression test; there is no Agda instance of this example.
 
 ## Assumptions
 
