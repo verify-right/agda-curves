@@ -6,7 +6,7 @@ open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; suc; _+_)
 open import Data.Fin.Base using (Fin)
 open import Data.Product.Base using (∃)
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym)
 
 module Curves.HasseWeilLSeriesSdiv (Q : ℕ)
   {_⊕_ _⊗_ : Fin (suc Q) → Fin (suc Q) → Fin (suc Q)} {⊖_ : Fin (suc Q) → Fin (suc Q)} {𝟘 𝟙 : Fin (suc Q)}
@@ -22,4 +22,4 @@ import LinearAlgebra.FiniteFieldQuadraticSumSeries isFieldF inverseF 1≢0F h h>
 import Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg m g ((⊖ 𝟙) ^F suc m) j m≡j+j as LS
 
 Sdiv≡ : ∀ n → S.Sdiv n ≡ LS.Sdiv n
-Sdiv≡ n = refl
+Sdiv≡ n = sym (LS.Sdiv-def n)

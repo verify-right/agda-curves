@@ -46,8 +46,13 @@ open import Arithmetic.IntegerTransport R using (fromℤ)
 Lcoeff : ℕ → ℤ
 Lcoeff = QLS.Lcoeff
 
-Sdiv : ℕ → ℤ
-Sdiv = QLS.Sdiv
+-- Opaque, so that two instances are compared by their parameters and not by unfolding the sums.
+opaque
+  Sdiv : ℕ → ℤ
+  Sdiv = QLS.Sdiv
+
+  Sdiv-def : ∀ n → Sdiv n ≡ QLS.Sdiv n
+  Sdiv-def n = refl
 
 -- The coefficients over ℚ, and their normalization.
 cq : ℕ → ℚ
@@ -65,4 +70,5 @@ module _ (AA : ℕ → ℕ)
   import Polynomial.LogDerivative R as LQ
 
   power-sum : ∀ r → PQ.powerSum (LQ.series (suc m) cq) (suc r) ≡ ι ((suc Q ^ suc r + 1) ⊖ suc (AA r))
-  power-sum = PSA.ToℚQ.power-sum-all-ℚ AA count cq (λ n → fromℤ-ι (QLS.Lcoeff n))
+  power-sum = PSA.ToℚQ.power-sum-all-ℚ AA
+    (λ r → trans (count r) (cong (λ z → + (suc Q ^ suc r) ℤ.+ z) (Sdiv-def (suc r)))) cq (λ n → fromℤ-ι (QLS.Lcoeff n))
