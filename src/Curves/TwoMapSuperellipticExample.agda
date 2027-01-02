@@ -17,7 +17,7 @@ open import Data.Product.Base using (Σ; ∃; _×_; _,_; proj₁; proj₂)
 open import Data.Empty using (⊥-elim)
 open import Data.List.Base using (List; []; _∷_; length; filter; allFin; cartesianProduct)
 open import Relation.Nullary using (yes; no; Dec; ¬_)
-open import Relation.Nullary.Decidable using (from-yes; _→-dec_; ¬?)
+open import Relation.Nullary.Decidable using (from-yes; _→?_; ¬?)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; isEquivalence)
 open import Algebra.Structures using (IsCommutativeRing)
 open import Algebra.Bundles using (CommutativeRing)
@@ -135,7 +135,7 @@ isField = record
 
 private
   inverses : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙
-  inverses = from-yes (all? λ x → ¬? (x ≟ 𝟘) →-dec any? λ y → (x ⊗ y) ≟ 𝟙)
+  inverses = from-yes (all? λ x → ¬? (x ≟ 𝟘) →? any? λ y → (x ⊗ y) ≟ 𝟙)
 
   nontrivial : 𝟙 ≢ 𝟘
   nontrivial ()
