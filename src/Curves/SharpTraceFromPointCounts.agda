@@ -21,14 +21,13 @@ open import Data.Integer.Base as ℤ using (ℤ; +_; -[1+_]; _⊖_)
 import Data.Integer.Properties as ℤP
 open import Data.Product.Base using (_×_; _,_)
 open import Data.Rational.Base as ℚ using (ℚ; 1ℚ; 0ℚ)
-import Data.Rational.Properties as QP
-open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
 open import Relation.Nullary.Decidable using (yes; no)
 open import Algebra.Bundles using (CommutativeRing)
 open import Matrix.OrderedSymmetricForm using (DiscreteOrderedField)
 open import Matrix.OrderedSymmetricFormRational using (ℚ-field)
 open import Rational.IntegerEmbedding using (ι; +-homo; *-homo; -‿homo; reflect-≤; injective)
+open import Algebra.RationalAMGM using (ι-mono)
 open import Matrix.OrderedSymmetricForm using (module Facts)
 open Facts ℚ-field using (_≤?_)
 open import Matrix.SharpTraceRational using (sharp-trace-ℚ)
@@ -52,11 +51,6 @@ fromℕ-ι (suc k) = trans (cong (1ℚ ℚ.+_) (fromℕ-ι k)) (sym (+-homo (+ 1
 fromℤ-ι : ∀ z → fromℤ z ≡ ι z
 fromℤ-ι (+ k) = fromℕ-ι k
 fromℤ-ι -[1+ k ] = trans (cong ℚ.-_ (fromℕ-ι (suc k))) (sym (-‿homo (+ suc k)))
-
-ι-mono : ∀ {x y} → x ℤ.≤ y → ι x ℚ.≤ ι y
-ι-mono {x} {y} h with QP.≤-total (ι x) (ι y)
-... | inj₁ le = le
-... | inj₂ ge = QP.≤-reflexive (cong ι (ℤP.≤-antisym h (reflect-≤ {y} {x} ge)))
 
 fromℕ-^ : ∀ a k → fromℕ a ^ k ≡ fromℕ (a ℕ.^ k)
 fromℕ-^ a zero = refl

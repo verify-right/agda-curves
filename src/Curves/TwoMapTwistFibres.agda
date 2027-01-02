@@ -19,13 +19,11 @@
 -- of the m-th power map. The twist-counting setup is in E. Bombieri, Séminaire Bourbaki 1972/73, Exp. 430, §2,
 -- https://www.numdam.org/item/SB_1972-1973__15__234_0/ .
 
-open import Data.Nat.Base using (ℕ; zero; suc; _+_; _*_; _∸_; _≤_; z≤n; NonZero)
+open import Data.Nat.Base using (ℕ; zero; suc; _+_; _*_; _∸_; _≤_; NonZero)
 open import Data.Fin.Base using (Fin)
 open import Data.Fin.Properties using (_≟_)
 open import Relation.Nullary using (Dec; yes; no)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong)
-open import Data.Empty using (⊥-elim)
-open import Relation.Nullary.Negation using (¬_)
 import Data.Nat.Properties as NP
 open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; ∑-comm; ∑-distrib-+; sum-cong-≗)
 open import Algebra.Properties.Semiring.Sum NP.+-*-semiring using (*-distribʳ-sum)
@@ -34,21 +32,8 @@ open import Curves.TwoMapTwistSlack using (sum-const; sum-mono; sum-single)
 module Curves.TwoMapTwistFibres where
 
 -- The indicator 1 or 0 of a decidable proposition.
-dec-ℕ : ∀ {A : Set} → Dec A → ℕ
-dec-ℕ (yes _) = 1
-dec-ℕ (no _) = 0
-
-dec-yes : ∀ {A : Set} (d : Dec A) → A → dec-ℕ d ≡ 1
-dec-yes (yes _) _ = refl
-dec-yes (no ne) a = ⊥-elim (ne a)
-
-dec-no : ∀ {A : Set} (d : Dec A) → ¬ A → dec-ℕ d ≡ 0
-dec-no (yes a) ne = ⊥-elim (ne a)
-dec-no (no _) _ = refl
-
-dec-≤1 : ∀ {A : Set} (d : Dec A) → dec-ℕ d ≤ 1
-dec-≤1 (yes _) = NP.≤-refl
-dec-≤1 (no _) = z≤n
+open import LinearAlgebra.FiniteSumPartition using ()
+  renaming (ind to dec-ℕ; ind-yes to dec-yes; ind-no to dec-no; ind≤1 to dec-≤1) public
 
 -- The indicator of the class j for the element i.
 ind : ∀ {r} → Fin r → Fin r → ℕ
