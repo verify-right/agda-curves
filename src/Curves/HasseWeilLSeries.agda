@@ -43,15 +43,21 @@ import Matrix.QuadraticLSeries isFieldF FinP._≟_ inverseF 1≢0F {suc Q} (λ x
   {UF.units} UF.unitList h h>0 len-F neg m g c j m≡j+j as QLS
 open import Arithmetic.IntegerTransport R using (fromℤ)
 
+Lcoeff : ℕ → ℤ
+Lcoeff = QLS.Lcoeff
+
+Sdiv : ℕ → ℤ
+Sdiv = QLS.Sdiv
+
 -- The coefficients over ℚ, and their normalization.
 cq : ℕ → ℚ
-cq n = fromℤ (QLS.Lcoeff n)
+cq n = fromℤ (Lcoeff n)
 
 cq0 : cq 0 ≡ 1ℚ
 cq0 = trans (cong fromℤ QLS.Lcoeff-zero) (trans (fromℤ-ι (+ 1)) (IsRingHomomorphism.1#-homo isRingHomomorphism))
 
 module _ (AA : ℕ → ℕ)
-  (count : ∀ r → + AA r ≡ + (suc Q ^ suc r) ℤ.+ QLS.Sdiv (suc r)) where
+  (count : ∀ r → + AA r ≡ + (suc Q ^ suc r) ℤ.+ Sdiv (suc r)) where
 
   import Matrix.QuadraticPowerSumAll isFieldF FinP._≟_ inverseF 1≢0F {Q} (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
     {UF.units} UF.unitList h h>0 len-F neg m g c j m≡j+j as PSA
