@@ -76,7 +76,7 @@ For y² = X^(2g+1) + f₀(X) over F_q, q an odd prime, and every g ≥ 0, let N_
 
 For example y² = x³ − x over F₅ has N = 8, 32, 104, 640, … and L = 1 + 2T + 5T² ([numerical check](examples/python/sharp_trace_check.py)). Only coefficients of f₀ of degree ≤ 2g enter the equation. Squarefreeness is not assumed; without it Z belongs to these point counts and not to a smooth curve. Not proved: the functional equation of L and the construction of a smooth model.
 
-For general curves, `Curves.ZetaRationality.rationality` and `Curves.ZetaSharpBound.zeta-rational` are conditional. They assume A_n = h·(1 + q + … + q^(n−g)) for all n ≥ max(0, 2g − 1), where A_n is the number of effective divisors of degree n. This count, a consequence of Riemann–Roch, is not proved for any curve of positive genus. `Curves.ZetaProjectiveLine.count` proves the identity for g = 0, with A_n defined by a formula and not as a number of divisors.
+For general curves, `Curves.ZetaRationality.rationality` and `Curves.ZetaSharpBound.zeta-rational` are conditional. They assume A_n = h·(1 + q + … + q^(n−g)) for all n ≥ max(0, 2g − 1), where A_n is the number of effective divisors of degree n. This count, a consequence of Riemann–Roch, is not proved for any curve of positive genus. For the projective line over a finite field, `Curves.ZetaProjectiveLineClosedPoints` proves it with g = 0 and h = 1 (`divisor-count`) and deduces Z(T)·(1 − T)(1 − qT) = 1 (`zeta-rational`). There the closed points are defined as the monic irreducible polynomials and ∞.
 
 ## How to get a square-root error
 
