@@ -86,6 +86,8 @@ module RF = Curves.SuperellipticRing isFieldF inverseF 1≢0F 1 d d>0 f₀ f₀-
 fF : PF.Poly
 fF = RF.f
 
+import LinearAlgebra.QuadraticFibreSum isK invK nonK as QF
+
 module Curve where
   module SB = Curves.TwoMapSuperellipticBound isT invT nonT 1 d d>0 cop fT fb
   module RT = Curves.SuperellipticRing isT invT nonT 1 d d>0 fT fb
@@ -126,8 +128,7 @@ module Curve where
 
   -- Affine count over K of y² = f(x): the integer `LinearAlgebra.FiniteFieldQuadraticSum.affine-count`.
   countK : ℤ
-  countK = MS.sum {n}
-    (λ x → ℤ.+ LC.count {Fin n} (λ y → (y *K y) ≟ PK.eval (map embed fF) x) (0K ∷ UK.units))
+  countK = QF.S (map embed fF)
 
   -- Number of affine points of the curve over T.
   lenK : ℕ
@@ -135,7 +136,7 @@ module Curve where
 
   length-affine : ℤ.+ lenK ≡ countK
   length-affine = trans (cong ℤ.+_ (ACI.length-filter SB.onCurve? (cartesianProduct (allFin (suc N)) (allFin (suc N)))))
-    (ACI.Field.count-pairs-ℤ isK invK nonK e SB.onCurve? (map embed fF) hP)
+    (trans (ACI.Field.count-pairs-ℤ isK invK nonK e SB.onCurve? (map embed fF) hP) (sym (QF.computation (map embed fF))))
 
   -- The three facts packaged, so that clients instantiate them once.
   result : Σ ℕ (λ L → Σ ℤ (λ C → ℤ.+ L ≡ C))
