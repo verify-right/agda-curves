@@ -10,8 +10,8 @@
 --   `count`:        A_n = 1·lineCount q (n+1), so g = 0 and h = 1;
 --   `estimate`:     |N_{2j} − (q^{2j}+1)| ≤ 1·qʲ;
 --   `sharp-bound`:  (N_1 − q − 1)² ≤ 0.
--- q is any positive natural number; no field occurs. Not proved: that `lyndon q d` counts the monic irreducible
--- polynomials of degree d (Gauss), and that A_n counts effective divisors of a formalised curve.
+-- q is any positive natural number; no field occurs. For a field on Fin q, `Curves.ZetaProjectiveLineClosedPoints`
+-- proves that B_d counts the closed points of degree d and A_n the effective divisors of degree n.
 -- Reference: R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., 1997, Theorem 3.25 (Gauss count);
 --   C. Moreau, Sur les permutations circulaires distinctes, 1872 (necklace count); M. Mustață, Zeta Functions in
 --   Algebraic Geometry, Proposition 2.7, https://public.websites.umich.edu/~mmustata/zeta_book.pdf.
