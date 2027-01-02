@@ -102,6 +102,10 @@ module _ (f₀ : Poly) (f₀-below : Below f₀ (suc (suc g′ + suc g′)))
 
     window = W0.window f₀ f₀-below I I≤1
 
+  -- The count X j of affine points over F_{q^(2(j+1))} plus the point at infinity (hypothesis `N-even` identifies N with it).
+  Xcount : ℕ → ℕ
+  Xcount = X
+
   -- Degree bound n = 2g = suc m with g = suc g′, so m = 2g − 1.
   m : ℕ
   m = g′ + suc g′
@@ -109,7 +113,7 @@ module _ (f₀ : Poly) (f₀-below : Below f₀ (suc (suc g′ + suc g′)))
   L = series (suc (suc m)) c
 
   module _
-    (N-even : ∀ j → N (2 * suc j) ≡ X j)
+    (N-even : ∀ j → N (2 * suc j) ≡ Xcount j)
     (power-sum : ∀ r → powerSum L (suc r) ≡ ι ((suc Q ℕ.^ suc r + 1) ⊖ N (suc r)))
     where
 
