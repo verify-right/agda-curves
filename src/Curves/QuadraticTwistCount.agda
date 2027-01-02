@@ -11,8 +11,7 @@
 --     Proof: S(f) − qⁿ = Σ_x χ_K(f x) (`FiniteFieldQuadraticSum.affine-count-χ`) and
 --     χ_K(a · f x) = χ_K(a) χ_K(f x) (`χ-mul`). No hypothesis on a or f: for a = 0 both sides are 0.
 -- No bijection on y is used: for a nonsquare a the fibres #{y : y² = a v} and #{y : y² = v} differ.
--- Reference: R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., 1997, Chapter 5 (character sums; the quadratic
--- character is multiplicative and χ_K = χ_F ∘ N, Theorem 5.4 context).
+-- Reference: R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., 1997, Chapter 5 (character sums).
 open import Algebra.Structures using (IsCommutativeRing)
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _^_)
@@ -24,7 +23,7 @@ open import Data.List.Base using (List; []; length)
 open import Data.Integer.Base as ℤ using (ℤ)
 import Data.Integer.Properties as ℤP
 import Data.Nat.Properties as ℕP
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 import LinearAlgebra.FiniteFieldTower as FFT
 open import LinearAlgebra.FiniteFieldTowerExtension using (module TowerExtension)
 open import LinearAlgebra.FiniteFieldTowerPowers using (module Powers)
@@ -102,13 +101,19 @@ private
 
 -- N_n(a) = aⁿ for a ∈ F.
 norm-embed : ∀ n a → NC.norm q₀ n (TG.embed a) ≡ TG.embed (a ^F n)
-norm-embed zero a = refl
-norm-embed (suc n) a = trans (NC.norm-suc q₀ n (TG.embed a))
-  (trans (cong (λ z → TG.embed a TG.*K (z ^K suc q₀)) (norm-embed n a))
-    (trans (cong (TG.embed a TG.*K_) fixed) (sym (TG.embed-mul a (a ^F n)))))
+norm-embed zero a = sym TG.embed-one
+norm-embed (suc n) a = begin
+  NC.norm q₀ (suc n) e              ≡⟨ NC.norm-suc q₀ n e ⟩
+  e TG.*K (NC.norm q₀ n e ^K suc q₀) ≡⟨ cong (λ z → e TG.*K (z ^K suc q₀)) (norm-embed n a) ⟩
+  e TG.*K (TG.embed b ^K suc q₀)     ≡⟨ cong (e TG.*K_) fixed ⟩
+  e TG.*K TG.embed b                 ≡⟨ sym (TG.embed-mul a b) ⟩
+  TG.embed (a ⊗ b)                   ∎
   where
-  fixed : TG.embed (a ^F n) ^K suc q₀ ≡ TG.embed (a ^F n)
-  fixed = trans (sym (PowK.pow≡^ (suc q₀) (TG.embed (a ^F n)))) (TG.embed-fixed (a ^F n))
+  open ≡-Reasoning
+  e = TG.embed a
+  b = a ^F n
+  fixed : TG.embed b ^K suc q₀ ≡ TG.embed b
+  fixed = trans (sym (PowK.pow≡^ (suc q₀) (TG.embed b))) (TG.embed-fixed b)
 
 -- χ_K(a) = χ_F(a)ⁿ for a ∈ F.
 χK-embed : ∀ a → χK (TG.embed a) ≡ zpow (χ a) (suc eg)
