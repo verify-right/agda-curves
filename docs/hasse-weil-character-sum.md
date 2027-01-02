@@ -2,7 +2,7 @@
 
 ## Problem
 
-Let q be an odd prime, F_q = Fin q, and f a monic polynomial of degree 2g+1 over F_q. Let N be the number of points of y² = f(x) over F_q, counting one point at infinity. The Hasse–Weil bound for this curve is
+Let q = p^a be a power of an odd prime p, F_q a field on Fin q, and f a monic polynomial of degree 2g+1 over F_q. Let N be the number of points of y² = f(x) over F_q, counting one point at infinity. The Hasse–Weil bound for this curve is
 
   (N − q − 1)² ≤ 4g²·q.
 
@@ -62,7 +62,8 @@ Parameters of `Curves.HasseWeilBound`: F_q on `Fin (suc Q)` with commutative-rin
 - *Review status:* this document was written by a documentation agent from the module headers, not from a line-by-line reading of the modules. Step descriptions may be imprecise.
 - *Proved in Agda* (agent-reported checks, exit 0; not yet re-run by a human): all steps above, including the final theorem.
 - *Tested, not proved:* the F₅ example (Python only).
-- *Not claimed:* anything for non-prime fields F_{p^k}, even degree, or characteristic 2. Performance: the tower sums `Sdiv` and the fibre sums are declared opaque with a definitional equation (`Sdiv-def`, `sum-def`) to avoid expensive unfolding; this does not affect the statements.
+- *Prime powers:* `Curves.HasseWeilBoundPower` proves the bound over F_q with q = p^a, p an odd prime, p·1 = 0. The windows use suc t = p^(a·suc j); the point counts, L-series and trace bound keep q. Regression: y² = x³ − x over F_9 = F_3[i]/(i² + 1) has 15 and 63 affine points over F_9 and F_81, squared error 36 = (2g)²·q (`examples/python/sharp_trace_check.py`).
+- *Not claimed:* even degree, characteristic 2, or zeta rationality over non-prime fields (`Curves.ZetaHyperelliptic` is stated for prime fields). Performance: the tower sums `Sdiv` and the fibre sums are declared opaque with a definitional equation (`Sdiv-def`, `sum-def`) to avoid expensive unfolding; this does not affect the statements.
 
 ## References
 

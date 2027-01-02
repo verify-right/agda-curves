@@ -6,7 +6,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 Main results and scope:
 
-- **Hasse–Weil bound**, proved for y² = X^(2g+1) + f₀ over an odd prime field: `Curves.HasseWeilBound.hasse-weil`. Not proved for all smooth projective curves.
+- **Hasse–Weil bound**, proved for y² = X^(2g+1) + f₀ over F_q, q = p^a, p an odd prime: `Curves.HasseWeilBoundPower.FromCharacteristic.hasse-weil`; prime fields: `Curves.HasseWeilBound.hasse-weil`. Not proved for all smooth projective curves.
 - **Zeta rationality**, proved for y² = X^(2g+1) + f₀ over an odd prime field, every g ≥ 0: `Curves.ZetaHyperelliptic.zeta-rational`, (1−T)(1−qT)·Z = L with deg L ≤ 2g (`L-degree`), for the series Z of the affine point counts plus one. Squarefreeness is not assumed, and no smooth model is constructed.
 - **Zeta rationality for general curves**, conditional on the eventual divisor count: `Curves.ZetaRationality.rationality`, `Curves.ZetaSharpBound.zeta-rational`.
 
@@ -263,7 +263,8 @@ Main results and scope:
 | `Curves.HasseWeilTowerVia` | Tower count through the transported field (helper for `HasseWeilTowerCount`). |  |
 | `Curves.HasseWeilWindowField` | `AA≡`: the closed count AA of `HasseWeilTowerCount` equals `countE` of `ExtensionAffineCountWindow` over the tower field. |  |
 | `Curves.HasseWeilOddBound` | (N₁ − q − 1)² ≤ (2g)²·q for g ≥ 1 with `count` and `X≡` proved. |  |
-| `Curves.HasseWeilBound` | `hasse-weil`: ∀ g f₀, Below f₀ (2g+1) → (N₁ − q − 1)² ≤ (2g)²·q for y² = X^(2g+1) + f₀ over an odd prime field F_q; no count or `X≡` hypothesis. |  |
+| `Curves.HasseWeilBoundPower` | `Half.hasse-weil`, `FromCharacteristic.hasse-weil`: ∀ g f₀, Below f₀ (2g+1) → (N₁ − q − 1)² ≤ (2g)²·q for y² = X^(2g+1) + f₀ over F_q, q = suc Q = p^a, p = 2k + 1 prime, p·1 = 0. `FromCharacteristic` computes h (q = 2h + 1) and −1 ≠ 1 from `FiniteFieldOddFacts.Base`. Point-estimate windows use suc t = p^(a·suc j) (`ExtensionFieldFamily.suct-pow`). |  |
+| `Curves.HasseWeilBound` | prime-field instance (p = q, a = 1) of `HasseWeilBoundPower.Half`. `hasse-weil`: ∀ g f₀, Below f₀ (2g+1) → (N₁ − q − 1)² ≤ (2g)²·q for y² = X^(2g+1) + f₀ over an odd prime field F_q; no count or `X≡` hypothesis. |  |
 | [Curves.FormalExponential](../src/Curves/FormalExponential.agda) | over a commutative ring, `IsExp a z`: z₀ = 1, (n+1)z_{n+1} = Σ_{i≤n} aᵢz_{n−i}. `isExp-unique` if each n+1 is cancellable; if each n+1 is invertible, `expSeries-isExp` (existence) and `expSeries-powers`: zₙ = [Tⁿ] Σ_{k≤M} Fᵏ/k!, F = Σ a_{r−1}Tʳ/r, n ≤ M. | Stanley, *Enumerative Combinatorics* 1, §1.1 |
 | [Curves.ZetaFromPowerSums](../src/Curves/ZetaFromPowerSums.agda) | `rational`: P(0) = 1, `IsExp a z` and a_{r−1} = 1 + qʳ − pᵣ(P) give (1−T)(1−qT)·Z = P. Converse of `Polynomial.LogDerivative.logD-rational`. | Stichtenoth Cor. 5.1.16 |
 | [Curves.PointCountZeta](../src/Curves/PointCountZeta.agda) | over ℚ: `zeta N` = exp(Σ N_{r−1}Tʳ/r), `zeta-isExp`, `zeta-unique`, `zeta-powers`; `rational`: the previous row for a numerator given by coefficients vanishing above m. | Stichtenoth Cor. 5.1.16 |

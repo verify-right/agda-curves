@@ -4,7 +4,7 @@ For a monic squarefree polynomial of positive degree d over a field of odd size 
 
     |N − q| ≤ ((3d + 3)(33 + 2d) + 2d) √q.
 
-The proof uses natural numbers throughout. It gives a degree-dependent constant. For monic f of odd degree 2g+1 over a prime field, the sharp constant 2g is proved by another method: see [sharp Hasse-Weil bound](#sharp-hasse-weil-bound). Positive degree matters because f = 1 gives 2q points.
+The proof uses natural numbers throughout. It gives a degree-dependent constant. For monic f of odd degree 2g+1 over F_q, q an odd prime power, the sharp constant 2g is proved by another method: see [sharp Hasse-Weil bound](#sharp-hasse-weil-bound). Positive degree matters because f = 1 gives 2q points.
 
 ## Problem
 
@@ -56,11 +56,11 @@ Not proved for this family: the sharp constant 2g, zeta rationality, a smooth pr
 
 ### Sharp Hasse-Weil bound
 
-For the hyperelliptic equation y² = f(x). Hypotheses: F = F_q with q an odd prime, and f = X^(2g+1) + f₀ with deg f₀ ≤ 2g. Let N₁ be the number of affine solutions plus one point at infinity. Squarefreeness of f is not assumed.
+For the hyperelliptic equation y² = f(x). Hypotheses: F = F_q with q = p^a, p an odd prime and p·1 = 0 in F, and f = X^(2g+1) + f₀ with deg f₀ ≤ 2g. Let N₁ be the number of affine solutions plus one point at infinity. Squarefreeness of f is not assumed.
 
 | Statement | Agda name |
 |---|---|
-| (N₁ − q − 1)² ≤ (2g)²·q, that is \|N₁ − (q+1)\| ≤ 2g√q | `Curves.HasseWeilBound.hasse-weil` |
+| (N₁ − q − 1)² ≤ (2g)²·q, that is \|N₁ − (q+1)\| ≤ 2g√q | `Curves.HasseWeilBoundPower.FromCharacteristic.hasse-weil`; prime q: `Curves.HasseWeilBound.hasse-weil` |
 
 The proof uses quadratic character sums: [docs/hasse-weil-character-sum.md](docs/hasse-weil-character-sum.md). Not proved: the bound for non-prime base fields, for even degree, or for all smooth projective curves.
 
