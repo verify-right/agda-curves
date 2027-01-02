@@ -4,6 +4,11 @@ Modules of `agda-curves`. All modules check with `--safe --without-K`; there are
 
 Origin: the Lean code, paper or textbook cited in the comments of the module. A cited Lean theorem may be a counterpart instead of the source. Empty: not recorded yet.
 
+Main results and scope:
+
+- **Hasse–Weil bound**, proved for y² = X^(2g+1) + f₀ over an odd prime field: `Curves.HasseWeilBound.hasse-weil`. Not proved for all smooth projective curves.
+- **Zeta rationality**, conditional on the eventual divisor count: `Curves.ZetaRationality.rationality`, `Curves.ZetaSharpBound.zeta-rational`. No unconditional theorem for positive genus.
+
 | Module | Summary | Origin |
 |---|---|---|
 | `Curves.DecDomain` | `DecDomain R`: decidable `a ≈ 0` and no zero divisors for a commutative ring R. |  |

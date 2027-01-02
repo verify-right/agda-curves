@@ -4,7 +4,7 @@ For a monic squarefree polynomial of positive degree d over a field of odd size 
 
     |N − q| ≤ ((3d + 3)(33 + 2d) + 2d) √q.
 
-The proof uses natural numbers throughout. It gives a degree-dependent constant, with no claim to the sharp genus bound. Positive degree matters because f = 1 gives 2q points.
+The proof uses natural numbers throughout. It gives a degree-dependent constant. For monic f of odd degree 2g+1 over a prime field, the sharp constant 2g is proved by another method: see [sharp Hasse-Weil bound](#sharp-hasse-weil-bound). Positive degree matters because f = 1 gives 2q points.
 
 ## Problem
 
@@ -52,7 +52,21 @@ Hypotheses: F a finite field of size q = s², s a power of the characteristic wi
 | for q = mE+1, \|N − q\| ≤ m(6(md+1)M + d) with integer parameters, and N ≤ mq + d for all q | `Curves.StepanovParametersBound.bound-indep`, `Curves.StepanovParametersSmall.trivial` |
 | Newton identities and Lemma 1.5.1 for seminorms valued in an ordered field | `Curves.NewtonIdentities.newton`, `Curves.NewtonOrderedDominant.circle-lemma` |
 
-Not proved: the sharp constant 2g, zeta rationality, a smooth projective model, gcd(m,d) > 1.
+Not proved for this family: the sharp constant 2g, zeta rationality, a smooth projective model, gcd(m,d) > 1.
+
+### Sharp Hasse-Weil bound
+
+For the hyperelliptic equation y² = f(x). Hypotheses: F = F_q with q an odd prime, and f = X^(2g+1) + f₀ with deg f₀ ≤ 2g. Let N₁ be the number of affine solutions plus one point at infinity. Squarefreeness of f is not assumed.
+
+| Statement | Agda name |
+|---|---|
+| (N₁ − q − 1)² ≤ (2g)²·q, that is \|N₁ − (q+1)\| ≤ 2g√q | `Curves.HasseWeilBound.hasse-weil` |
+
+The proof uses quadratic character sums: [docs/hasse-weil-character-sum.md](docs/hasse-weil-character-sum.md). Not proved: the bound for non-prime base fields, for even degree, or for all smooth projective curves.
+
+### Zeta functions
+
+`Curves.ZetaRationality.rationality` and `Curves.ZetaSharpBound.zeta-rational` are conditional. They assume A_n = h·(1 + q + … + q^(n−g)) for all n ≥ max(0, 2g − 1), where A_n is the number of effective divisors of degree n. This count, a consequence of Riemann–Roch, is not proved for any curve of positive genus. `Curves.ZetaProjectiveLine.count` proves the identity for g = 0, with A_n defined by a formula and not as a number of divisors. Unconditional rationality for curves of positive genus is not stated as a theorem here.
 
 ## How to get a square-root error
 
