@@ -63,6 +63,13 @@ cq n = fromℤ (Lcoeff n)
 cq0 : cq 0 ≡ 1ℚ
 cq0 = trans (cong fromℤ QLS.Lcoeff-zero) (trans (fromℤ-ι (+ 1)) (IsRingHomomorphism.1#-homo isRingHomomorphism))
 
+-- L₀ = 1, and L has degree ≤ m.
+Lcoeff-zero : Lcoeff 0 ≡ + 1
+Lcoeff-zero = QLS.Lcoeff-zero
+
+Lcoeff-vanishes : ∀ n → m ℕ.< n → Lcoeff n ≡ + 0
+Lcoeff-vanishes = QLS.Lcoeff-vanishes
+
 module _ (AA : ℕ → ℕ)
   (count : ∀ r → + AA r ≡ + (suc Q ^ suc r) ℤ.+ Sdiv (suc r)) where
 

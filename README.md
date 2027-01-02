@@ -66,7 +66,17 @@ The proof uses quadratic character sums: [docs/hasse-weil-character-sum.md](docs
 
 ### Zeta functions
 
-`Curves.ZetaRationality.rationality` and `Curves.ZetaSharpBound.zeta-rational` are conditional. They assume A_n = h·(1 + q + … + q^(n−g)) for all n ≥ max(0, 2g − 1), where A_n is the number of effective divisors of degree n. This count, a consequence of Riemann–Roch, is not proved for any curve of positive genus. For the projective line over a finite field, `Curves.ZetaProjectiveLineClosedPoints` proves it with g = 0 and h = 1 (`divisor-count`) and deduces Z(T)·(1 − T)(1 − qT) = 1 (`zeta-rational`). There the closed points are defined as the monic irreducible polynomials and ∞. Unconditional rationality for curves of positive genus is not stated as a theorem here.
+For y² = X^(2g+1) + f₀(X) over F_q, q an odd prime, and every g ≥ 0, let N_r be the number of affine solutions over the extension of degree r plus one point at infinity, and Z(T) = exp(Σ_{r≥1} N_r Tʳ/r) over ℚ.
+
+| Statement | Agda name |
+|---|---|
+| (1 − T)(1 − qT)·Z(T) = L(T), L with integer coefficients and L(0) = 1 | `Curves.ZetaHyperelliptic.zeta-rational`, `L-zero` |
+| deg L ≤ 2g | `Curves.ZetaHyperelliptic.L-degree` |
+| Z is the only series with Z(0) = 1 and T·Z′ = (Σ N_r Tʳ)·Z, and it agrees with Σ Fᵏ/k!, F = Σ N_r Tʳ/r | `Curves.PointCountZeta.zeta-unique`, `zeta-powers` |
+
+For example y² = x³ − x over F₅ has N = 8, 32, 104, 640, … and L = 1 + 2T + 5T² ([numerical check](examples/python/sharp_trace_check.py)). Only coefficients of f₀ of degree ≤ 2g enter the equation. Squarefreeness is not assumed; without it Z belongs to these point counts and not to a smooth curve. Not proved: the functional equation of L and the construction of a smooth model.
+
+For general curves, `Curves.ZetaRationality.rationality` and `Curves.ZetaSharpBound.zeta-rational` are conditional. They assume A_n = h·(1 + q + … + q^(n−g)) for all n ≥ max(0, 2g − 1), where A_n is the number of effective divisors of degree n. This count, a consequence of Riemann–Roch, is not proved for any curve of positive genus. For the projective line over a finite field, `Curves.ZetaProjectiveLineClosedPoints` proves it with g = 0 and h = 1 (`divisor-count`) and deduces Z(T)·(1 − T)(1 − qT) = 1 (`zeta-rational`). There the closed points are defined as the monic irreducible polynomials and ∞.
 
 ## How to get a square-root error
 
