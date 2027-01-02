@@ -66,7 +66,7 @@ The proof uses quadratic character sums: [docs/hasse-weil-character-sum.md](docs
 
 ### Zeta functions
 
-`Curves.ZetaRationality.rationality` and `Curves.ZetaSharpBound.zeta-rational` are conditional. They assume A_n = h·(1 + q + … + q^(n−g)) for all n ≥ max(0, 2g − 1), where A_n is the number of effective divisors of degree n. This count, a consequence of Riemann–Roch, is not proved for any curve of positive genus. `Curves.ZetaProjectiveLine.count` proves the identity for g = 0, with A_n defined by a formula and not as a number of divisors. Unconditional rationality for curves of positive genus is not stated as a theorem here.
+`Curves.ZetaRationality.rationality` and `Curves.ZetaSharpBound.zeta-rational` are conditional. They assume A_n = h·(1 + q + … + q^(n−g)) for all n ≥ max(0, 2g − 1), where A_n is the number of effective divisors of degree n. This count, a consequence of Riemann–Roch, is not proved for any curve of positive genus. For the projective line over a finite field, `Curves.ZetaProjectiveLineClosedPoints` proves it with g = 0 and h = 1 (`divisor-count`) and deduces Z(T)·(1 − T)(1 − qT) = 1 (`zeta-rational`). There the closed points are defined as the monic irreducible polynomials and ∞. Unconditional rationality for curves of positive genus is not stated as a theorem here.
 
 ## How to get a square-root error
 
