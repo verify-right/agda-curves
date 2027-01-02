@@ -244,7 +244,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.SharpTraceFromPointCounts` | Power sums pₖ of L = 1 + c₁T + … + c_{2g}T^{2g} with p_{2(j+1)} = −(N_r − q^r − 1) and the coarse windows |N_r − q^r − 1| ≤ C·q^(j+1) give c₁² ≤ (2g)²·q. |  |
 | `Curves.SharpTraceHyperelliptic` | `hasse-weil-odd`, `hasse-weil-zero`: (N₁ − q − 1)² ≤ (2g)²·q for y² = f(x), deg f = 2g+1, from the power sums of L and the even-extension windows; `N-even` and the counts are hypotheses. |  |
 | `Curves.HasseWeilLSeries` | The L-series of y² = f(x) over odd F_q from the quadratic-character coefficients `Matrix.QuadraticLSeries`; power sums from `count`: AA r = q^(r+1) + Sdiv (r+1) (`Sdiv` opaque, `Sdiv-def`). |  |
-| `Curves.HasseWeilLSeriesSdiv` | `Sdiv≡`: the sums Sdiv of `LinearAlgebra.FiniteFieldQuadraticSumSeries` and of `Curves.HasseWeilLSeries` agree. |  |
 | `Curves.HasseWeilOddFinal` | (N₁ − q − 1)² ≤ (2g)²·q for y² = X^(2g+1) + f₀, g ≥ 1, over odd prime F_q; hypotheses `count` and `X≡`. |  |
 | `Curves.HasseWeilZeroFinal` | Genus 0: y² = x + a over odd prime F_q has N₁ = q + 1 points; hypothesis `count`. |  |
 | `Curves.HasseWeilFinal` | (N₁ − q − 1)² ≤ (2g)²·q for every g, composing `HasseWeilZeroFinal` and `HasseWeilOddFinal`; hypotheses `count` and `X≡`. |  |

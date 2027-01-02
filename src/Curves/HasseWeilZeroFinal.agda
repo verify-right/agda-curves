@@ -6,7 +6,6 @@
 --   * `count`: AA r = q^(r+1) + Sdiv (r+1), the closed form of `LinearAlgebra.FiniteFieldQuadraticSum.Count.affine-count≡`.
 -- f = X + coeff f₀ 0 (only the constant coefficient of f₀ enters). N 1 = AA 0 + 1.
 open import Algebra.Structures using (IsCommutativeRing)
-open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _^_)
 open import Data.Nat.Primality using (Prime)
 open import Data.Fin.Base using (Fin)
@@ -29,10 +28,7 @@ module Curves.HasseWeilZeroFinal (Q : ℕ)
   where
 
 open import Algebra.Polynomial.Base isFieldF using (coeff)
-private
-  module FR = CommutativeRing (record { isCommutativeRing = isFieldF })
-open import Algebra.Properties.Semiring.Exp FR.semiring using () renaming (_^_ to _^F_)
-import Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg 0 (coeff f₀) ((⊖ 𝟙) ^F 1) 0 refl as LS
+import Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg 0 (coeff f₀) 0 refl as LS
 import Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F charF prime 0 as SH
 
 module _ (AA : ℕ → ℕ)

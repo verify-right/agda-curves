@@ -5,7 +5,6 @@
 --   * `count` (all g): AA r = q^(r+1) + Sdiv (r+1), the closed form `LinearAlgebra.FiniteFieldQuadraticSum.Count.affine-count≡`;
 --   * `X≡` (only g > 0, `Hyp`): the window count over F_{q^(2(j+1))} plus infinity equals AA (2j+1) + 1.
 open import Algebra.Structures using (IsCommutativeRing)
-open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _^_)
 open import Data.Nat.Primality using (Prime)
 open import Data.Fin.Base using (Fin)
@@ -27,15 +26,12 @@ module Curves.HasseWeilFinal (Q : ℕ)
 
 open import Algebra.Polynomial.Base isFieldF using (Poly; coeff)
 open import Algebra.Polynomial.DegreeBound isFieldF using (Below)
-private
-  module FR = CommutativeRing (record { isCommutativeRing = isFieldF })
-open import Algebra.Properties.Semiring.Exp FR.semiring using () renaming (_^_ to _^F_)
 import Curves.HasseWeilLSeries
 import Curves.HasseWeilZeroFinal
 import Curves.HasseWeilOddFinal
 
 module LS (g : ℕ) (f₀ : Poly) =
-  Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg (g + g) (coeff f₀) ((⊖ 𝟙) ^F suc (g + g)) g refl
+  Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg (g + g) (coeff f₀) g refl
 module O (g′ : ℕ) = Curves.HasseWeilOddFinal Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg
 
 -- The point-count identity for the extension of degree r + 1.

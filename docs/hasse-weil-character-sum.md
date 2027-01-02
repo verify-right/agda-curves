@@ -36,10 +36,10 @@ The error terms Σ_x χ_r(f(x)) are power sums of a single polynomial L(T) of de
 
      p_r(L) = −(N_r − q^r − 1),
 
-   with the single point at infinity accounted for by the −1. *Agda:* `Curves.HasseWeilLSeries` (`power-sum`), `Matrix.QuadraticPowerSumAll` (`power-sum-all-ℤ`, `power-sum-all-ℚ`), `Curves.HasseWeilLSeriesSdiv`.
+   with the single point at infinity accounted for by the −1. *Agda:* `Curves.HasseWeilLSeries` (`power-sum`), `Matrix.QuadraticPowerSumAll` (`power-sum-all-ℤ`, `power-sum-all-ℚ`).
 8. **Uniform window estimate and sharp trace bound.** L has integer coefficients, degree ≤ 2g, c₀ = 1 and c₁ = −p₁ = N₁ − q − 1. Write L(T) = Π(1 − α_iT). The coarse bound |N_{2(j+1)} − q^{2(j+1)} − 1| ≤ 2g·q^{(j+1)}·(1 + o(1)) (a "window" valid for all large even extensions, `Curves.PointEstimateFamily.window`) bounds each |α_i|² by q asymptotically. The standard tensor-power argument turns the coarse window into the sharp statement |p_r| ≤ 2g·q^{r/2} at r = 1, whence (c₁)² ≤ (2g)²·q. *Agda:* `Curves.SharpTraceFromPointCounts` (`Interface`, `sharp-ℤ`, `degree-zero`), `Curves.SharpTraceHyperelliptic` (`sharp-trace`, `hasse-weil-odd`, `hasse-weil-zero`, `powerSum-one`), `Curves.ExtensionAffineCountWindow` (`X≡`), `Curves.HasseWeilOddBound`.
 
-**Final assembly.** `Curves.HasseWeilBound.hasse-weil : ∀ g f₀ → Below f₀ (suc (g+g)) → (N₁−q−1)² ≤ (2g)²·q`, with f = X^(2g+1) + f₀. For g = 0 it is `Curves.HasseWeilZeroFinal`. `Curves.HasseWeilFinal.hasse-weil-final` states the same bound with `count` and `X≡` as hypotheses; `HasseWeilBound` discharges both (`count` via `Sdiv≡`, `X≡` via `HasseWeilOddBound.X≡`).
+**Final assembly.** `Curves.HasseWeilBound.hasse-weil : ∀ g f₀ → Below f₀ (suc (g+g)) → (N₁−q−1)² ≤ (2g)²·q`, with f = X^(2g+1) + f₀. For g = 0 it is `Curves.HasseWeilZeroFinal`. `Curves.HasseWeilFinal.hasse-weil-final` states the same bound with `count` and `X≡` as hypotheses; `HasseWeilBound` discharges both (`count` via `FiniteFieldQuadraticSumCountAll.count`, `X≡` via `HasseWeilOddBound.X≡`).
 
 ## Example: y² = x³ − x over F₅ (g = 1)
 

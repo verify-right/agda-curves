@@ -5,7 +5,8 @@
 -- c = (−1)^(m+1) (the constant of `LinearAlgebra.FiniteFieldQuadraticSumWeight`). The coefficients are those of
 -- `Matrix.QuadraticLSeries`, Lcoeff n ∈ ℤ, embedded into ℚ: cq n = fromℤ (Lcoeff n).
 -- Hypothesis `count` (closed form of `LinearAlgebra.FiniteFieldQuadraticSum.Count.affine-count≡` in the degree-(r+1)
--- extension, AA r = number of affine points there): AA r = q^(r+1) + Sdiv (r+1), with Sdiv = Σ_{deg π | r+1} deg π · w(π)^((r+1)/deg π).
+-- extension, AA r = number of affine points there): AA r = q^(r+1) + Sdiv (r+1), with `Sdiv` that of
+-- `LinearAlgebra.FiniteFieldQuadraticSumSeries`, Sdiv n = Σ_{deg π | n} deg π · w(π)^(n/deg π).
 -- Conclusion (`power-sum`): for every r, the power sum of series (suc m) cq at r + 1 is ι ((q^(r+1) + 1) ⊖ (AA r + 1)).
 open import Algebra.Structures using (IsCommutativeRing)
 open import Algebra.Bundles using (CommutativeRing)
@@ -22,7 +23,6 @@ open import Curves.SharpTraceFromPointCounts using (fromℤ-ι)
 open import Matrix.OrderedSymmetricFormRational using (ℚ-field)
 import Matrix.OrderedSymmetricForm as OSF
 import LinearAlgebra.FiniteFieldUnitsFin as UFmod
-import Algebra.Properties.Semiring.Exp
 
 module Curves.HasseWeilLSeries (Q : ℕ)
   {_⊕_ _⊗_ : Fin (suc Q) → Fin (suc Q) → Fin (suc Q)} {⊖_ : Fin (suc Q) → Fin (suc Q)} {𝟘 𝟙 : Fin (suc Q)}
@@ -30,15 +30,19 @@ module Curves.HasseWeilLSeries (Q : ℕ)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ Q) (neg : (⊖ 𝟙) ≢ 𝟙)
-  (m : ℕ) (g : ℕ → Fin (suc Q)) (c : Fin (suc Q)) (j : ℕ) (m≡j+j : m ≡ j + j)
+  (m : ℕ) (g : ℕ → Fin (suc Q)) (j : ℕ) (m≡j+j : m ≡ j + j)
   where
+
+open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring (record { isCommutativeRing = isFieldF }))
+  using () renaming (_^_ to _^F_)
+import LinearAlgebra.FiniteFieldQuadraticSumSeries isFieldF inverseF 1≢0F h h>0 odd-F neg m g j m≡j+j as S
 
 private
   module UF = UFmod {suc Q} isFieldF inverseF 1≢0F
   R = OSF.DiscreteOrderedField.commutativeRing ℚ-field
 
 import Matrix.QuadraticLSeries isFieldF FinP._≟_ inverseF 1≢0F {suc Q} (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
-  {UF.units} UF.unitList h h>0 (UF.length-units-odd {h} (cong suc (sym odd-F))) neg m g c j m≡j+j as QLS
+  {UF.units} UF.unitList h h>0 (UF.length-units-odd {h} (cong suc (sym odd-F))) neg m g ((⊖ 𝟙) ^F suc m) j m≡j+j as QLS
 open import Arithmetic.IntegerTransport R using (fromℤ)
 
 Lcoeff : ℕ → ℤ
@@ -47,9 +51,9 @@ Lcoeff = QLS.Lcoeff
 -- Opaque, so that two instances are compared by their parameters and not by unfolding the sums.
 opaque
   Sdiv : ℕ → ℤ
-  Sdiv = QLS.Sdiv
+  Sdiv = S.Sdiv
 
-  Sdiv-def : ∀ n → Sdiv n ≡ QLS.Sdiv n
+  Sdiv-def : ∀ n → Sdiv n ≡ S.Sdiv n
   Sdiv-def n = refl
 
 -- The coefficients over ℚ, and their normalization.
@@ -63,7 +67,7 @@ module _ (AA : ℕ → ℕ)
   (count : ∀ r → + AA r ≡ + (suc Q ^ suc r) ℤ.+ Sdiv (suc r)) where
 
   import Matrix.QuadraticPowerSumAll isFieldF FinP._≟_ inverseF 1≢0F {Q} (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
-    {UF.units} UF.unitList h h>0 (UF.length-units-odd {h} (cong suc (sym odd-F))) neg m g c j m≡j+j as PSA
+    {UF.units} UF.unitList h h>0 (UF.length-units-odd {h} (cong suc (sym odd-F))) neg m g ((⊖ 𝟙) ^F suc m) j m≡j+j as PSA
   import Polynomial.PowerSumRecursion R as PQ
   import Polynomial.LogDerivative R as LQ
 

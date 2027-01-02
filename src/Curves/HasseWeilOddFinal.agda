@@ -15,7 +15,6 @@
 --     2(j+1), plus the point at infinity, equals AA (2j+1) + 1 (two models of F_{q^(2(j+1))} give the same count).
 -- N r = AA (r − 1) + 1 (N 0 = 1 is unused).
 open import Algebra.Structures using (IsCommutativeRing)
-open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _^_; z≤n; s≤s)
 open import Data.Nat.Primality using (Prime)
 open import Data.Fin.Base using (Fin)
@@ -39,9 +38,6 @@ module Curves.HasseWeilOddFinal (Q : ℕ)
 
 open import Algebra.Polynomial.Base isFieldF using (Poly; coeff)
 open import Algebra.Polynomial.DegreeBound isFieldF using (Below)
-private
-  module FR = CommutativeRing (record { isCommutativeRing = isFieldF })
-open import Algebra.Properties.Semiring.Exp FR.semiring using () renaming (_^_ to _^F_)
 
 private
   -- 2g = m + 1 with g = suc g′, and the constant c = (−1)^(2g+1) of `FiniteFieldQuadraticSumWeight`.
@@ -50,7 +46,7 @@ private
 
 module _ (f₀ : Poly) (f₀-below : Below f₀ (suc 2g)) where
 
-  import Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg 2g (coeff f₀) ((⊖ 𝟙) ^F suc 2g) (suc g′) refl as LS
+  import Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg 2g (coeff f₀) (suc g′) refl as LS
   module SH = Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F charF prime g′
   module _ (AA : ℕ → ℕ)
     (count : ∀ r → + AA r ≡ + (suc Q ^ suc r) ℤ.+ LS.Sdiv (suc r)) where
