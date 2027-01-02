@@ -16,8 +16,8 @@ module Curves.HasseWeilTowerVia (Q : ℕ)
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (charF : rep _⊕_ 𝟘 (suc Q) 𝟙 ≡ 𝟘)
-  (prime : Prime (suc Q))
+  (p k a : ℕ) (prime : Prime p) (p≡ : p ≡ suc (k + k)) (card : suc Q ≡ p ^ a)
+  (charF : rep _⊕_ 𝟘 p 𝟙 ≡ 𝟘)
   (g′ : ℕ)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ Q) (neg : (⊖ 𝟙) ≢ 𝟙)
   (f₀ : Poly isFieldF) (f₀-below : Below isFieldF f₀ (suc (suc g′ + suc g′)))
@@ -26,9 +26,9 @@ module Curves.HasseWeilTowerVia (Q : ℕ)
 import Algebra.Polynomial.Base isFieldF as PFB
 open PFB using (coeff)
 open MultRep isFieldF using (mult-rep)
-import Curves.HasseWeilTowerCount Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg as TC
+import Curves.HasseWeilTowerCount Q isFieldF inverseF 1≢0F p k a prime p≡ card charF g′ h h>0 odd-F neg as TC
 import LinearAlgebra.FiniteFieldMonicTower isFieldF inverseF 1≢0F as Tower
-import LinearAlgebra.FiniteFieldQuadraticSumCountAll isFieldF inverseF 1≢0F prime (trans (mult-rep (suc Q)) charF) h h>0 odd-F neg
+import LinearAlgebra.FiniteFieldQuadraticSumCountAll isFieldF inverseF 1≢0F p k a prime p≡ card (trans (mult-rep p) charF) h h>0 odd-F neg
   (suc (g′ + suc g′)) (coeff f₀) (suc g′) refl as All
 import Curves.SuperellipticMonicForm isFieldF inverseF 1≢0F (suc (g′ + suc g′)) as SM
 

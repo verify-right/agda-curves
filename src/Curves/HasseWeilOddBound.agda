@@ -1,5 +1,5 @@
 {-# OPTIONS --safe --without-K #-}
--- Hasse–Weil bound for y² = X^(2g+1) + f₀(X), g = g′ + 1, over an odd prime field F_q: (N₁ − q − 1)² ≤ (2g)²·q,
+-- Hasse–Weil bound for y² = X^(2g+1) + f₀(X), g = g′ + 1, over F_q, q = p^a with p an odd prime,: (N₁ − q − 1)² ≤ (2g)²·q,
 -- without the hypotheses `count` and `X≡` of `Curves.HasseWeilOddFinal`.
 --   * `count` is `Curves.HasseWeilTowerCount.count`;
 --   * `X≡` is `Curves.ExtensionAffineCountWindow.X≡` at `Curves.HasseWeilWindowField.AA≡`.
@@ -20,18 +20,18 @@ module Curves.HasseWeilOddBound (Q : ℕ)
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (charF : rep _⊕_ 𝟘 (suc Q) 𝟙 ≡ 𝟘)
-  (prime : Prime (suc Q))
+  (p k a : ℕ) (prime : Prime p) (p≡ : p ≡ suc (k + k)) (card : suc Q ≡ p ^ a)
+  (charF : rep _⊕_ 𝟘 p 𝟙 ≡ 𝟘)
   (g′ : ℕ)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ Q) (neg : (⊖ 𝟙) ≢ 𝟙)
   (f₀ : Poly isFieldF) (f₀-below : Below isFieldF f₀ (suc (suc g′ + suc g′)))
   where
 
-import Curves.HasseWeilTowerCount Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg as TC
-import Curves.HasseWeilWindowField Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg f₀ f₀-below as WF
-import Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F charF prime g′ as SH
-import Curves.ExtensionAffineCountWindow Q isFieldF inverseF 1≢0F charF prime (suc (suc g′ + suc g′)) (s≤s z≤n) SH.cop f₀ f₀-below as WN
-import Curves.HasseWeilOddFinal Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg as O
+import Curves.HasseWeilTowerCount Q isFieldF inverseF 1≢0F p k a prime p≡ card charF g′ h h>0 odd-F neg as TC
+import Curves.HasseWeilWindowField Q isFieldF inverseF 1≢0F p k a prime p≡ card charF g′ h h>0 odd-F neg f₀ f₀-below as WF
+import Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F p a prime card charF g′ as SH
+import Curves.ExtensionAffineCountWindow Q isFieldF inverseF 1≢0F p a prime card charF (suc (suc g′ + suc g′)) (s≤s z≤n) SH.cop f₀ f₀-below as WN
+import Curves.HasseWeilOddFinal Q isFieldF inverseF 1≢0F p a prime card charF g′ h h>0 odd-F neg as O
 
 private
   2g : ℕ

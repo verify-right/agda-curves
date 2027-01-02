@@ -22,18 +22,18 @@ module Curves.HasseWeilWindowField (Q : ℕ)
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (charF : rep _⊕_ 𝟘 (suc Q) 𝟙 ≡ 𝟘)
-  (prime : Prime (suc Q))
+  (p k a : ℕ) (prime : Prime p) (p≡ : p ≡ suc (k + k)) (card : suc Q ≡ p ^ a)
+  (charF : rep _⊕_ 𝟘 p 𝟙 ≡ 𝟘)
   (g′ : ℕ)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ Q) (neg : (⊖ 𝟙) ≢ 𝟙)
   (f₀ : Poly isFieldF) (f₀-below : Below isFieldF f₀ (suc (suc g′ + suc g′)))
   where
 
-import Curves.HasseWeilTowerCount Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg as TC
-import Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F charF prime g′ as SH
-import Curves.ExtensionAffineCountWindow Q isFieldF inverseF 1≢0F charF prime (suc (suc g′ + suc g′)) (s≤s z≤n) SH.cop f₀ f₀-below as WN
-import Curves.ExtensionFieldFamily Q isFieldF inverseF 1≢0F charF as EF
-import Curves.HasseWeilTowerVia Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg f₀ f₀-below as V
+import Curves.HasseWeilTowerCount Q isFieldF inverseF 1≢0F p k a prime p≡ card charF g′ h h>0 odd-F neg as TC
+import Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F p a prime card charF g′ as SH
+import Curves.ExtensionAffineCountWindow Q isFieldF inverseF 1≢0F p a prime card charF (suc (suc g′ + suc g′)) (s≤s z≤n) SH.cop f₀ f₀-below as WN
+import Curves.ExtensionFieldFamily Q isFieldF inverseF 1≢0F p charF as EF
+import Curves.HasseWeilTowerVia Q isFieldF inverseF 1≢0F p k a prime p≡ card charF g′ h h>0 odd-F neg f₀ f₀-below as V
 
 AA : ℕ → ℕ
 AA = TC.AA f₀

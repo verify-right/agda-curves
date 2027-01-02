@@ -1,8 +1,8 @@
 {-# OPTIONS --safe --without-K #-}
 -- The point-estimate windows of `Curves.ZetaSharpGcdOne` for y^m = f(x) over the fields F_{q^(2 suc j)}.
 --
--- Data. A prime q = suc Q with a field F_q on Fin (suc Q) (`isFieldF`, `inverseF`, `1≢0F`, characteristic
--- `charF`, primality `prime`); m = suc m′ and d with gcd(m, d) = 1 (`cop`); a base polynomial f₀ with deg f₀ < d
+-- Data. A field F_q on Fin (suc Q) (`isFieldF`, `inverseF`, `1≢0F`) with q = suc Q = p^a (`card`) for a prime p
+-- (`prime`) and p·1 = 0 (`charF`); m = suc m′ and d with gcd(m, d) = 1 (`cop`); a base polynomial f₀ with deg f₀ < d
 -- (`f₀-below`); and, for each j, the number I j of points at infinity, with I j ≤ 1 (`I≤1`).
 --
 -- Field family. `Curves.ExtensionFieldFamily` gives, for each j, a field on Fin (suc (N j)) with
@@ -14,8 +14,9 @@
 -- `Curves.TwoMapSuperellipticBound` (the same for every j, since it depends on m′ and d only). This is
 -- the hypothesis `window` of `Curves.ZetaSharpGcdOne.gcd-one-sharp-bound` with the constant suc Cn.
 --
--- Proof. `Curves.PointEstimateDeltaOne.point-estimate` for the j-th field, with t = q^(suc j) − 1, e = suc j,
--- followed by rewriting suc (N j) = q^(2 suc j) and suc t = q^(suc j).
+-- Proof. `Curves.PointEstimateDeltaOne.point-estimate` for the j-th field, with t = q^(suc j) − 1 and
+-- suc t = p^(a · suc j) (`ExtensionFieldFamily.suct-pow`, from ^-*-assoc), followed by rewriting
+-- suc (N j) = q^(2 suc j) and suc t = q^(suc j).
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base using (ℕ; zero; suc; _+_; _*_; _^_; _≤_; _<_)
 open import Data.Nat.Coprimality using (Coprime)
@@ -32,12 +33,12 @@ module Curves.PointEstimateFamily (Q : ℕ)
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (charF : rep _⊕_ 𝟘 (suc Q) 𝟙 ≡ 𝟘)
-  (prime : Prime (suc Q))
+  (p a : ℕ) (prime : Prime p) (card : suc Q ≡ p ^ a)
+  (charF : rep _⊕_ 𝟘 p 𝟙 ≡ 𝟘)
   (m′ d : ℕ) (d>0 : 0 < d) (cop : Coprime (suc m′) d)
   where
 
-import Curves.ExtensionFieldFamily Q isFieldF inverseF 1≢0F charF as EF
+import Curves.ExtensionFieldFamily Q isFieldF inverseF 1≢0F p charF as EF
 open import Algebra.Polynomial.Base isFieldF using (Poly)
 open import Algebra.Polynomial.DegreeBound isFieldF using (Below)
 import Curves.TwoMapSuperellipticBound
@@ -103,8 +104,8 @@ module _ (f₀ : Poly) (f₀-below : Below f₀ d) (I : ℕ → ℕ) (I≤1 : �
   -- The window of the j-th field, from PointEstimateDeltaOne.point-estimate with t = q^(suc j) − 1, e = suc j.
   point : ∀ j → (length (SB.affine j) + I j ≤ suc (EF.Nj j) + (Kt (SB.g j) + Lt (SB.g j) + 1 + 1) * suc (EF.tj j))
     × (suc (suc (EF.Nj j)) ≤ length (SB.affine j) + I j + (Kt (SB.g j) + Lt (SB.g j) + 1 + 1) * suc (EF.tj j))
-  point j = PD.point-estimate j (EF.tj j) (suc Q) (suc j) prime
-    (trans (EF.MR.mult-rep j (suc Q)) (EF.char-j j)) (EF.suct j) (EF.square j) (I j) (I≤1 j)
+  point j = PD.point-estimate j (EF.tj j) p (a * suc j) prime
+    (trans (EF.MR.mult-rep j p) (EF.char-j j)) (EF.suct-pow {a} card j) (EF.square j) (I j) (I≤1 j)
 
   window : ∀ j → (X j ≤ (suc Q) ^ (2 * suc j) + suc Cn * (suc Q) ^ suc j) ×
     (suc ((suc Q) ^ (2 * suc j)) ≤ X j + suc Cn * (suc Q) ^ suc j)

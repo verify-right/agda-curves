@@ -7,7 +7,7 @@
 -- theorem for finite fields is needed. Given AA with AA (k j) the affine count over `Ext (k j)` (`countE`), the hypothesis
 -- `X≡` of `Curves.HasseWeilOddFinal` follows.
 open import Algebra.Structures using (IsCommutativeRing)
-open import Data.Nat.Base using (ℕ; zero; suc; _+_; _<_; _≤_)
+open import Data.Nat.Base using (ℕ; zero; suc; _+_; _^_; _<_; _≤_)
 import Data.Nat.Properties as NP
 open import Data.Nat.Coprimality using (Coprime)
 open import Data.Nat.Primality using (Prime)
@@ -27,14 +27,14 @@ module Curves.ExtensionAffineCountWindow (Q : ℕ)
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (charF : rep _⊕_ 𝟘 (suc Q) 𝟙 ≡ 𝟘)
-  (prime : Prime (suc Q))
+  (p a : ℕ) (prime : Prime p) (card : suc Q ≡ p ^ a)
+  (charF : rep _⊕_ 𝟘 p 𝟙 ≡ 𝟘)
   (d : ℕ) (d>0 : 0 < d) (cop : Coprime 2 d)
   (f₀ : Poly isFieldF) (f₀-below : Below isFieldF f₀ d)
   where
 
-import Curves.ExtensionFieldFamily Q isFieldF inverseF 1≢0F charF as EF
-import Curves.PointEstimateFamily Q isFieldF inverseF 1≢0F charF prime 1 d d>0 cop as W
+import Curves.ExtensionFieldFamily Q isFieldF inverseF 1≢0F p charF as EF
+import Curves.PointEstimateFamily Q isFieldF inverseF 1≢0F p a prime card charF 1 d d>0 cop as W
 module P = EF.Polynomial {d = d} f₀ f₀-below
 
 I : ℕ → ℕ

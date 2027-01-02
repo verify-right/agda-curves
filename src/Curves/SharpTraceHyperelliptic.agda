@@ -14,7 +14,7 @@
 -- case r = 1 is identified separately: powerSum L 1 = −c₁ (`powerSum-one`), so c₁ = N 1 − q − 1.
 --
 -- Interface: `Curves.SharpTraceFromPointCounts.Interface` (m = 2g−1, Q = q−1, Cn of the window).
-open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _≤_; z≤n; s≤s)
+open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _^_; _≤_; z≤n; s≤s)
 open import Data.Nat.Coprimality using (Coprime)
 open import Data.Nat.Divisibility using (_∣_; ∣1⇒≡1; ∣m+n∣m⇒∣n; ∣m⇒∣m*n)
 open import Data.Nat.Primality using (Prime)
@@ -39,8 +39,8 @@ module Curves.SharpTraceHyperelliptic (Q : ℕ)
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (charF : rep _⊕_ 𝟘 (suc Q) 𝟙 ≡ 𝟘)
-  (prime : Prime (suc Q))
+  (p a : ℕ) (prime : Prime p) (card : suc Q ≡ p ^ a)
+  (charF : rep _⊕_ 𝟘 p 𝟙 ≡ 𝟘)
   (g′ : ℕ)
   where
 
@@ -86,7 +86,7 @@ module _ (f₀ : Poly) (f₀-below : Below f₀ (suc (suc g′ + suc g′)))
   where
 
   private
-    module W0 = Curves.PointEstimateFamily Q isFieldF inverseF 1≢0F charF prime 1 (suc (suc g′ + suc g′)) (s≤s z≤n) cop
+    module W0 = Curves.PointEstimateFamily Q isFieldF inverseF 1≢0F p a prime card charF 1 (suc (suc g′ + suc g′)) (s≤s z≤n) cop
 
     I : ℕ → ℕ
     I _ = 1

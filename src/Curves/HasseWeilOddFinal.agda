@@ -1,5 +1,5 @@
 {-# OPTIONS --safe --without-K #-}
--- Hasse–Weil bound for y² = x^(2g+1) + f₀(x) over an odd prime field F_q, g = g′ + 1:  (N₁ − q − 1)² ≤ (2g)²·q.
+-- Hasse–Weil bound for y² = x^(2g+1) + f₀(x) over F_q, q = p^a with p an odd prime,, g = g′ + 1:  (N₁ − q − 1)² ≤ (2g)²·q.
 --
 -- Composition of
 --   * `Curves.HasseWeilLSeries` (L-series of the quadratic character, its power sums at every r from `count`), and
@@ -30,8 +30,8 @@ module Curves.HasseWeilOddFinal (Q : ℕ)
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (charF : rep _⊕_ 𝟘 (suc Q) 𝟙 ≡ 𝟘)
-  (prime : Prime (suc Q))
+  (p a : ℕ) (prime : Prime p) (card : suc Q ≡ p ^ a)
+  (charF : rep _⊕_ 𝟘 p 𝟙 ≡ 𝟘)
   (g′ : ℕ)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ Q) (neg : (⊖ 𝟙) ≢ 𝟙)
   where
@@ -47,7 +47,7 @@ private
 module _ (f₀ : Poly) (f₀-below : Below f₀ (suc 2g)) where
 
   import Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg 2g (coeff f₀) (suc g′) refl as LS
-  module SH = Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F charF prime g′
+  module SH = Curves.SharpTraceHyperelliptic Q isFieldF inverseF 1≢0F p a prime card charF g′
   module _ (AA : ℕ → ℕ)
     (count : ∀ r → + AA r ≡ + (suc Q ^ suc r) ℤ.+ LS.Sdiv (suc r)) where
 

@@ -14,7 +14,7 @@ open import Data.Nat.Coprimality using (Coprime)
 open import Data.Nat.Primality using (Prime)
 open import Data.Fin.Base using (Fin)
 open import Data.Product.Base using (∃)
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; sym)
 open import Curves.RingCharacteristic using (rep)
 
 module Curves.ZetaSharpGcdOneFamily (Q : ℕ)
@@ -28,6 +28,7 @@ module Curves.ZetaSharpGcdOneFamily (Q : ℕ)
   where
 
 import Data.Nat.Base as ℕ
+import Data.Nat.Properties as NP
 open import Data.Nat.Base using (_∸_)
 import Data.Rational.Base as ℚ
 open import Algebra.Bundles using (CommutativeRing)
@@ -38,7 +39,7 @@ open import NumberTheory.FormalEulerProduct (DiscreteOrderedField.commutativeRin
 open import LinearAlgebra.ProjectiveCount using (lineCount)
 open import Curves.EffectiveDivisors using (divisorCount)
 import Curves.ZetaSharpGcdOne as ZG
-import Curves.PointEstimateFamily Q isFieldF inverseF 1≢0F charF prime m′ d d>0 cop as PF
+import Curves.PointEstimateFamily Q isFieldF inverseF 1≢0F (suc Q) 1 prime (sym (NP.^-identityʳ (suc Q))) charF m′ d d>0 cop as PF
 open import Algebra.Polynomial.Base isFieldF using (Poly)
 open import Algebra.Polynomial.DegreeBound isFieldF using (Below)
 

@@ -1,6 +1,6 @@
 {-# OPTIONS --safe --without-K #-}
 -- Hasse–Weil bound for y² = X^(2g+1) + f₀(X) over an odd prime field F_q, for every g: (N₁ − q − 1)² ≤ (2g)²·q.
--- g = 0: `Curves.HasseWeilZeroFinal` at the count below; g = g′ + 1: `Curves.HasseWeilOddBound.bound`.
+-- This is `Curves.HasseWeilBoundPower.Half` at p = q, a = 1.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _^_)
 open import Data.Nat.Primality using (Prime)
@@ -20,30 +20,9 @@ module Curves.HasseWeilBound (Q : ℕ)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ Q) (neg : (⊖ 𝟙) ≢ 𝟙)
   where
 
-open import Algebra.Polynomial.Base isFieldF using (Poly; coeff)
-open import Algebra.Polynomial.DegreeBound isFieldF using (Below)
-open MultRep isFieldF using (mult-rep)
-import LinearAlgebra.FiniteFieldQuadraticSumCountAll as CountAll
-import Curves.HasseWeilOddBound as OB
-import Curves.HasseWeilZeroFinal as ZF
-import Curves.HasseWeilLSeries
-module LS (g : ℕ) (f₀ : Poly) =
-  Curves.HasseWeilLSeries Q isFieldF inverseF 1≢0F h h>0 odd-F neg (g + g) (coeff f₀) g refl
+import Data.Nat.Properties as NP
+import Curves.HasseWeilBoundPower as Power
 
--- The number of affine points of y² = X^(2g+1) + f₀(X) over the extension of degree r + 1.
-private
-  module All (g : ℕ) (f₀ : Poly) =
-    CountAll isFieldF inverseF 1≢0F prime (trans (mult-rep (suc Q)) charF) h h>0 odd-F neg (g + g) (coeff f₀) g refl
-
-AA : ℕ → Poly → ℕ → ℕ
-AA g f₀ = All.AA g f₀
-
-count : ∀ g f₀ r → + AA g f₀ r ≡ + (suc Q ^ suc r) ℤ.+ LS.Sdiv g f₀ (suc r)
-count g f₀ r = trans (All.count g f₀ r) (cong (λ z → + (suc Q ^ suc r) ℤ.+ z)
-  (sym (LS.Sdiv-def g f₀ (suc r))))
-
--- N₁ = suc (AA g f₀ 0): the affine points over F_q and the point at infinity.
-hasse-weil : ∀ g f₀ → Below f₀ (suc (g + g)) →
-  (suc (AA g f₀ 0) ⊖ (suc Q + 1)) ℤ.* (suc (AA g f₀ 0) ⊖ (suc Q + 1)) ℤ.≤ + ((g + g) * (g + g) * suc Q)
-hasse-weil zero f₀ b = ZF.hasse-weil-zero-final Q isFieldF inverseF 1≢0F charF prime h h>0 odd-F neg f₀ (AA zero f₀) (count zero f₀)
-hasse-weil (suc g′) f₀ b = OB.bound Q isFieldF inverseF 1≢0F charF prime g′ h h>0 odd-F neg f₀ b
+-- The prime field instance p = q, k = h, a = 1 of `Curves.HasseWeilBoundPower`.
+open Power.Half Q isFieldF inverseF 1≢0F (suc Q) h 1 prime (cong suc (sym odd-F)) (sym (NP.^-identityʳ (suc Q))) charF
+  h h>0 odd-F neg public
