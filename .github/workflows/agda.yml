@@ -31,6 +31,7 @@ jobs:
           register agda-polynomial-algebra
           register agda-linear-algebra
           register agda-combinatorics
+          register agda-number-theory
 
       - uses: actions/cache@v4
         with:
