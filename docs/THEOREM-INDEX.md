@@ -241,3 +241,19 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Curves.PrimeFactorCount` | `regroup`: if each q in a list qs of monic primes is divided by exactly one p ∈ ps, then Σ_{p∈ps} deg p · #{q ∈ qs : p ∣ q} = Σ_{q∈qs} deg q; `divisor-degree`: a monic prime dividing a monic prime has the same degree; `count`, `hits`, `weighted`. | Lang, *Algebra*, II §5 |
 | `Curves.PrimeFactorValuation` | `factored-valuation`: for a monic prime p over a finite field with the Euclid property, v_p(c·q₁⋯q_r) = #{i : p ∣ qᵢ} (c ≠ 0, qᵢ monic primes), by `PlaceValuation.Ex-*`. | Lang, *Algebra*, II §5 |
 | `Curves.PrincipalDivisorDegree` | `degree-balance`: for g ≠ 0 in F[x][y]/(y^m − f) (f monic, gcd(m, d) = 1, primitive), N(g) ≈ c·q₁⋯q_r with monic primes and ν∞ g = Σ deg qᵢ. `degree-zero`: Σ_{p∈ps} deg p · L p = ν∞ g whenever each qᵢ has exactly one divisor in ps and the local norm identity #{i : p ∣ qᵢ} = L p holds (explicit hypothesis `local`); `Ramified.local` proves it with L p = ord_P g at totally ramified primes. Unramified primes: hypothesis. | Stichtenoth, GTM 254, Thm. 1.4.11, Prop. 3.1.11 |
+| `Curves.SharpTraceFromPointCounts` | Power sums pₖ of L = 1 + c₁T + … + c_{2g}T^{2g} with p_{2(j+1)} = −(N_r − q^r − 1) and the coarse windows |N_r − q^r − 1| ≤ C·q^(j+1) give c₁² ≤ (2g)²·q. |  |
+| `Curves.SharpTraceHyperelliptic` | `hasse-weil-odd`, `hasse-weil-zero`: (N₁ − q − 1)² ≤ (2g)²·q for y² = f(x), deg f = 2g+1, from the power sums of L and the even-extension windows; `N-even` and the counts are hypotheses. |  |
+| `Curves.HasseWeilLSeries` | The L-series of y² = f(x) over odd F_q from the quadratic-character coefficients `Matrix.QuadraticLSeries`; power sums from `count`: AA r = q^(r+1) + Sdiv (r+1) (`Sdiv` opaque, `Sdiv-def`). |  |
+| `Curves.HasseWeilLSeriesSdiv` | `Sdiv≡`: the sums Sdiv of `LinearAlgebra.FiniteFieldQuadraticSumSeries` and of `Curves.HasseWeilLSeries` agree. |  |
+| `Curves.HasseWeilOddFinal` | (N₁ − q − 1)² ≤ (2g)²·q for y² = X^(2g+1) + f₀, g ≥ 1, over odd prime F_q; hypotheses `count` and `X≡`. |  |
+| `Curves.HasseWeilZeroFinal` | Genus 0: y² = x + a over odd prime F_q has N₁ = q + 1 points; hypothesis `count`. |  |
+| `Curves.HasseWeilFinal` | (N₁ − q − 1)² ≤ (2g)²·q for every g, composing `HasseWeilZeroFinal` and `HasseWeilOddFinal`; hypotheses `count` and `X≡`. |  |
+| `Curves.AffineCountInvariance` | The number of solutions of an equation on pairs is invariant under a bijection of the carrier: `unique-set⇒↭`, `allFin-↭`, `count-product`. |  |
+| `Curves.ExtensionAffineCount` | `Curve.length-affine`: the affine count of y² = X^d + f₀ over a field transported along a bijection equals Σ_{x∈K} #{y : y² = f x}. |  |
+| `Curves.ExtensionAffineCountWindow` | The window count X of y² = X^d + f₀ over F_{q^(2(j+1))} plus infinity, in terms of the closed count over `Ext (k j)`; `X≡` follows from AA (k j) = countE. |  |
+| `Curves.SuperellipticMonicForm` | `f≈monic`, `monic-cong`: X^(m+1) + f₀ equals `Matrix.Resultant.monic m (coeff f₀)` coefficientwise. |  |
+| `Curves.HasseWeilTowerCount` | `count`: AA r = q^(r+1) + Sdiv (r+1) for the affine points of y² = X^(2g+1) + f₀ over the degree r+1 extension, with no hypothesis. |  |
+| `Curves.HasseWeilTowerVia` | Tower count through the transported field (helper for `HasseWeilTowerCount`). |  |
+| `Curves.HasseWeilWindowField` | `AA≡`: the closed count AA of `HasseWeilTowerCount` equals `countE` of `ExtensionAffineCountWindow` over the tower field. |  |
+| `Curves.HasseWeilOddBound` | (N₁ − q − 1)² ≤ (2g)²·q for g ≥ 1 with `count` and `X≡` proved. |  |
+| `Curves.HasseWeilBound` | `hasse-weil`: ∀ g f₀, Below f₀ (2g+1) → (N₁ − q − 1)² ≤ (2g)²·q for y² = X^(2g+1) + f₀ over an odd prime field F_q; no count or `X≡` hypothesis. |  |
