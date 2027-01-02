@@ -22,15 +22,16 @@ jobs:
       - name: Register dependencies
         run: |
           register() {
-            git clone --quiet "https://github.com/verify-right/$1" "$RUNNER_TEMP/$1"
-            git -C "$RUNNER_TEMP/$1" checkout --quiet "$2"
+            git clone --quiet --branch develop --single-branch "https://github.com/verify-right/$1" "$RUNNER_TEMP/$1"
+            git -C "$RUNNER_TEMP/$1" log -1 --oneline
             printf '\n%s\n' "$RUNNER_TEMP/$1/$1.agda-lib" >> "$AGDA_DIR/libraries"
           }
-          register agda-refactor-shapes b7ab9861bd20f3977f95920c0244830b5df8cd08
-          register agda-probability 5e39d7170ea157f9ed686bc04bc940835d99e16e
-          register agda-polynomial-algebra 6cece324386e8fb7b88cc2f2048fe3aa54a50d1f
-          register agda-linear-algebra 3417a6439e7f3225690fc5c500c46a181783551a
-          register agda-combinatorics f6154c668114455cdf3d18f2c323790600076c74
+          register agda-refactor-shapes
+          register agda-probability
+          register agda-polynomial-algebra
+          register agda-linear-algebra
+          register agda-combinatorics
+          register agda-number-theory
 
       - uses: actions/cache@v4
         with:
